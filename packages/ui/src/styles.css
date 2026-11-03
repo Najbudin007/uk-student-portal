@@ -1,0 +1,112 @@
+/* Design tokens — docs/spec/10-ui-ux.md §2.1. Light/dark is a token swap only. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #ffffff;
+  --surface: #f7f8fa;
+  --surface-2: #eef1f5;
+  --border: #e3e6eb;
+  --text: #0f172a;
+  --text-muted: #5b6475;
+  --primary: #1e4fd8;
+  --primary-hover: #1a44bb;
+  --primary-fg: #ffffff;
+  --primary-soft: #e8eefc;
+  --success: #157f3b;
+  --success-soft: #e7f4ec;
+  --warning: #a15c00;
+  --warning-soft: #fdf1e0;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --ai: #6b3fd4;
+  --ai-soft: #f1ecfc;
+  --sponsored: #5b6475;
+  --sponsored-soft: #eef0f3;
+  --ring: #1e4fd8;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b1220;
+  --surface: #121a2b;
+  --surface-2: #19233a;
+  --border: #243049;
+  --text: #e6eaf2;
+  --text-muted: #9aa4b8;
+  --primary: #6e93ff;
+  --primary-hover: #8aa8ff;
+  --primary-fg: #0b1220;
+  --primary-soft: #1a2a52;
+  --success: #4cc27a;
+  --success-soft: #13301f;
+  --warning: #f2b24c;
+  --warning-soft: #3a2a10;
+  --danger: #f97066;
+  --danger-soft: #3d1715;
+  --ai: #a88bfa;
+  --ai-soft: #251c45;
+  --sponsored: #9aa4b8;
+  --sponsored-soft: #1c2436;
+  --ring: #6e93ff;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: var(--primary-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-ai: var(--ai);
+  --color-ai-soft: var(--ai-soft);
+  --color-sponsored: var(--sponsored);
+  --color-sponsored-soft: var(--sponsored-soft);
+  --color-ring: var(--ring);
+  --radius-input: 8px;
+  --radius-card: 12px;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --animate-shake: shake 300ms ease-out;
+  --animate-pop: pop 200ms ease-out;
+  --animate-slide-up: slide-up 200ms ease-out;
+  --animate-fade-in: fade-in 150ms ease-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+@keyframes slide-up {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@layer base {
+  html { background: var(--bg); color: var(--text); }
+  body { font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3, h4 { line-height: 1.25; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}

@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@import "@repo/ui/styles.css";
+@source "../../../../packages/ui/src";
+
+@utility container-page {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 16px;
+  @media (width >= 768px) { padding-inline: 24px; }
+  @media (width >= 1024px) { padding-inline: 32px; }
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
