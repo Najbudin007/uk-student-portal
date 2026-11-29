@@ -108,3 +108,12 @@ test("sample report shows verdict, red flags and stronger answers", async ({ pag
   await expect(q.getByText("A stronger answer")).toBeVisible();
   await expectNoHorizontalScroll(page);
 });
+
+// Rule 15: the independence statement appears in the footer, at sign-up, at interview start and on every report.
+test("states that InterviewReady is independent of universities, UKVI and the Home Office", async ({ page }) => {
+  const statement = /not affiliated with, endorsed by or acting for any UK university, UK Visas and Immigration \(UKVI\) or the Home Office/;
+  await page.goto("/", { waitUntil: "networkidle" });
+  await expect(page.locator("footer").getByText(statement)).toBeVisible();
+  await page.goto("/interviews/demo/report", { waitUntil: "networkidle" });
+  await expect(page.locator("main").getByText(statement).first()).toBeVisible();
+});

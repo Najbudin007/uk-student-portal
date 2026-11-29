@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { INDEPENDENCE } from "@/lib/legal";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, ExternalLink, FileVideo, ListChecks, RotateCcw, ShieldAlert, Trash2, TrendingUp, Clock, MessageSquareText } from "lucide-react";
@@ -214,7 +215,7 @@ function Report() {
         )}
         {!demo && <Button variant="ghost" className="text-danger" onClick={() => setConfirm(true)}><Trash2 /> Delete report</Button>}
       </div>
-      <DisclaimerNote>This is AI practice feedback to help you prepare. It does not predict the result of a real university, Pre-CAS or UKVI interview, and it is not an admission or visa decision.</DisclaimerNote>
+      <DisclaimerNote>This is AI practice feedback to help you prepare. It does not predict the result of a real university, Pre-CAS or UKVI interview, and it is not an admission or visa decision. {INDEPENDENCE}</DisclaimerNote>
 
       <Dialog open={confirm} onOpenChange={setConfirm}>
         <DialogContent title="Delete this report?" description="The report, transcript and any recordings are removed from this device. This can't be undone.">

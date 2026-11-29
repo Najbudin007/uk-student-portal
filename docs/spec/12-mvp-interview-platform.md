@@ -384,7 +384,7 @@ New or changed tables: `application_profiles`, `interview_questions` (replaces `
 | Phase | Delivers | Done when |
 |---|---|---|
 | 0 | Foundations: `services/core-api`, `services/ai`, Docker dev environment (Postgres, Redis, MinIO), CI (lint, types, tests), schema migrations, seeders (staff auth moved to Phase 1, with student auth) | CI green; `docker compose up` gives a working stack; schema reviewed |
-| 1 | Feature 1: student sign-in (OTP, Google), staff sign-in (email + password + MFA), consents, application profiles; web app wired to the API | §5.4 passes |
+| 1 | Feature 1: student sign-in (OTP, Google), staff sign-in (email + password + MFA), consents, application profiles; web app wired to the API | §5.4 passes. **Built 2026-11-30** (see `13 §10`); real SMS needs a provider account |
 | 2 | Feature 2 + admin part of Feature 7: question bank, templates, CSV import, review workflow, selection engine | §6.4 passes; **launch content loaded** (M-6) |
 | 3 | Feature 3: sessions on the server, timers, recording upload, server transcription, playback, deletion, retention job | §7.4 passes on the device matrix |
 | 4 | Feature 4: evaluation in `services/ai`, guardrails, golden set, admin review queue | §8.5 passes (human calibration may finish during beta) |

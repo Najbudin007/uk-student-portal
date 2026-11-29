@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Auth\Captcha;
 use App\Auth\Otp\OtpService;
 use App\Auth\PhoneNumbers;
 use App\Auth\SignupService;
@@ -24,8 +25,10 @@ class OtpController extends Controller
             'phone' => ['required', 'string', 'max:32'],
             'country_iso2' => ['nullable', 'string', 'size:2'],
             'channel' => ['nullable', Rule::in(['sms', 'whatsapp'])],
+            'captcha_token' => ['nullable', 'string', 'max:4096'],
         ]);
         $phone = PhoneNumbers::normalise($data['phone'], $data['country_iso2'] ?? null);
+        Captcha::check($request->ip(), $data['captcha_token'] ?? null);
 
         // Same response whether or not the number is registered (no account enumeration).
         return response()->json(['data' => $this->otp->request($phone, $data['channel'] ?? 'sms', $request->ip())], 202);

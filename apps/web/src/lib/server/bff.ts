@@ -28,7 +28,7 @@ export function errorResponse(status: number, code: string, message: string, det
 }
 
 /** Call core-api from the server. Never throws on HTTP errors; returns status + parsed JSON. */
-export async function core(path: string, init: { method?: string; body?: unknown; token?: string | null } = {}) {
+export async function core(path: string, init: { method?: string; body?: unknown; token?: string | null; headers?: Record<string, string> } = {}) {
   const h = await headers();
   const forwarded = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "";
   const res = await fetch(`${CORE_API_URL}/${path.replace(/^\//, "")}`, {
@@ -39,6 +39,7 @@ export async function core(path: string, init: { method?: string; body?: unknown
       ...(init.token ? { Authorization: `Bearer ${init.token}` } : {}),
       ...(forwarded ? { "X-Forwarded-For": forwarded } : {}),
       "User-Agent": h.get("user-agent") ?? "interviewready-web",
+      ...(init.headers ?? {}),
     },
     body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
     cache: "no-store",
@@ -93,7 +94,7 @@ export async function checkCsrf(req: Request): Promise<NextResponse | null> {
  * Call core-api as the signed-in student. Uses the access cookie; if it is missing or rejected, rotates the refresh
  * token once and retries. Returns null status 401 when there is no valid session.
  */
-export async function asStudent(path: string, init: { method?: string; body?: unknown } = {}) {
+export async function asStudent(path: string, init: { method?: string; body?: unknown; headers?: Record<string, string> } = {}) {
   const c = await cookies();
   let token = c.get(ACCESS)?.value ?? null;
   if (token) {
@@ -120,9 +121,17 @@ export async function refresh(): Promise<string | null> {
 }
 
 /** Pass a core-api result through to the browser unchanged (status + body). */
-export function relay(r: { status: number; json: unknown }) {
+export function relay(r: { status: number; json: unknown }, headers?: Record<string, string>) {
   if (r.status === 204) return new NextResponse(null, { status: 204 });
-  return NextResponse.json(r.json ?? {}, { status: r.status });
+  return NextResponse.json(r.json ?? {}, { status: r.status, headers });
+}
+
+/** Reads and clears the one-time Google nonce set by /api/auth/google/start. */
+export async function takeGoogleNonce(): Promise<string | null> {
+  const jar = await cookies();
+  const nonce = jar.get("ir_gnonce")?.value ?? null;
+  jar.delete({ name: "ir_gnonce", path: "/api/auth" });
+  return nonce;
 }
 
 /** For server routes that only signed-in students may use (e.g. the AI interview routes). */

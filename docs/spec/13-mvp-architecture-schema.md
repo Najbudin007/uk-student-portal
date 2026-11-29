@@ -1,6 +1,6 @@
 # 13 — MVP Architecture and Database Schema (Phase 0)
 
-Version: 0.2 · Date: 2026-11-30 · Status: **For review.** Updated after the M-3, M-4 and M-6 decisions of 2026-11-30. Built and tested on branch `feat/interview-mvp`. Phase 1 starts after approval.
+Version: 0.3 · Date: 2026-11-30 · Status: **For review.** Updated after the M-3, M-4 and M-6 decisions, and with Phase 1 (accounts and sign-in, §10). Built and tested on branch `feat/interview-mvp`. Phase 1 starts after approval.
 
 This file describes what Phase 0 built: the services, who owns which data, and the full database schema for the MVP in `12-mvp-interview-platform.md`. The SQL lives in `services/core-api/database/migrations/2026_11_30_*`; this file explains it. The complete generated DDL (all tables, enums, constraints, triggers and the provenance view) is in [`13-schema.sql`](13-schema.sql) for line-by-line review.
 
@@ -303,3 +303,26 @@ cd services/core-api && cp .env.example .env && php artisan key:generate   # the
 php artisan migrate --seed && vendor/bin/pest
 cd services/ai && uv sync && uv run pytest
 ```
+
+---
+
+## 10. Phase 1: accounts and sign-in (built)
+
+Migration `000007` adds `refresh_tokens.audience` (student or admin), `users.mfa_last_timestep`, `mfa_challenges` and `reauth_grants`. All endpoints are under `/api/v1` and use the error envelope in `01 §3` with `X-Request-Id`.
+
+| Area | Endpoints | Rules enforced (each has tests) |
+|---|---|---|
+| Phone sign-in | `POST auth/otp/request`, `auth/otp/resend`, `auth/otp/verify`, `auth/signup/complete` | `04 §3.4`: HMAC'd codes, 5 min, 5 tries then locked, 10 wrong per phone per hour, resend 30/60/120 s, 5 sends per hour and 10 per day per phone, 10 per IP per hour, CAPTCHA (Turnstile) after 3 per IP in 10 min, mobile numbers of allowed countries only, same response for new and existing numbers. A code only works for the purpose it was issued for |
+| Google sign-in | `POST auth/oauth/google/token` | ID token signature (Google JWKS), audience, issuer, expiry, one-time nonce, verified email. Links only to an account whose email is already verified |
+| Sign-up | `POST auth/signup/complete` | Consents recorded (terms, privacy, AI processing, marketing); student role; one free demo keyed to the phone or Google account (`free_demo_claims.claim_hash`), timezone from country |
+| Tokens | `POST auth/refresh`, `POST auth/logout` | Students: 15-minute access token, 30-day rotating refresh token. Reuse of a used refresh token revokes the whole family. Token abilities keep student and staff apart |
+| Account | `GET/PATCH me`, `GET me/credits`, `GET me/sessions`, `DELETE me/sessions/{id}` | Device list with "this device"; sign out one device or all |
+| Re-auth | `POST me/reauth/otp/request`, `me/reauth/otp/verify`, `me/reauth/google` | Single-use grant valid 5 minutes, required for phone change, Google unlink, data export and account deletion |
+| Phone and Google | `POST me/phone/otp/request`, `me/phone/verify`, `me/google/link`, `DELETE me/google` | Adding a phone needs only its own code; changing needs re-auth first, then signs out other devices. A number or Google account used by another account is refused. Google can't be unlinked if it's the only sign-in method |
+| Data rights | `GET me/export`, `DELETE me`; `php artisan users:erase-deleted` (daily) | Export as a JSON download. Deletion signs out everywhere, removes profiles and sign-in links at once; personal details erased after 30 days, financial records kept with an anonymised owner |
+| Application profiles | `me/application-profiles` (list, create, show, update, delete) | Only the student's own (404 otherwise); spec 12 §5.3 fields and validation |
+| Staff | `POST admin/auth/login`, `admin/auth/mfa`, `GET admin/me`, `POST admin/auth/logout`; `php artisan staff:create` | Email + password (12+ characters, breached-password check) + mandatory authenticator code. Enrolment on first sign-in; codes can't be replayed; 5 failures per email in 15 min lock it; 8-hour session cap, 30-minute access token; audit-logged. Staff accounts are created by an operator, never self sign-up |
+
+The web app talks to these only through its BFF (`apps/web/src/app/api`): tokens in httpOnly cookies, CSRF double-submit on every write, an allow-list for the `/me` proxy, and the student's IP forwarded to a core-api that trusts only configured proxies.
+
+**Still needed from the product owner:** an SMS provider account (only the test numbers work until then), the Google client's *Authorized JavaScript origins*, and Cloudflare Turnstile keys.

@@ -15,6 +15,7 @@ import { DEMO_PROFILE_PG, DEMO_PROFILE_UG, EMPTY_PROFILE } from "@/lib/interview
 import { setPendingSetup } from "@/lib/interview/storage";
 import { FIELD_MAP, MONTHS, emptyForm, engineProfile, fromApi, latestProfile, saveProfile, type ProfileForm } from "@/lib/application-profiles";
 import { ApiError } from "@/lib/api";
+import { INDEPENDENCE } from "@/lib/legal";
 import { fetchEngineStatus } from "@/lib/interview/client";
 import { speak, speechRecognitionSupported, useAudioLevel, useUserMedia } from "@/lib/interview/media";
 import type { AnswerMode, ApplicationProfile, Engine, InterviewTypeCode, StudyLevel } from "@/lib/interview/types";
@@ -151,6 +152,7 @@ function Wizard() {
             <Checkbox checked={agreed} onCheckedChange={(v) => setAgreed(v === true)} className="mt-0.5" />
             I understand the rules, and that the score is practice feedback, not a prediction of my real interview.
           </label>
+          <p className="text-xs text-muted">{INDEPENDENCE}</p>
           <div className="flex items-center justify-between gap-2">
             <Button variant="ghost" onClick={() => go(2)}><ArrowLeft /> Back</Button>
             <Button size="lg" disabled={!agreed} onClick={start}>Start interview <ArrowRight /></Button>

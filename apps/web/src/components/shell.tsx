@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { INDEPENDENCE } from "@/lib/legal";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -147,7 +148,7 @@ export function Footer() {
         </div>
       </div>
       <div className="container-page border-t border-border py-6 text-xs text-muted">
-        InterviewReady is a practice tool. Scores and feedback are AI estimates to help you prepare. They do not predict or guarantee the outcome of any university, Pre-CAS or UKVI interview, admission or visa decision. Visa facts link to GOV.UK and show when we last checked them.
+        {INDEPENDENCE} InterviewReady is a practice tool. Scores and feedback are AI estimates to help you prepare. They do not predict or guarantee the outcome of any university, Pre-CAS or UKVI interview, admission or visa decision. Visa facts link to GOV.UK and show when we last checked them.
       </div>
     </footer>
   );

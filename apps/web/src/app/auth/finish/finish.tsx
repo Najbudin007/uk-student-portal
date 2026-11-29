@@ -8,6 +8,7 @@ import { DIAL_CODES } from "../countries";
 import { useStore } from "@/lib/store";
 import { api, ApiError, type ApiUser } from "@/lib/api";
 import { safeReturn } from "../sign-in/sign-in";
+import { INDEPENDENCE } from "@/lib/legal";
 
 /** New student: name, country, consents (docs/spec/04 §3.1 ACC-2/ACC-3, 12 §5.1). Creates the account in core-api. */
 export function Finish() {
@@ -80,7 +81,7 @@ export function Finish() {
         <Consent checked={ai} onChange={setAi} error={errors.accept_ai_processing} id="ai">I agree that the text of my interview answers is sent to an AI service to generate feedback. My name and contact details are not sent.</Consent>
         <Consent checked={tips} onChange={setTips} id="tips">Send me tips and updates (optional)</Consent>
       </div>
-      <p className="text-xs text-muted">InterviewReady is an independent practice platform. It is not affiliated with any UK university, UK Visas and Immigration or the Home Office.</p>
+      <p className="text-xs text-muted">{INDEPENDENCE}</p>
       <Button type="submit" size="lg" loading={saving}>Create account</Button>
     </form>
   );

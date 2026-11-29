@@ -7,6 +7,7 @@ import { DIAL_CODES } from "../countries";
 import { useStore } from "@/lib/store";
 import { api, ApiError } from "@/lib/api";
 import { GoogleButton } from "./google-button";
+import { Turnstile } from "@/components/turnstile";
 
 export interface Challenge { challenge_id: string; expires_in: number; resend_after: number; channel: "sms" | "whatsapp" }
 export const CHALLENGE_KEY = "ir-otp-challenge";
@@ -23,6 +24,7 @@ export function SignIn() {
   const [err, setErr] = React.useState<string>();
   const [formErr, setFormErr] = React.useState<string>();
   const [loading, setLoading] = React.useState(false);
+  const [captcha, setCaptcha] = React.useState(false);
   const cc = DIAL_CODES.find((d) => d.iso2 === iso)!;
   const context = sp.get("context");
   const returnTo = safeReturn(sp.get("return_to"));
@@ -32,21 +34,23 @@ export function SignIn() {
   const validate = (v: string) => (cc.len as readonly number[]).includes(v.replace(/\D/g, "").length) ? undefined : "Enter a valid mobile number";
   const format = (v: string) => v.replace(/\D/g, "").slice(0, 11).replace(/(\d{3})(\d{3})(\d+)/, "$1 $2 $3").trim();
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submit = async (e: React.FormEvent | null, captchaToken?: string) => {
+    e?.preventDefault();
     const er = validate(num);
     setErr(er);
     setFormErr(undefined);
     if (er) return;
     setLoading(true);
     try {
-      const r = await api<{ data: Challenge }>("/api/auth/otp/request", { method: "POST", body: { phone: num.replace(/\D/g, ""), country_iso2: iso } });
+      const r = await api<{ data: Challenge }>("/api/auth/otp/request", { method: "POST", body: { phone: num.replace(/\D/g, ""), country_iso2: iso, captcha_token: captchaToken } });
+      setCaptcha(false);
       sessionStorage.setItem(CHALLENGE_KEY, JSON.stringify({ ...r.data, sent_at: Date.now() }));
       store.setPendingPhone(`${cc.dial} ${num.replace(/\D/g, "")}`);
       router.push(`/auth/verify-code?country=${iso}${returnTo ? `&return_to=${encodeURIComponent(returnTo)}` : ""}`);
     } catch (x) {
       const e2 = x as ApiError;
       if (e2.code === "phone_invalid") setErr(e2.message);
+      else if (e2.code === "captcha_required") setCaptcha(true);
       else setFormErr(e2.message);
     } finally {
       setLoading(false);
@@ -77,7 +81,8 @@ export function SignIn() {
           </div>
           {!err && <p className="text-sm text-muted">We'll text you a 6-digit code.</p>}
         </div>
-        <Button type="submit" size="lg" loading={loading}>Send code</Button>
+        {captcha && <Turnstile onToken={(t) => submit(null, t)} onError={(m) => { setCaptcha(false); setFormErr(m); }} />}
+        <Button type="submit" size="lg" loading={loading} disabled={captcha}>Send code</Button>
       </form>
       <p className="text-xs text-muted">By continuing you agree to the <Link href="#" className="underline">Terms</Link> and <Link href="#" className="underline">Privacy Policy</Link>.</p>
       {DEV_HINT && (

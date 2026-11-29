@@ -17,20 +17,21 @@ final class OtpService
     public function __construct(private readonly OtpSender $sender) {}
 
     /** @return array{challenge_id: string, expires_in: int, resend_after: int, channel: string} */
-    public function request(string $phone, string $channel, ?string $ip): array
+    /** @param 'login'|'link_phone'|'change_phone'|'reauth' $purpose */
+    public function request(string $phone, string $channel, ?string $ip, string $purpose = 'login', ?int $userId = null): array
     {
         $this->assertSendLimits($phone);
         if (! $this->sender->canSendTo($phone)) {
             throw new ApiException(503, 'sms_unavailable', 'We can\'t send a code to this number yet. Please try again later.');
         }
 
-        return DB::transaction(function () use ($phone, $channel, $ip) {
+        return DB::transaction(function () use ($phone, $channel, $ip, $purpose, $userId) {
             // A new request invalidates earlier open challenges for this phone.
             DB::table('otp_challenges')->where('phone_e164', $phone)->whereNull('consumed_at')->update(['consumed_at' => now()]);
             $publicId = (string) Str::ulid();
             $code = $this->newCode($phone);
             DB::table('otp_challenges')->insert([
-                'public_id' => $publicId, 'phone_e164' => $phone, 'purpose' => 'login', 'code_hmac' => $this->codeHmac($publicId, $code),
+                'public_id' => $publicId, 'phone_e164' => $phone, 'purpose' => $purpose, 'user_id' => $userId, 'code_hmac' => $this->codeHmac($publicId, $code),
                 'channel' => $channel, 'provider' => $this->sender->name(), 'ip' => $ip,
                 'expires_at' => now()->addSeconds(config('otp.code_ttl_seconds')),
             ]);
@@ -61,11 +62,14 @@ final class OtpService
         return $this->challengeResponse($c->public_id, $c->send_count + 1, $channel);
     }
 
-    /** Returns the verified phone (E.164). Consumes the challenge. */
-    public function verify(string $challengeId, string $code): string
+    /**
+     * Returns the verified phone (E.164). Consumes the challenge. A challenge only verifies for the purpose (and user)
+     * it was issued for, so a re-auth or phone-link code can't sign anyone in, and vice versa.
+     */
+    public function verify(string $challengeId, string $code, string $purpose = 'login', ?int $userId = null): string
     {
         $c = DB::table('otp_challenges')->where('public_id', $challengeId)->first();
-        if (! $c || $c->consumed_at !== null) {
+        if (! $c || $c->consumed_at !== null || $c->purpose !== $purpose || ($c->user_id !== null ? (int) $c->user_id : null) !== $userId) {
             throw new ApiException(422, 'otp_invalid', 'That code didn\'t match. Request a new one.', ['attempts_remaining' => 0]);
         }
         $max = config('otp.max_attempts_per_challenge');

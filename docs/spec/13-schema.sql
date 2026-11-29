@@ -1,5 +1,5 @@
 -- InterviewReady MVP: complete PostgreSQL 16 schema, for review (docs/spec/13-mvp-architecture-schema.md).
--- GENERATED from the migrations in services/core-api/database/migrations (the source of truth) on 2026-11-30 (updated after Phase 1 sign-in work).
+-- GENERATED from the migrations in services/core-api/database/migrations (the source of truth) on 2026-11-30 (updated with Phase 1 account security).
 -- Regenerate: php artisan migrate:fresh --drop-types --drop-views && pg_dump --schema-only --no-owner --no-privileges --no-comments <db>
 
 
@@ -1398,6 +1398,22 @@ CREATE TABLE public.login_attempts_default (
     CONSTRAINT login_attempts_method_check CHECK (((method)::text = ANY ((ARRAY['otp'::character varying, 'google'::character varying, 'password'::character varying, 'mfa'::character varying])::text[])))
 );
 
+-- Name: mfa_challenges; Type: TABLE; Schema: public; Owner: -
+
+CREATE TABLE public.mfa_challenges (
+    token_hash character(64) NOT NULL,
+    user_id bigint NOT NULL,
+    purpose character varying(8) NOT NULL,
+    secret_encrypted text,
+    attempts smallint DEFAULT 0 NOT NULL,
+    expires_at timestamp with time zone NOT NULL,
+    consumed_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT mfa_challenges_check CHECK ((((purpose)::text <> 'enrol'::text) OR (secret_encrypted IS NOT NULL))),
+    CONSTRAINT mfa_challenges_purpose_check CHECK (((purpose)::text = ANY ((ARRAY['verify'::character varying, 'enrol'::character varying])::text[])))
+);
+
 -- Name: migrations; Type: TABLE; Schema: public; Owner: -
 
 CREATE TABLE public.migrations (
@@ -1830,6 +1846,19 @@ ALTER TABLE public.real_interview_reports ALTER COLUMN id ADD GENERATED ALWAYS A
     CACHE 1
 );
 
+-- Name: reauth_grants; Type: TABLE; Schema: public; Owner: -
+
+CREATE TABLE public.reauth_grants (
+    token_hash character(64) NOT NULL,
+    user_id bigint NOT NULL,
+    method character varying(8) NOT NULL,
+    expires_at timestamp with time zone NOT NULL,
+    consumed_at timestamp with time zone,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT reauth_grants_method_check CHECK (((method)::text = ANY ((ARRAY['otp'::character varying, 'google'::character varying])::text[])))
+);
+
 -- Name: refresh_tokens; Type: TABLE; Schema: public; Owner: -
 
 CREATE TABLE public.refresh_tokens (
@@ -1843,7 +1872,9 @@ CREATE TABLE public.refresh_tokens (
     expires_at timestamp with time zone NOT NULL,
     revoked_at timestamp with time zone,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    updated_at timestamp with time zone DEFAULT now() NOT NULL
+    updated_at timestamp with time zone DEFAULT now() NOT NULL,
+    audience character varying(16) DEFAULT 'student'::character varying NOT NULL,
+    CONSTRAINT refresh_tokens_audience_check CHECK (((audience)::text = ANY ((ARRAY['student'::character varying, 'admin'::character varying])::text[])))
 );
 
 -- Name: refresh_tokens_id_seq; Type: SEQUENCE; Schema: public; Owner: -
@@ -2013,7 +2044,9 @@ CREATE TABLE public.users (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     deleted_at timestamp with time zone,
+    mfa_last_timestep bigint,
     CONSTRAINT users_contact_required CHECK (((phone_e164 IS NOT NULL) OR (email IS NOT NULL))),
+    CONSTRAINT users_mfa_only_staff CHECK (((type = 'staff'::public.user_type) OR (mfa_secret_encrypted IS NULL))),
     CONSTRAINT users_phone_e164_check CHECK (((phone_e164)::text ~ '^\+[1-9][0-9]{6,14}$'::text)),
     CONSTRAINT users_staff_need_email CHECK (((type <> 'staff'::public.user_type) OR (email IS NOT NULL))),
     CONSTRAINT users_students_have_no_password CHECK (((type <> 'student'::public.user_type) OR (password_hash IS NULL)))
@@ -2355,6 +2388,11 @@ ALTER TABLE ONLY public.login_attempts
 ALTER TABLE ONLY public.login_attempts_default
     ADD CONSTRAINT login_attempts_default_pkey PRIMARY KEY (id, created_at);
 
+-- Name: mfa_challenges mfa_challenges_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+
+ALTER TABLE ONLY public.mfa_challenges
+    ADD CONSTRAINT mfa_challenges_pkey PRIMARY KEY (token_hash);
+
 -- Name: migrations migrations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 
 ALTER TABLE ONLY public.migrations
@@ -2534,6 +2572,11 @@ ALTER TABLE ONLY public.real_interview_reports
 
 ALTER TABLE ONLY public.real_interview_reports
     ADD CONSTRAINT real_interview_reports_public_id_key UNIQUE (public_id);
+
+-- Name: reauth_grants reauth_grants_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+
+ALTER TABLE ONLY public.reauth_grants
+    ADD CONSTRAINT reauth_grants_pkey PRIMARY KEY (token_hash);
 
 -- Name: refresh_tokens refresh_tokens_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 
@@ -2721,6 +2764,10 @@ CREATE INDEX personal_access_tokens_tokenable_type_tokenable_id_index ON public.
 -- Name: question_source_links_source; Type: INDEX; Schema: public; Owner: -
 
 CREATE INDEX question_source_links_source ON public.question_source_links USING btree (source_id);
+
+-- Name: reauth_grants_user; Type: INDEX; Schema: public; Owner: -
+
+CREATE INDEX reauth_grants_user ON public.reauth_grants USING btree (user_id, expires_at);
 
 -- Name: refresh_tokens_user; Type: INDEX; Schema: public; Owner: -
 
@@ -3090,6 +3137,11 @@ ALTER TABLE ONLY public.interview_topics
 ALTER TABLE ONLY public.interview_types
     ADD CONSTRAINT interview_types_country_id_fkey FOREIGN KEY (country_id) REFERENCES public.countries(id);
 
+-- Name: mfa_challenges mfa_challenges_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+ALTER TABLE ONLY public.mfa_challenges
+    ADD CONSTRAINT mfa_challenges_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id);
+
 -- Name: model_has_permissions model_has_permissions_permission_id_foreign; Type: FK CONSTRAINT; Schema: public; Owner: -
 
 ALTER TABLE ONLY public.model_has_permissions
@@ -3284,6 +3336,11 @@ ALTER TABLE ONLY public.real_interview_reports
 
 ALTER TABLE ONLY public.real_interview_reports
     ADD CONSTRAINT real_interview_reports_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id);
+
+-- Name: reauth_grants reauth_grants_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+
+ALTER TABLE ONLY public.reauth_grants
+    ADD CONSTRAINT reauth_grants_user_id_fkey FOREIGN KEY (user_id) REFERENCES public.users(id);
 
 -- Name: refresh_tokens refresh_tokens_user_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 

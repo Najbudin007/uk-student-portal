@@ -13,7 +13,10 @@ async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }
   if (!ALLOWED.test(path)) return errorResponse(404, "not_found", "Not found.");
   const query = new URL(req.url).search;
   const body = ["POST", "PUT", "PATCH"].includes(req.method) ? await req.json().catch(() => ({})) : undefined;
-  return relay(await asStudent(`${path}${query}`, { method: req.method, body }));
+  // Sensitive actions carry a fresh re-auth grant (docs/spec/03 §5).
+  const reauth = req.headers.get("x-reauth-token");
+  const r = await asStudent(`${path}${query}`, { method: req.method, body, headers: reauth ? { "X-Reauth-Token": reauth } : undefined });
+  return relay(r, path === "me/export" && r.status === 200 ? { "Content-Disposition": 'attachment; filename="interviewready-my-data.json"' } : undefined);
 }
 
 export { handle as GET, handle as POST, handle as PUT, handle as PATCH, handle as DELETE };

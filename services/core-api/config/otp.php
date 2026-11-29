@@ -25,6 +25,15 @@ return [
     'max_sends_per_phone_per_day' => (int) env('OTP_MAX_SENDS_PER_PHONE_PER_DAY', 10),
     'max_requests_per_ip_per_hour' => (int) env('OTP_MAX_REQUESTS_PER_IP_PER_HOUR', 10),
     'signup_token_ttl_seconds' => 600,
+    // Bot protection (docs/spec/04 §3.4): CAPTCHA after this many code requests from one IP in 10 minutes.
+    // 'none' until Cloudflare Turnstile keys exist; 'turnstile' verifies the token with Cloudflare.
+    'captcha' => [
+        'driver' => env('CAPTCHA_DRIVER', 'none'),
+        'after_requests_per_ip' => 3,
+        'turnstile_secret' => env('TURNSTILE_SECRET_KEY'),
+        'turnstile_verify_url' => 'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+    ],
+
     // Countries students may sign in from (rule 8: is_source countries), checked against the parsed number.
     'allowed_regions' => ['NP', 'IN', 'BD', 'PK', 'LK', 'NG', 'GH', 'GB'],
 ];

@@ -1,8 +1,10 @@
 <?php
 
+use Firebase\JWT\JWT;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -99,4 +101,41 @@ function makeAnswer(int $sessionQuestionId, int $attempt = 1, array $overrides =
 function endSession(int $sessionId): void
 {
     DB::table('interview_sessions')->where('id', $sessionId)->update(['status' => 'evaluated', 'ended_at' => now(), 'end_reason' => 'completed']);
+}
+
+/** Stand-in for Google's signing keys: serves a local RSA public key as the JWKS. Returns the private key (PEM). */
+function fakeGoogleKeys(string $clientId = 'test-client.apps.googleusercontent.com'): string
+{
+    config(['services.google.client_id' => $clientId]);
+    $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+    openssl_pkey_export($key, $pem);
+    $d = openssl_pkey_get_details($key)['rsa'];
+    $b64 = fn (string $v) => rtrim(strtr(base64_encode($v), '+/', '-_'), '=');
+    Http::fake(['www.googleapis.com/*' => Http::response(['keys' => [
+        ['kty' => 'RSA', 'alg' => 'RS256', 'use' => 'sig', 'kid' => 'k1', 'n' => $b64($d['n']), 'e' => $b64($d['e'])],
+    ]])]);
+
+    return $pem;
+}
+
+function signedGoogleToken(string $pem, array $claims = []): string
+{
+    return JWT::encode($claims + [
+        'iss' => 'https://accounts.google.com', 'aud' => config('services.google.client_id'), 'sub' => 'google-sub-1',
+        'email' => 'asha@gmail.com', 'email_verified' => true, 'given_name' => 'Asha', 'family_name' => 'Gurung',
+        'nonce' => 'nonce-0123456789abcdef', 'iat' => time(), 'exp' => time() + 3600,
+    ], $pem, 'RS256', 'k1');
+}
+
+/** Phone sign-up through the API; returns the token bundle. */
+function phoneStudent(string $phone = '+9779800000001'): array
+{
+    $c = test()->postJson('/api/v1/auth/otp/request', ['phone' => $phone])->json('data.challenge_id');
+    $v = test()->postJson('/api/v1/auth/otp/verify', ['challenge_id' => $c, 'code' => '000000'])->json('data');
+    if (! $v['is_new_user']) {
+        return $v['tokens'];
+    }
+
+    return test()->postJson('/api/v1/auth/signup/complete', ['signup_token' => $v['signup_token'], 'first_name' => 'Asha', 'last_name' => 'Gurung',
+        'country_iso2' => 'NP', 'accept_terms' => true, 'accept_ai_processing' => true])->json('data.tokens');
 }

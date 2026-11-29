@@ -19,6 +19,8 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <!-- Test-only key (not a secret): encryption of MFA secrets in tests. -->
+        <env name="APP_KEY" value="base64:dGVzdC1vbmx5LWtleS1ub3QtYS1zZWNyZXQtMzJiISE=" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="CACHE_STORE" value="array"/>

@@ -37,12 +37,12 @@ export async function getSession(): Promise<ApiUser | null> {
 }
 
 /** Call a BFF route. Throws ApiError with the server's code and message. */
-export async function api<T>(url: string, init: { method?: string; body?: unknown } = {}, retried = false): Promise<T> {
+export async function api<T>(url: string, init: { method?: string; body?: unknown; headers?: Record<string, string> } = {}, retried = false): Promise<T> {
   const method = init.method ?? "GET";
   if (method !== "GET" && !csrf()) await getSession().catch(() => null);   // obtains the CSRF cookie
   const r = await fetch(url, {
     method, credentials: "same-origin", cache: "no-store",
-    headers: { Accept: "application/json", ...(init.body !== undefined ? { "Content-Type": "application/json" } : {}), ...(method !== "GET" ? { "x-csrf-token": csrf() } : {}) },
+    headers: { Accept: "application/json", ...(init.body !== undefined ? { "Content-Type": "application/json" } : {}), ...(method !== "GET" ? { "x-csrf-token": csrf() } : {}), ...(init.headers ?? {}) },
     body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
   }).catch(() => null);
   if (!r) throw new ApiError(0, "network", "You seem to be offline. Check your connection and try again.");

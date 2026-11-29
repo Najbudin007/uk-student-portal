@@ -15,16 +15,23 @@ use Laravel\Sanctum\PersonalAccessToken;
  */
 final class TokenService
 {
-    /** @return array<string, mixed> */
-    public function issue(User $user, ?string $deviceName = null, ?string $familyId = null): array
+    /**
+     * @param  'student'|'admin'  $audience  becomes the token's only ability; student and staff routes each require theirs
+     * @return array<string, mixed>
+     */
+    public function issue(User $user, ?string $deviceName = null, ?string $familyId = null, string $audience = 'student', ?Carbon $refreshExpires = null): array
     {
         $familyId ??= (string) Str::ulid();
-        $accessExpires = now()->addMinutes(config('tokens.access_ttl_minutes'));
-        $access = $user->createToken("family:{$familyId}", ['student'], $accessExpires);
+        $admin = $audience === 'admin';
+        $accessExpires = now()->addMinutes(config($admin ? 'tokens.admin_access_ttl_minutes' : 'tokens.access_ttl_minutes'));
+        $refreshExpires ??= $admin ? now()->addHours(config('tokens.admin_session_hours')) : now()->addDays(config('tokens.refresh_ttl_days'));
+        if ($accessExpires->greaterThan($refreshExpires)) {
+            $accessExpires = $refreshExpires->copy();
+        }
+        $access = $user->createToken("family:{$familyId}", [$audience], $accessExpires);
         $refresh = Str::random(64);
-        $refreshExpires = now()->addDays(config('tokens.refresh_ttl_days'));
         DB::table('refresh_tokens')->insert([
-            'user_id' => $user->id, 'family_id' => $familyId, 'token_hash' => hash('sha256', $refresh),
+            'user_id' => $user->id, 'family_id' => $familyId, 'token_hash' => hash('sha256', $refresh), 'audience' => $audience,
             'device_name' => $deviceName ? Str::limit($deviceName, 100, '') : null, 'ip' => request()?->ip(),
             'user_agent' => Str::limit((string) request()?->userAgent(), 500, ''), 'expires_at' => $refreshExpires,
         ]);
@@ -63,14 +70,17 @@ final class TokenService
                 return null;
             }
             $user = User::query()->find($row->user_id);
-            if (! $user || $user->status !== 'active') {
+            if (! $user || $user->status !== 'active' || ($row->audience === 'admin' && $user->type !== 'staff')) {
                 $failure = ['unauthenticated', $row->family_id];
 
                 return null;
             }
             DB::table('refresh_tokens')->where('id', $row->id)->update(['revoked_at' => now(), 'updated_at' => now()]);
 
-            return ['user' => $user, 'tokens' => $this->issue($user, $row->device_name, $row->family_id)];
+            // Staff sessions keep their original 8-hour end; student refresh tokens slide for 30 days.
+            $cap = $row->audience === 'admin' ? Carbon::parse($row->expires_at) : null;
+
+            return ['user' => $user, 'tokens' => $this->issue($user, $row->device_name, $row->family_id, $row->audience, $cap)];
         });
         if ($result === null) {
             [$code, $familyToRevoke] = $failure;
