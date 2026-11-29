@@ -18,6 +18,14 @@ export default function Page() {
       </ul>
       <h2 id="ai" className="mt-8 scroll-mt-24 text-xl font-semibold">How our AI works</h2>
       <p className="mt-2">Our AI explains and personalises verified facts. It never invents a university, course, requirement or consultancy. Anything written by AI carries an <Badge tone="ai">AI guidance</Badge> label, and it never promises an offer or a visa.</p>
+      <h3 className="mt-6 font-semibold">In mock interviews</h3>
+      <ul className="mt-2 list-disc pl-5">
+        <li>The interviewer and the marking use Anthropic's Claude model. Questions come from a bank written around the topics UK universities publish, then are personalised using what you entered about your application.</li>
+        <li>Every answer also goes through fixed rule checks (fee figures, sponsor consistency, settlement or work intent, work-hour and dependant rules), so serious red flags are caught even if the AI misses them.</li>
+        <li>The overall score and the readiness verdict are calculated from fixed weights, not by the AI, so the same marks always give the same verdict.</li>
+        <li>Your video and audio stay on your device. Only the text of your answers is sent for marking.</li>
+        <li>If the AI service isn't available, an offline practice engine marks your interview using the same rules and labels the report clearly.</li>
+      </ul>
       <h2 id="sponsored" className="mt-8 scroll-mt-24 text-xl font-semibold">Sponsored listings</h2>
       <p className="mt-2">Some consultancies pay for extra visibility. Those listings always show <Badge tone="sponsored">Sponsored</Badge>, appear in a separate section, and never change how recommendations are ranked. We only show consultancies our team has reviewed and approved.</p>
     </article>

@@ -1,11 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight, UserCog, Settings, CalendarDays, Bookmark, LogOut, ShieldCheck } from "lucide-react";
+import { ChevronRight, Settings, LogOut, ShieldCheck, FileText, Mic, BookOpenCheck } from "lucide-react";
 import { Card } from "@repo/ui";
 import { SignInGate } from "@/components/domain";
 import { useStore } from "@/lib/store";
-import { completeness } from "@/lib/profile";
 
 export default function Page() { return <SignInGate reason="see your account"><Me /></SignInGate>; }
 
@@ -14,11 +13,11 @@ function Me() {
   const router = useRouter();
   const u = s.user!;
   const links = [
-    { href: "/profile", label: "Profile", sub: `${completeness(u).pct}% complete`, icon: UserCog },
-    ...(s.flags["phase4.booking"] ? [{ href: "/bookings", label: "Bookings", sub: "1 upcoming", icon: CalendarDays }] : []),
-    { href: "/saved-searches", label: "Saved searches", sub: `${s.savedSearches.length} saved`, icon: Bookmark },
-    { href: "/account", label: "Settings", sub: "Sign-in methods, scores, data", icon: Settings },
-    { href: "/how-we-verify", label: "How we verify data", sub: "", icon: ShieldCheck },
+    { href: "/interviews/new", label: "New mock interview", sub: "Pre-CAS, credibility or UKVI", icon: Mic },
+    { href: "/interviews", label: "My reports", sub: "Scores, red flags and progress", icon: FileText },
+    { href: "/interviews/guide", label: "Interview guide", sub: "Topics, example questions, official figures", icon: BookOpenCheck },
+    { href: "/account", label: "Settings", sub: "Sign-in methods, data", icon: Settings },
+    { href: "/how-we-verify#ai", label: "How our AI works", sub: "", icon: ShieldCheck },
   ];
   return (
     <div className="container-page flex max-w-xl flex-col gap-4 py-6">

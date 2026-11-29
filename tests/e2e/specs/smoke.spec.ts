@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { CANONICAL_SEARCH, expectNoHorizontalScroll, signInAsDemo, trackErrors } from "./helpers";
+import { CANONICAL_SEARCH, enablePhase2, expectNoHorizontalScroll, signInAsDemo, trackErrors } from "./helpers";
 
 const ROUTES = [
   "/", "/courses", CANONICAL_SEARCH, "/courses?city=belfast&subject=mba&tuition_max=12000", "/courses?view=university&subject=computing",
@@ -7,14 +7,14 @@ const ROUTES = [
   "/universities/irwell-valley-university/courses/msc-computer-science", "/compare", "/shortlist", "/dashboard", "/saved-searches",
   "/account", "/me", "/prepare", "/how-we-verify", "/auth/sign-in", "/auth/verify-code", "/auth/finish", "/profile", "/matches",
   "/consultancies", "/consultancies/himalayan-pathways-education", "/prep/ielts", "/prep/ielts/writing", "/prep/ielts/reading",
-  "/prep/ielts/speaking", "/prep/ielts/results/writing-demo", "/prep/pte", "/interviews", "/interviews/new", "/interviews/demo/report",
+  "/prep/ielts/speaking", "/prep/ielts/results/writing-demo", "/prep/pte", "/interviews", "/interviews/new", "/interviews/demo/report", "/interviews/guide",
   "/counsellors", "/counsellors/01JCOUN0000000000000000000", "/counsellors/01JCOUN0000000000000000000/book?service=s45&at=2026-11-06T10:00:00.000Z", "/bookings",
 ];
 const SLOW = /matches|report|results|consultancies/;
 
 for (const signedIn of [false, true]) {
   test.describe(signedIn ? "signed in" : "guest", () => {
-    test.beforeEach(async ({ page }) => { if (signedIn) await signInAsDemo(page); });
+    test.beforeEach(async ({ page }) => { await enablePhase2(page); if (signedIn) await signInAsDemo(page); });
     for (const route of ROUTES) {
       test(`renders ${route}`, async ({ page }) => {
         const errors = trackErrors(page);

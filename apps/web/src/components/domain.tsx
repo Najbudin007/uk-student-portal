@@ -144,7 +144,7 @@ export function CourseCard({ item, dense }: { item: CourseSearchItem; dense?: bo
 
 export function CompareTray() {
   const s = useStore();
-  if (!s.hydrated || s.compare.length === 0) return null;
+  if (!s.hydrated || s.compare.length === 0 || !s.flags["phase2.directory"]) return null;
   return (
     <div className="fixed inset-x-0 bottom-16 z-30 px-4 pb-2 lg:bottom-4">
       <div className="mx-auto flex max-w-xl items-center gap-3 rounded-[12px] border border-border bg-bg p-2 pl-4 shadow-lg animate-slide-up">

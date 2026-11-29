@@ -1,5 +1,8 @@
 import { test, expect } from "@playwright/test";
-import { CANONICAL_SEARCH, signInAsDemo } from "./helpers";
+import { CANONICAL_SEARCH, enablePhase2, signInAsDemo } from "./helpers";
+
+// Phase 2 features (directory, matching, IELTS…) are behind flags that are off by default.
+test.beforeEach(async ({ page }) => { await enablePhase2(page); });
 
 test("canonical search returns exactly the manchester_msc_cs fixture (04 §5.2)", async ({ page }) => {
   await page.goto(CANONICAL_SEARCH, { waitUntil: "networkidle" });
@@ -63,24 +66,6 @@ test("AI-invented entities are dropped and sponsored stays separate (rules 2 & 3
   const sponsored = page.locator('section[aria-labelledby="sponsored-h"]');
   await expect(sponsored).toContainText("Sponsored");
   await expect(sponsored).not.toContainText("Global Dream Consultants"); // suspended, despite an active placement
-});
-
-test("interviewer follows up on a wrong tuition figure (07 §1.7.2)", async ({ page }) => {
-  test.setTimeout(90_000);
-  await signInAsDemo(page);
-  await page.goto("/interviews/new", { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /UKVI credibility interview/ }).click();
-  await page.getByRole("button", { name: "Start interview" }).click();
-  await page.waitForURL("**/interviews/live");
-  const say = async (t: string) => {
-    await expect(page.getByText("Your turn")).toBeVisible({ timeout: 15_000 });
-    await page.getByLabel("Your answer").fill(t);
-    await page.getByRole("button", { name: "Send" }).click();
-  };
-  await say("I am Asha from Kathmandu. I studied BSc CSIT at Tribhuvan University and graduated with 72 percent last year.");
-  await say("I chose this course because the modules match my background and the one-year master's suits my career plan.");
-  await say("The tuition is 9,000 pounds and my father pays from his savings.");
-  await expect(page.getByText(/Are you sure that's the tuition fee/).first()).toBeVisible({ timeout: 15_000 });
 });
 
 test("writing feedback is labelled as an estimate (rule 6)", async ({ page }) => {

@@ -18,14 +18,20 @@ export interface ShortlistItem { id: string; course_id: string; status: Shortlis
 export interface Shortlist { id: string; name: string; is_default: boolean; items: ShortlistItem[] }
 export interface SavedSearch { id: string; name: string; query: string; notify: boolean; created_at: string; last_seen_at: string }
 
+/**
+ * Phase 1 core = AI mock interview (always on). Everything else is Phase 2 and off by default; the code is kept and can be
+ * switched on from Prototype controls.
+ */
 export const FLAGS = {
+  "phase3.interview": "AI mock interview (core)",
+  "phase2.directory": "University & course finder, shortlist, compare",
+  "phase3.ielts": "IELTS practice",
+  "phase4.pte": "PTE practice",
   "phase2.matching": "AI matches & profile wizard",
   "phase2.consultancies": "Consultancy recommendations",
-  "phase3.ielts": "IELTS practice",
-  "phase3.interview": "AI interview practice",
-  "phase4.pte": "PTE practice",
   "phase4.booking": "Counsellor booking",
 } as const;
+const DEFAULT_ON: FlagKey[] = ["phase3.interview"];
 export type FlagKey = keyof typeof FLAGS;
 
 interface State {
@@ -78,10 +84,10 @@ function demoShortlists(): Shortlist[] {
 
 const INITIAL: State = {
   user: null, shortlists: [], guestItems: [], compare: [], recent: [], savedSearches: [],
-  flags: Object.fromEntries(Object.keys(FLAGS).map((k) => [k, true])) as Record<FlagKey, boolean>,
+  flags: Object.fromEntries(Object.keys(FLAGS).map((k) => [k, DEFAULT_ON.includes(k as FlagKey)])) as Record<FlagKey, boolean>,
   pendingPhone: null,
 };
-const KEY = "ir-proto-v1";
+const KEY = "ir-proto-v2";
 
 type Ctx = State & {
   hydrated: boolean;
@@ -118,7 +124,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) setState({ ...INITIAL, ...JSON.parse(raw) });
+      if (raw) { const saved = JSON.parse(raw) as Partial<State>; setState({ ...INITIAL, ...saved, flags: { ...INITIAL.flags, ...saved.flags } }); }
     } catch { /* storage unavailable — run in memory */ }
     setHydrated(true);
   }, []);

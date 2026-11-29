@@ -29,6 +29,7 @@ Version: 1.0 · Date: 2026-11-03 · Status: Approved for Phase 1 build
 | `08-phase4-5-pte-counselling-expansion.md` | PTE engine, counsellor booking and payments, consultancy portal, analytics, country expansion |
 | `09-testing-quality-seeding.md` | Test strategy, smoke, load (tens of thousands of concurrent users), security testing, seeder data plans per module |
 | `10-ui-ux.md` | UI/UX plan: principles, design system, navigation, screen-by-screen specs for every portal, accessibility, mobile-first rules |
+| `11-platform-tenancy-billing.md` | **Draft.** AI mock interview as the Phase 1 core: consultancy tenancy, partner portal, acquisition channels, free demo + paid university interviews, credit ledger, eSewa/Khalti payments, referrals, promos, mobile-ready API. Open decisions D-1…D-12 |
 
 ## 3. Product summary (one paragraph)
 
