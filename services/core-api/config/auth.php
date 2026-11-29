@@ -42,6 +42,16 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        // Students (and later the mobile app): Sanctum bearer tokens, 15-minute expiry (docs/spec/03 §5).
+        'api' => [
+            'driver' => 'sanctum',
+            'provider' => 'users',
+        ],
+        // Staff: separate guard and token audience (Phase 1b, with MFA).
+        'admin' => [
+            'driver' => 'sanctum',
+            'provider' => 'users',
+        ],
     ],
 
     /*

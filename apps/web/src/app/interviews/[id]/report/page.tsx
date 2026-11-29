@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { AlertTriangle, CheckCircle2, ExternalLink, FileVideo, ListChecks, RotateCcw, ShieldAlert, Trash2, TrendingUp, Clock, MessageSquareText } from "lucide-react";
 import { AIGuidanceCard, Banner, Button, Card, Dialog, DialogContent, DisclaimerNote, cn, useToast } from "@repo/ui";
-import { FlagGate } from "@/components/domain";
+import { FlagGate, SignInGate } from "@/components/domain";
 import { EngineBadge, ReadinessPill, mmss, scoreTone } from "@/components/interview/ui";
 import { CATEGORY_LABEL, FACTS } from "@/lib/interview/destinations/gb";
 import { READINESS_COPY, interviewType, localEvaluate, words } from "@/lib/interview/engine";
@@ -12,7 +12,12 @@ import { demoSession } from "@/lib/interview/demo";
 import { deleteRecordings, deleteSession, getRecording, getSession, saveSession } from "@/lib/interview/storage";
 import type { StoredSession } from "@/lib/interview/types";
 
-export default function Page() { return <FlagGate flag="phase3.interview" title="AI mock interview"><Report /></FlagGate>; }
+export default function Page() {
+  const { id } = useParams<{ id: string }>();
+  const page = <FlagGate flag="phase3.interview" title="AI mock interview"><Report /></FlagGate>;
+  // The sample report is public; a student's own reports need sign-in.
+  return id === "demo" ? page : <SignInGate reason="see your interview report">{page}</SignInGate>;
+}
 
 function Report() {
   const { id } = useParams<{ id: string }>();

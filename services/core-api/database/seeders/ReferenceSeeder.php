@@ -40,6 +40,7 @@ class ReferenceSeeder extends Seeder
             ['code' => 'PKR', 'name' => 'Pakistani rupee', 'minor_unit' => 2, 'symbol' => 'Rs'],
             ['code' => 'LKR', 'name' => 'Sri Lankan rupee', 'minor_unit' => 2, 'symbol' => 'Rs'],
             ['code' => 'NGN', 'name' => 'Nigerian naira', 'minor_unit' => 2, 'symbol' => '₦'],
+            ['code' => 'GHS', 'name' => 'Ghanaian cedi', 'minor_unit' => 2, 'symbol' => 'GH₵'],
         ], ['code'], ['name', 'minor_unit', 'symbol']);
     }
 
@@ -54,6 +55,7 @@ class ReferenceSeeder extends Seeder
             ['iso2' => 'PK', 'iso3' => 'PAK', 'name' => 'Pakistan', 'slug' => 'pakistan', 'default_currency' => 'PKR', 'is_destination' => false, 'is_source' => true, 'status' => 'inactive', 'display_order' => 13],
             ['iso2' => 'LK', 'iso3' => 'LKA', 'name' => 'Sri Lanka', 'slug' => 'sri-lanka', 'default_currency' => 'LKR', 'is_destination' => false, 'is_source' => true, 'status' => 'inactive', 'display_order' => 14],
             ['iso2' => 'NG', 'iso3' => 'NGA', 'name' => 'Nigeria', 'slug' => 'nigeria', 'default_currency' => 'NGN', 'is_destination' => false, 'is_source' => true, 'status' => 'inactive', 'display_order' => 15],
+            ['iso2' => 'GH', 'iso3' => 'GHA', 'name' => 'Ghana', 'slug' => 'ghana', 'default_currency' => 'GHS', 'is_destination' => false, 'is_source' => true, 'status' => 'inactive', 'display_order' => 16],
         ];
         foreach ($rows as $r) {
             DB::table('countries')->updateOrInsert(['iso2' => $r['iso2']], $r);

@@ -112,6 +112,12 @@ Added to `00 §4` and `CLAUDE.md` on approval (2026-11-29), with rule 18 for que
 
 ### 5.1 Accounts
 
+**Product rules (2026-11-30):**
+- **Only signed-in students can take interviews.** Everything about interviews (setup, the interview room, history, reports, and the AI routes behind them) requires sign-in. Visitors can read the home page, the interview guide and the public sample report.
+- **Everything a student enters is stored in the database**, against their account: account details, consents, application profiles (university, course, intake, fees, background), and, from Phase 3, every session, the questions asked, answers, recordings, transcripts and reports. Nothing that matters lives only in the browser.
+- **One free demo, then payment.** After the free 4-question demo, any further interview, *including a retake of the demo*, needs a paid credit (§10). Until payment succeeds the student is shown the purchase options.
+
+
 As in `04 §3`: students sign in by **phone + SMS OTP** or **Google**. There are no student passwords. Sign-up asks for first name, last name, country of residence and acceptance of the terms and privacy notice. ACC-1 to ACC-10 from `04 §3.1` are in scope. ACC-11 and ACC-12 are out (they relate to the directory).
 
 Consents recorded in `consents` at sign-up: terms, privacy notice, and **AI processing** (answer transcripts are sent to an AI provider for feedback, with personal details removed). Recording consent is asked separately at the start of every interview (§7.1).
@@ -320,6 +326,7 @@ These follow `11 §5.2` (append-only `credit_ledger`, `credit_balances` updated 
 ### 10.3 Consumption and refunds
 
 - A credit is consumed **when the first question is shown**. Abandoning the pre-flight check costs nothing.
+- After the free demo is used, starting **any** interview (a new one or a retake) with no paid credit returns `402 payment_required`; the web app sends the student to buy a credit through eSewa or Khalti, and the interview starts only after the payment is verified server-side.
 - **Automatic credit refund** if the session ends `failed` because of us: AI outage, our upload or server error, or evaluation falling back to the basic report. Sessions the student abandons are not refunded (M-12).
 - Starting a paid session without a credit returns `402 payment_required` with purchase options.
 - Credits expire 12 months after purchase (M-11). The free demo does not expire. The dashboard warns 30 days before.

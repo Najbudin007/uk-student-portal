@@ -7,7 +7,8 @@ async function post<T>(url: string, body: unknown, timeoutMs: number): Promise<T
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: ctrl.signal });
+    const csrf = document.cookie.split("; ").find((c) => c.startsWith("ir_csrf="))?.slice(8) ?? "";
+    const res = await fetch(url, { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json", "x-csrf-token": csrf }, body: JSON.stringify(body), signal: ctrl.signal });
     if (!res.ok) return null;
     return (await res.json()) as T;
   } catch { return null; } finally { clearTimeout(t); }

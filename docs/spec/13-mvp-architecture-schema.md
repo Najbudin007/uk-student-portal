@@ -175,7 +175,7 @@ Every change is an appended row; nothing is ever edited. A **grant** (positive r
 
 | Event | Row |
 |---|---|
-| Sign-up | `+1 free_demo` of credit type **`demo`** (once per account, unique index; the phone hash also goes into `free_demo_claims`). Pays only for a 4-question demo template, Pre-CAS or UKVI |
+| Sign-up | `+1 free_demo` of credit type **`demo`** (once per account, unique index). A keyed hash of the verified phone, or of the Google account for Google sign-ups, goes into `free_demo_claims.claim_hash`, so a deleted and re-created account gets no second demo. Pays only for a 4-question demo template, Pre-CAS or UKVI |
 | Payment verified (NPR 500 each) | `+1 purchase` of credit type `interview` per credit, linked to the order item, expiring 12 months later (M-11). Pays only for full interviews; demo credits can never be sold |
 | First question shown | `-1 session_start` from the oldest live lot, linked to the session (once per session) |
 | Our failure | `+1 session_refund` for that session (once per session) |

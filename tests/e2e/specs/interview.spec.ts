@@ -1,17 +1,17 @@
 import { test, expect, type Page } from "@playwright/test";
-import { FAKE_MEDIA, expectNoHorizontalScroll, signInAsDemo, trackErrors } from "./helpers";
+import { FAKE_MEDIA, expectNoHorizontalScroll, signInAsTestStudent, trackErrors } from "./helpers";
 
 test.use(FAKE_MEDIA);
 
 /** Walks the setup wizard with the example application, typed answers and the interviewer voice muted (fast). */
 async function setUp(page: Page, typeName: RegExp) {
-  await signInAsDemo(page);
+  await signInAsTestStudent(page);
   await page.goto("/interviews/new", { waitUntil: "networkidle" });
   await page.getByRole("button", { name: /Master's degree/ }).click();
   await page.getByRole("button", { name: typeName }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: /Fill with example/ }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: /Save and continue/ }).click();
   await expect(page.getByText("Working. Sit centred")).toBeVisible({ timeout: 15_000 });
   await page.getByRole("radio", { name: /Type/ }).click();
   await page.getByRole("switch", { name: "Read questions aloud" }).click();

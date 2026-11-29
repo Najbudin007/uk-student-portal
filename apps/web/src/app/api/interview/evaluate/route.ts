@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkCsrf, requireStudent } from "@/lib/server/bff";
 import { analyseAnswer, buildPrepPlan, deliveryMetrics, interviewType, localEvaluate, overallFrom, scoreToReadiness } from "@/lib/interview/engine";
 import { MODEL, evaluateInterview } from "@/lib/interview/server/claude";
 import { EvaluateRequest } from "@/lib/interview/server/schemas";
@@ -12,6 +13,11 @@ export const maxDuration = 120;
  * the weighted overall and the readiness verdict are computed here in code so they are reproducible.
  */
 export async function POST(req: Request) {
+  // Only signed-in students may run an interview (and spend AI credits).
+  const bad = await checkCsrf(req);
+  if (bad) return bad;
+  const auth = await requireStudent();
+  if (!auth.ok) return auth.response;
   const parsed = EvaluateRequest.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalid_request", issues: parsed.error.issues.slice(0, 5) }, { status: 422 });
   const { config, exchanges, left_window } = parsed.data;

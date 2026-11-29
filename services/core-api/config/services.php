@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // "Sign in with Google" (docs/spec/03 §5). The client ID is public; ID tokens must be issued for it (aud).
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'jwks_url' => 'https://www.googleapis.com/oauth2/v3/certs',
+        'issuers' => ['accounts.google.com', 'https://accounts.google.com'],
+    ],
+
 ];

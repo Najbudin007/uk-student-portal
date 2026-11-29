@@ -1,5 +1,5 @@
 -- InterviewReady MVP: complete PostgreSQL 16 schema, for review (docs/spec/13-mvp-architecture-schema.md).
--- GENERATED from the migrations in services/core-api/database/migrations (the source of truth) on 2026-11-30.
+-- GENERATED from the migrations in services/core-api/database/migrations (the source of truth) on 2026-11-30 (updated after Phase 1 sign-in work).
 -- Regenerate: php artisan migrate:fresh --drop-types --drop-views && pg_dump --schema-only --no-owner --no-privileges --no-comments <db>
 
 
@@ -850,7 +850,7 @@ CREATE TABLE public.feature_flags (
 -- Name: free_demo_claims; Type: TABLE; Schema: public; Owner: -
 
 CREATE TABLE public.free_demo_claims (
-    phone_hash character(64) NOT NULL,
+    claim_hash character(64) NOT NULL,
     user_id bigint NOT NULL,
     claimed_at timestamp with time zone DEFAULT now() NOT NULL,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
@@ -2203,7 +2203,7 @@ ALTER TABLE ONLY public.feature_flags
 -- Name: free_demo_claims free_demo_claims_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 
 ALTER TABLE ONLY public.free_demo_claims
-    ADD CONSTRAINT free_demo_claims_pkey PRIMARY KEY (phone_hash);
+    ADD CONSTRAINT free_demo_claims_pkey PRIMARY KEY (claim_hash);
 
 -- Name: interview_answer_feedback interview_answer_feedback_evaluation_id_session_question_id_key; Type: CONSTRAINT; Schema: public; Owner: -
 

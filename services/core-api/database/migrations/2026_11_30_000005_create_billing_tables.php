@@ -225,7 +225,7 @@ return new class extends Migration
 
         -- Survives account deletion, so deleting and re-creating an account with the same phone can't claim a second demo.
         CREATE TABLE free_demo_claims (
-          phone_hash CHAR(64) PRIMARY KEY,          -- HMAC-SHA256(phone_e164, pepper)
+          claim_hash CHAR(64) PRIMARY KEY,          -- HMAC of the verified phone (or Google account id), keyed by OTP_PEPPER
           user_id BIGINT NOT NULL REFERENCES users(id),
           claimed_at TIMESTAMPTZ NOT NULL DEFAULT now(),
           created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now()

@@ -1,9 +1,11 @@
 "use client";
 /**
- * Prototype-only client state (session, shortlists, compare, saved searches, flags) persisted to localStorage.
- * Stands in for the Laravel endpoints in 04 §3, §7, §8, §10. Guest shortlist ≤ 20 items, merged on sign-in (ACC-11).
+ * Client state. The signed-in student comes ONLY from the server session (/api/auth/session, httpOnly cookies) and is
+ * never stored in localStorage. Shortlists, compare, saved searches and flags are still prototype-only (Phase 2) and
+ * persisted to localStorage. Guest shortlist ≤ 20 items, merged on sign-in (ACC-11).
  */
 import * as React from "react";
+import { api, getSession, toStudentUser, type ApiUser } from "./api";
 import { COURSES, TODAY } from "./mock/data";
 import type { StudentUser } from "./mock/types";
 import { itemByCourseId } from "./search";
@@ -52,14 +54,6 @@ export function snapshotOf(courseId: string): Snapshot {
   return { tuition_minor: it?.tuition?.amount_minor ?? null, ielts_overall: it?.english.ielts?.overall ?? null, deadline: it?.intake?.application_deadline ?? null, verified_at: it?.oldest_verified_at ?? TODAY };
 }
 
-export const DEMO_USER: StudentUser = {
-  id: "01JDEMOASHA0000000000000000", first_name: "Asha", last_name: "Gurung", phone_masked: "+977 98•••••12", email: "asha@example.com",
-  country: { iso2: "NP", name: "Nepal" }, timezone: "Asia/Kathmandu", sign_in_methods: ["phone"],
-  test_scores: [{ test: "ielts_academic", overall: 6.5, components: { listening: 7.0, reading: 6.5, writing: 5.5, speaking: 6.5 }, is_official: true, test_date: "2026-08-14" }],
-  preferences: { subjects: ["data-science", "computer-science"], degree_level: "postgraduate_taught", budget_tuition_max_minor: 1_800_000, intake_month: 9, intake_year: 2027, cities: [],
-    qualification: { name: "BSc CSIT (4-year)", grade_text: "72%", grade_normalised: 72 } },
-};
-
 function find(uniSlug: string, courseSlug: string) { return COURSES.find((c) => c.university_slug === uniSlug && c.slug === courseSlug)?.id; }
 
 function demoShortlists(): Shortlist[] {
@@ -91,8 +85,11 @@ const KEY = "ir-proto-v2";
 
 type Ctx = State & {
   hydrated: boolean;
-  signIn: (user: StudentUser, opts?: { demo?: boolean }) => void;
-  signOut: () => void;
+  /** Call after the server confirmed sign-in (verify or sign-up). */
+  signIn: (user: ApiUser, opts?: { demo?: boolean }) => void;
+  signOut: (opts?: { allDevices?: boolean }) => Promise<void>;
+  /** Re-read the signed-in student from the server. */
+  reloadUser: () => Promise<void>;
   updateUser: (patch: Partial<StudentUser>) => void;
   setPendingPhone: (p: string | null) => void;
   isShortlisted: (courseId: string) => boolean;
@@ -122,16 +119,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = React.useState(false);
 
   React.useEffect(() => {
+    let saved: Partial<State> = {};
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) { const saved = JSON.parse(raw) as Partial<State>; setState({ ...INITIAL, ...saved, flags: { ...INITIAL.flags, ...saved.flags } }); }
+      if (raw) saved = JSON.parse(raw) as Partial<State>;
     } catch { /* storage unavailable — run in memory */ }
-    setHydrated(true);
+    const { user: _ignored, ...rest } = saved;   // never trust a user from localStorage
+    getSession()
+      .then((u) => setState({ ...INITIAL, ...rest, flags: { ...INITIAL.flags, ...rest.flags }, user: u ? toStudentUser(u) : null }))
+      .catch(() => setState({ ...INITIAL, ...rest, flags: { ...INITIAL.flags, ...rest.flags }, user: null }))
+      .finally(() => setHydrated(true));
   }, []);
 
   React.useEffect(() => {
     if (!hydrated) return;
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* ignore */ }
+    const { user: _user, ...persisted } = state;
+    try { localStorage.setItem(KEY, JSON.stringify(persisted)); } catch { /* ignore */ }
   }, [state, hydrated]);
 
   const update = React.useCallback((fn: (s: State) => State) => setState(fn), []);
@@ -141,7 +144,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const allItems = (s: State) => (s.user ? s.shortlists.flatMap((l) => l.items) : s.guestItems);
     return {
       ...state, hydrated,
-      signIn: (user, opts) => update((s) => {
+      signIn: (apiUser, opts) => update((s) => {
+        const user = toStudentUser(apiUser);
         const base = opts?.demo ? demoShortlists() : s.shortlists.length ? s.shortlists : [{ id: "default", name: "My shortlist", is_default: true, items: [] }];
         const def = base.find((l) => l.is_default)!;
         const existing = new Set(def.items.map((i) => i.course_id));
@@ -154,7 +158,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const recent = opts?.demo ? COURSES.filter((c) => c.slug.includes("data-science")).slice(0, 6).map((c) => c.id) : s.recent;
         return { ...s, user, shortlists, guestItems: [], savedSearches, recent, pendingPhone: null };
       }),
-      signOut: () => update((s) => ({ ...INITIAL, flags: s.flags, compare: s.compare })),
+      signOut: async (opts) => {
+        await api("/api/auth/logout", { method: "POST", body: { all_devices: !!opts?.allDevices } }).catch(() => undefined);
+        update((s) => ({ ...INITIAL, flags: s.flags, compare: s.compare }));
+      },
+      reloadUser: async () => {
+        const u = await getSession().catch(() => null);
+        update((s) => ({ ...s, user: u ? toStudentUser(u) : null }));
+      },
       updateUser: (patch) => update((s) => (s.user ? { ...s, user: { ...s.user, ...patch } } : s)),
       setPendingPhone: (p) => update((s) => ({ ...s, pendingPhone: p })),
       isShortlisted: (id) => allItems(state).some((i) => i.course_id === id),

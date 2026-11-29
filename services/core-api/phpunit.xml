@@ -24,6 +24,9 @@
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_CONNECTION" value="pgsql" force="true"/>
         <env name="DB_DATABASE" value="interviewready_test" force="true"/>
+        <env name="OTP_DRIVER" value="test" force="true"/>
+        <env name="OTP_PEPPER" value="test-pepper-not-a-secret-0123456789abcdef0123456789" force="true"/>
+        <env name="OTP_TEST_NUMBERS" value="+9779800000001,+9779800000002,+9779800000003" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

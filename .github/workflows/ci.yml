@@ -91,3 +91,4 @@ jobs:
       - run: docker compose -f compose.yaml config --quiet
         env:
           APP_KEY: base64:ci-placeholder-not-a-real-key
+          OTP_PEPPER: ci-placeholder-not-a-real-pepper

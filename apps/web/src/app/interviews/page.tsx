@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { Mic } from "lucide-react";
 import { Button, DisclaimerNote, SectionHeading } from "@repo/ui";
-import { FlagGate, PageTitle } from "@/components/domain";
+import { FlagGate, PageTitle, SignInGate } from "@/components/domain";
 import { EmptyReports, ProgressPanel, SessionList, StartCards } from "@/components/interview/progress";
 import { useSessions } from "@/lib/interview/storage";
 
 export default function Page() {
-  return <FlagGate flag="phase3.interview" title="AI mock interview"><Hub /></FlagGate>;
+  return <SignInGate reason="practise mock interviews"><FlagGate flag="phase3.interview" title="AI mock interview"><Hub /></FlagGate></SignInGate>;
 }
 
 function Hub() {

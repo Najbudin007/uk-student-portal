@@ -3,7 +3,7 @@ import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft, ArrowRight, Camera, Check, CheckCircle2, Keyboard, Mic, RefreshCw, Volume2, AlertTriangle, GraduationCap, BookOpen,
-  Wand2, Info,
+  Wand2, Info, Loader2,
 } from "lucide-react";
 import { Banner, Button, Card, Checkbox, Field, Input, NativeSelect, Segmented, Switch, Textarea, cn } from "@repo/ui";
 import { FlagGate, SignInGate } from "@/components/domain";
@@ -12,7 +12,9 @@ import { PracticeTip } from "@/components/interview/practice-tip";
 import { INTERVIEW_TYPES } from "@/lib/interview/destinations/gb";
 import { interviewType } from "@/lib/interview/engine";
 import { DEMO_PROFILE_PG, DEMO_PROFILE_UG, EMPTY_PROFILE } from "@/lib/interview/demo";
-import { loadProfile, saveProfile, setPendingSetup } from "@/lib/interview/storage";
+import { setPendingSetup } from "@/lib/interview/storage";
+import { FIELD_MAP, MONTHS, emptyForm, engineProfile, fromApi, latestProfile, saveProfile, type ProfileForm } from "@/lib/application-profiles";
+import { ApiError } from "@/lib/api";
 import { fetchEngineStatus } from "@/lib/interview/client";
 import { speak, speechRecognitionSupported, useAudioLevel, useUserMedia } from "@/lib/interview/media";
 import type { AnswerMode, ApplicationProfile, Engine, InterviewTypeCode, StudyLevel } from "@/lib/interview/types";
@@ -31,7 +33,10 @@ function Wizard() {
   const initialType = (INTERVIEW_TYPES.some((t) => t.code === sp.get("type")) ? sp.get("type") : "uk_pre_cas_recorded") as InterviewTypeCode;
   const [step, setStep] = React.useState(0);
   const [type, setType] = React.useState<InterviewTypeCode>(initialType);
-  const [profile, setProfile] = React.useState<ApplicationProfile>(EMPTY_PROFILE);
+  const [profile, setProfile] = React.useState<ProfileForm>(() => emptyForm(EMPTY_PROFILE));
+  const [loadState, setLoadState] = React.useState<"loading" | "ready" | "error">("loading");
+  const [saving, setSaving] = React.useState(false);
+  const [saveErr, setSaveErr] = React.useState<string | null>(null);
   const [mode, setMode] = React.useState<AnswerMode>("voice");
   const [voiceOn, setVoiceOn] = React.useState(true);
   const [agreed, setAgreed] = React.useState(false);
@@ -39,28 +44,53 @@ function Wizard() {
   const [engine, setEngine] = React.useState<{ engine: Engine; model: string | null } | null>(null);
   const top = React.useRef<HTMLDivElement>(null);
 
+  // The student's application profile is stored in the database (docs/spec/12 §5.2); prefill from the latest one.
   React.useEffect(() => {
-    const saved = loadProfile();
-    if (saved) setProfile({ ...EMPTY_PROFILE, ...saved });
-    else if (user) setProfile({ ...EMPTY_PROFILE, full_name: `${user.first_name} ${user.last_name}`, home_country: user.country.name, level: user.preferences.degree_level === "undergraduate" ? "undergraduate" : "postgraduate" });
+    latestProfile()
+      .then((p) => { if (p) setProfile(fromApi(p, EMPTY_PROFILE)); setLoadState("ready"); })
+      .catch(() => setLoadState("error"));
     fetchEngineStatus().then(setEngine);
-  }, [user]);
+  }, []);
 
   const t = interviewType(type);
   const go = (n: number) => { setStep(n); top.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
 
   const validate = () => {
     const e: Record<string, string> = {};
-    const need: [keyof ApplicationProfile, string][] = [["full_name", "Enter your name"], ["home_country", "Enter your home country"], ["university", "Enter the university"], ["course", "Enter the course title"], ["city", "Enter the city you'll study in"], ["previous_qualification", "Enter your latest qualification"], ["sponsor_relation", "Who is paying? e.g. father, myself"]];
+    const need: [keyof ProfileForm, string][] = [["university", "Enter the university"], ["course", "Enter the course title"], ["city", "Enter the city you'll study in"],
+      ["previous_qualification", "Enter your latest qualification"], ["previous_institution", "Enter where you studied"], ["career_goal", "Interviewers always ask about your plans after the course"]];
     for (const [k, msg] of need) if (!String(profile[k] ?? "").trim()) e[k] = msg;
+    if (["family", "mixed"].includes(profile.funding_source) && !profile.sponsor_relation.trim()) e.sponsor_relation = "Who is paying? e.g. father, mother";
     if (!profile.tuition_minor) e.tuition_minor = "Enter your first-year tuition fee. Interviewers always ask about it.";
+    if (!profile.completed_year) e.completed_year = "Enter the year you finished";
+    if (!profile.intake_month || !profile.intake_year) e.intake_month = "Choose your start date";
     setErrors(e);
     return Object.keys(e).length === 0;
   };
 
+  /** Save to the database before moving on, so nothing the student typed is lost. */
+  const saveAndContinue = async () => {
+    if (!validate()) { top.current?.scrollIntoView({ behavior: "smooth" }); return; }
+    setSaving(true);
+    setSaveErr(null);
+    try {
+      const saved = await saveProfile(profile);
+      setProfile(fromApi(saved, profile));
+      go(2);
+    } catch (x) {
+      const err = x as ApiError;
+      if (err.code === "validation_failed") {
+        setErrors(Object.fromEntries(Object.entries(err.fieldErrors()).map(([k, v]) => [FIELD_MAP[k] ?? k, v])));
+        setSaveErr("Please check the highlighted fields.");
+      } else setSaveErr(err.message);
+      top.current?.scrollIntoView({ behavior: "smooth" });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const start = () => {
-    saveProfile(profile);
-    setPendingSetup({ type, profile, answer_mode: mode, voice_on: voiceOn });
+    setPendingSetup({ type, profile: engineProfile(profile, user), answer_mode: mode, voice_on: voiceOn });
     router.push("/interviews/session");
   };
 
@@ -86,8 +116,10 @@ function Wizard() {
         <StepType type={type} setType={setType} level={profile.level} setLevel={(level) => setProfile({ ...profile, level })} onNext={() => go(1)} />
       )}
       {step === 1 && (
-        <StepApplication profile={profile} setProfile={setProfile} errors={errors}
-          onBack={() => go(0)} onNext={() => { if (validate()) { saveProfile(profile); go(2); } else top.current?.scrollIntoView({ behavior: "smooth" }); }} />
+        loadState === "loading" ? <div className="flex min-h-40 items-center justify-center text-muted"><Loader2 className="mr-2 size-5 animate-spin" />Loading your application…</div>
+        : <StepApplication profile={profile} setProfile={setProfile} errors={errors} saving={saving}
+            notice={loadState === "error" ? "We couldn't load your saved application. You can fill it in again." : saveErr}
+            onBack={() => go(0)} onNext={saveAndContinue} />
       )}
       {step === 2 && <StepDevices mode={mode} setMode={setMode} voiceOn={voiceOn} setVoiceOn={setVoiceOn} onBack={() => go(1)} onNext={() => go(3)} />}
       {step === 3 && (
@@ -169,43 +201,53 @@ function StepType({ type, setType, level, setLevel, onNext }: { type: InterviewT
 }
 
 /* ---------------- step 2: application ---------------- */
-function StepApplication({ profile: p, setProfile, errors, onBack, onNext }: { profile: ApplicationProfile; setProfile: (p: ApplicationProfile) => void; errors: Record<string, string>; onBack: () => void; onNext: () => void }) {
-  const set = <K extends keyof ApplicationProfile>(k: K, v: ApplicationProfile[K]) => setProfile({ ...p, [k]: v });
-  const text = (k: keyof ApplicationProfile, label: string, opts: { hint?: string; placeholder?: string; className?: string } = {}) => (
+function StepApplication({ profile: p, setProfile, errors, onBack, onNext, saving, notice }: { profile: ProfileForm; setProfile: (p: ProfileForm) => void; errors: Record<string, string>; onBack: () => void; onNext: () => void; saving: boolean; notice: string | null }) {
+  const set = <K extends keyof ProfileForm>(k: K, v: ProfileForm[K]) => setProfile({ ...p, [k]: v });
+  const text = (k: keyof ProfileForm, label: string, opts: { hint?: string; placeholder?: string; className?: string; max?: number } = {}) => (
     <Field id={`f-${k}`} label={label} hint={opts.hint} error={errors[k]} className={opts.className}>
-      <Input value={String(p[k] ?? "")} placeholder={opts.placeholder} onChange={(e) => set(k, e.target.value as never)} />
+      <Input value={String(p[k] ?? "")} maxLength={opts.max ?? 200} placeholder={opts.placeholder} onChange={(e) => set(k, e.target.value as never)} />
     </Field>
   );
+  const year = new Date().getUTCFullYear();
   const pounds = (k: "tuition_minor" | "deposit_paid_minor" | "scholarship_minor", label: string, hint?: string) => (
     <Field id={`f-${k}`} label={label} hint={hint} error={errors[k]}>
       <Input inputMode="numeric" placeholder="£" value={p[k] == null ? "" : String(p[k]! / 100)}
         onChange={(e) => { const n = Number(e.target.value.replace(/[^\d.]/g, "")); set(k, e.target.value.trim() === "" || !Number.isFinite(n) ? null : Math.round(n * 100)); }} />
     </Field>
   );
-  const fillExample = () => setProfile(p.level === "undergraduate" ? DEMO_PROFILE_UG : DEMO_PROFILE_PG);
+  const fillExample = () => {
+    const ex = p.level === "undergraduate" ? DEMO_PROFILE_UG : DEMO_PROFILE_PG;
+    setProfile({ ...emptyForm(ex), id: p.id, modules: ex.modules.slice(0, 6), intake_month: 9, intake_year: year + 1, course_length_months: p.level === "undergraduate" ? 36 : 12 });
+  };
   const ug = p.level === "undergraduate";
   return (
     <div className="flex flex-col gap-8">
       <Banner tone="info" title="Why we ask" action={<Button size="sm" variant="secondary" onClick={fillExample}><Wand2 /> Fill with example</Button>}>
         Real interviewers have your application in front of them and check that your answers match it. Use the same figures and names as your offer letter, CAS request and bank documents.
       </Banner>
-      {Object.keys(errors).length > 0 && <Banner tone="danger">Please fill in the highlighted fields.</Banner>}
-
-      <FormSection title="About you">
-        {text("full_name", "Full name")}
-        <div className="grid gap-4 sm:grid-cols-2">{text("home_country", "Home country", { placeholder: "e.g. Nepal" })}{text("home_city", "Home city")}</div>
-      </FormSection>
+      {notice ? <Banner tone="danger">{notice}</Banner> : Object.keys(errors).length > 0 && <Banner tone="danger">Please fill in the highlighted fields.</Banner>}
 
       <FormSection title="Your course">
         <div className="grid gap-4 sm:grid-cols-2">
           {text("university", "University", { placeholder: "As on your offer letter" })}
           {text("course", "Course title", { placeholder: ug ? "e.g. BSc (Hons) Business Management" : "e.g. MSc Data Science" })}
           {text("city", "City you'll study in", { placeholder: "e.g. Manchester" })}
-          {text("intake", "Start date", { placeholder: "e.g. September 2027" })}
-          {text("course_length", "Course length", { placeholder: ug ? "e.g. 3 years" : "e.g. 12 months" })}
+          <Field id="f-intake_month" label="Start date" error={errors.intake_month ?? errors.intake_year}>
+            <div className="flex gap-2">
+              <NativeSelect aria-label="Start month" value={p.intake_month ?? ""} onChange={(e) => set("intake_month", e.target.value ? Number(e.target.value) : null)}>
+                {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+              </NativeSelect>
+              <NativeSelect aria-label="Start year" value={p.intake_year ?? ""} onChange={(e) => set("intake_year", e.target.value ? Number(e.target.value) : null)}>
+                {[year, year + 1, year + 2].map((y) => <option key={y} value={y}>{y}</option>)}
+              </NativeSelect>
+            </div>
+          </Field>
+          <Field id="f-course_length_months" label="Course length (months)" hint={ug ? "e.g. 36 for 3 years" : "e.g. 12"} error={errors.course_length_months}>
+            <Input inputMode="numeric" value={p.course_length_months ?? ""} onChange={(e) => { const n = parseInt(e.target.value, 10); set("course_length_months", Number.isFinite(n) ? Math.min(n, 96) : null); }} />
+          </Field>
         </div>
-        <Field id="f-modules" label="Modules (optional, but recommended)" hint="One per line, from the course page. The interviewer checks whether you can name them.">
-          <Textarea rows={4} value={p.modules.join("\n")} onChange={(e) => set("modules", e.target.value.split("\n").map((m) => m.trim()).filter(Boolean).slice(0, 20))} />
+        <Field id="f-modules" label="Modules (optional, but recommended)" hint="Up to 6, one per line, from the course page. The interviewer checks whether you can name them." error={errors.modules}>
+          <Textarea rows={4} value={p.modules.join("\n")} onChange={(e) => set("modules", e.target.value.split("\n").slice(0, 6))} onBlur={() => set("modules", p.modules.map((m) => m.trim()).filter(Boolean))} />
         </Field>
       </FormSection>
 
@@ -232,7 +274,7 @@ function StepApplication({ profile: p, setProfile, errors, onBack, onNext }: { p
           {text("previous_qualification", ug ? "School-leaving qualification" : "Bachelor's degree", { placeholder: ug ? "e.g. A-levels, +2 Science, WASSCE" : "e.g. BSc CSIT" })}
           {text("previous_institution", ug ? "School / college" : "University")}
           {text("previous_grade", "Result", { placeholder: "e.g. 72%, 3.4 GPA, AAB" })}
-          <Field id="f-year" label="Year completed"><Input inputMode="numeric" value={p.completed_year ?? ""} onChange={(e) => { const n = parseInt(e.target.value, 10); set("completed_year", Number.isFinite(n) ? n : null); }} /></Field>
+          <Field id="f-completed_year" label="Year completed" error={errors.completed_year}><Input inputMode="numeric" maxLength={4} value={p.completed_year ?? ""} onChange={(e) => { const n = parseInt(e.target.value, 10); set("completed_year", Number.isFinite(n) ? n : null); }} /></Field>
         </div>
         {text("english_test", "English test and score", { placeholder: "e.g. IELTS Academic 6.5" })}
         {!ug && text("work_experience", "Work experience", { placeholder: "Role, employer, since when" })}
@@ -247,12 +289,12 @@ function StepApplication({ profile: p, setProfile, errors, onBack, onNext }: { p
           <ToggleRow label="Family living in the UK" checked={p.family_in_uk} onChange={(v) => set("family_in_uk", v)} />
           <ToggleRow label="Plan to bring a partner or children" checked={p.plans_dependants} onChange={(v) => set("plans_dependants", v)} />
         </div>
-        {p.previous_refusals && text("refusal_details", "Refusal details", { placeholder: "Country, year, reason given" })}
+        {p.previous_refusals && text("refusal_details", "Refusal details", { placeholder: "Country, year, reason given", max: 300 })}
       </FormSection>
 
       <div className="flex items-center justify-between gap-2">
         <Button variant="ghost" onClick={onBack}><ArrowLeft /> Back</Button>
-        <Button size="lg" onClick={onNext}>Continue <ArrowRight /></Button>
+        <Button size="lg" onClick={onNext} loading={saving}>{!saving && <>Save and continue <ArrowRight /></>}</Button>
       </div>
     </div>
   );

@@ -15,9 +15,9 @@ it('grants the free demo only once per student account (M-2)', function () {
 
 it('remembers free demo claims by phone hash across deleted accounts', function () {
     $u = makeStudent();
-    DB::table('free_demo_claims')->insert(['phone_hash' => str_repeat('a', 64), 'user_id' => $u]);
+    DB::table('free_demo_claims')->insert(['claim_hash' => str_repeat('a', 64), 'user_id' => $u]);
     $u2 = makeStudent('+9779800000002');
-    expectDbRejects(fn () => DB::table('free_demo_claims')->insert(['phone_hash' => str_repeat('a', 64), 'user_id' => $u2]), 'free_demo_claims_pkey');
+    expectDbRejects(fn () => DB::table('free_demo_claims')->insert(['claim_hash' => str_repeat('a', 64), 'user_id' => $u2]), 'free_demo_claims_pkey');
 });
 
 it('lets the free demo pay for a 4-question demo of either type, and nothing else (M-3)', function () {

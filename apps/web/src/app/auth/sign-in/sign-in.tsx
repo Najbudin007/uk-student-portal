@@ -4,11 +4,15 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button, Field, Input, NativeSelect, Banner } from "@repo/ui";
 import { DIAL_CODES } from "../countries";
-import { useStore, DEMO_USER } from "@/lib/store";
+import { useStore } from "@/lib/store";
+import { api, ApiError } from "@/lib/api";
+import { GoogleButton } from "./google-button";
 
-function GoogleIcon() {
-  return <svg viewBox="0 0 24 24" aria-hidden className="size-5"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.9A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7H2.1a11 11 0 0 0 0 10l3.7-2.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7l3.7 2.9C6.7 7.3 9.1 5.4 12 5.4z"/></svg>;
-}
+export interface Challenge { challenge_id: string; expires_in: number; resend_after: number; channel: "sms" | "whatsapp" }
+export const CHALLENGE_KEY = "ir-otp-challenge";
+
+/** Only shown in development: real SMS needs a provider account (docs/spec/04 §3.4). */
+const DEV_HINT = process.env.NEXT_PUBLIC_AUTH_DEV_HINT === "true";
 
 export function SignIn() {
   const router = useRouter();
@@ -17,11 +21,13 @@ export function SignIn() {
   const [iso, setIso] = React.useState("NP");
   const [num, setNum] = React.useState("");
   const [err, setErr] = React.useState<string>();
+  const [formErr, setFormErr] = React.useState<string>();
   const [loading, setLoading] = React.useState(false);
-  const [google, setGoogle] = React.useState(false);
   const cc = DIAL_CODES.find((d) => d.iso2 === iso)!;
   const context = sp.get("context");
-  const returnTo = sp.get("return_to") ?? "";
+  const returnTo = safeReturn(sp.get("return_to"));
+
+  React.useEffect(() => { if (store.hydrated && store.user) router.replace(returnTo || "/dashboard"); }, [store.hydrated, store.user, returnTo, router]);
 
   const validate = (v: string) => (cc.len as readonly number[]).includes(v.replace(/\D/g, "").length) ? undefined : "Enter a valid mobile number";
   const format = (v: string) => v.replace(/\D/g, "").slice(0, 11).replace(/(\d{3})(\d{3})(\d+)/, "$1 $2 $3").trim();
@@ -30,18 +36,21 @@ export function SignIn() {
     e.preventDefault();
     const er = validate(num);
     setErr(er);
+    setFormErr(undefined);
     if (er) return;
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 700));
-    store.setPendingPhone(`${cc.dial} ${num.replace(/\D/g, "")}`);
-    router.push(`/auth/verify-code?country=${iso}${returnTo ? `&return_to=${encodeURIComponent(returnTo)}` : ""}`);
-  };
-
-  const continueWithGoogle = async () => {
-    setGoogle(true);
-    await new Promise((r) => setTimeout(r, 900));
-    // Prototype: Google returns a new user → finish setup with name/email prefilled and locked (ACC-3).
-    router.push(`/auth/finish?via=google&first=Asha&last=Gurung&email=asha.gurung@gmail.com${returnTo ? `&return_to=${encodeURIComponent(returnTo)}` : ""}`);
+    try {
+      const r = await api<{ data: Challenge }>("/api/auth/otp/request", { method: "POST", body: { phone: num.replace(/\D/g, ""), country_iso2: iso } });
+      sessionStorage.setItem(CHALLENGE_KEY, JSON.stringify({ ...r.data, sent_at: Date.now() }));
+      store.setPendingPhone(`${cc.dial} ${num.replace(/\D/g, "")}`);
+      router.push(`/auth/verify-code?country=${iso}${returnTo ? `&return_to=${encodeURIComponent(returnTo)}` : ""}`);
+    } catch (x) {
+      const e2 = x as ApiError;
+      if (e2.code === "phone_invalid") setErr(e2.message);
+      else setFormErr(e2.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -51,8 +60,9 @@ export function SignIn() {
         <h1 className="text-2xl font-semibold">Sign in or create your account</h1>
         <p className="mt-1 text-muted">No password needed.</p>
       </div>
-      <Button variant="secondary" size="lg" className="w-full" onClick={continueWithGoogle} loading={google}>{!google && <GoogleIcon />} Continue with Google</Button>
+      <GoogleButton returnTo={returnTo} onError={setFormErr} />
       <div className="flex items-center gap-3 text-sm text-muted"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
+      {formErr && <Banner tone="danger">{formErr}</Banner>}
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-medium" id="phone-label">Mobile number</span>
@@ -70,10 +80,16 @@ export function SignIn() {
         <Button type="submit" size="lg" loading={loading}>Send code</Button>
       </form>
       <p className="text-xs text-muted">By continuing you agree to the <Link href="#" className="underline">Terms</Link> and <Link href="#" className="underline">Privacy Policy</Link>.</p>
-      <div className="rounded-[12px] border border-dashed border-border p-3 text-xs text-muted">
-        Prototype: any valid-length number works; the code is <b>000000</b> (wrong codes show the error state). Or{" "}
-        <button className="font-medium text-primary underline" onClick={() => { store.signIn(DEMO_USER, { demo: true }); router.push(returnTo || "/dashboard"); }}>skip as Asha (returning user)</button>.
-      </div>
+      {DEV_HINT && (
+        <div className="rounded-[12px] border border-dashed border-border p-3 text-xs text-muted">
+          Development: no SMS provider is connected yet. Use <b>98 0000 0001</b>, <b>98 0000 0002</b> or <b>98 0000 0003</b> (Nepal) with code <b>000000</b>.
+        </div>
+      )}
     </div>
   );
+}
+
+/** Only same-site paths, so a crafted link can't send someone to another site after sign-in. */
+export function safeReturn(v: string | null): string {
+  return v && v.startsWith("/") && !v.startsWith("//") && !v.startsWith("/\\") ? v : "";
 }

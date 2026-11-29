@@ -31,7 +31,7 @@ function Me() {
             <l.icon className="size-5 text-muted" /><span className="flex-1"><span className="block font-medium">{l.label}</span>{l.sub && <span className="text-sm text-muted">{l.sub}</span>}</span><ChevronRight className="size-4 text-muted" />
           </Link>
         ))}
-        <button onClick={() => { s.signOut(); router.push("/"); }} className="flex min-h-14 w-full items-center gap-3 px-4 text-left text-danger hover:bg-surface"><LogOut className="size-5" />Sign out</button>
+        <button onClick={async () => { await s.signOut(); window.location.assign("/"); }} className="flex min-h-14 w-full items-center gap-3 px-4 text-left text-danger hover:bg-surface"><LogOut className="size-5" />Sign out</button>
       </Card>
     </div>
   );

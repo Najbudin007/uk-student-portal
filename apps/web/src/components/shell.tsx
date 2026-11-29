@@ -8,7 +8,7 @@ import {
   Button, cn, Dialog, DialogTrigger, SheetContent, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem,
   DropdownMenuLabel, DropdownMenuSeparator, Switch, Badge,
 } from "@repo/ui";
-import { DEMO_USER, FLAGS, useStore, type FlagKey } from "@/lib/store";
+import { FLAGS, useStore, type FlagKey } from "@/lib/store";
 
 export function Logo({ className }: { className?: string }) {
   return (
@@ -71,7 +71,7 @@ export function Header() {
                   <DropdownMenuItem asChild><Link href="/interviews"><FileText />My reports</Link></DropdownMenuItem>
                   <DropdownMenuItem asChild><Link href="/account"><Settings />Settings</Link></DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => { signOut(); router.push("/"); }}><LogOut />Sign out</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={async () => { await signOut(); window.location.assign("/"); }}><LogOut />Sign out</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </>
@@ -177,12 +177,12 @@ export function PrototypePanel() {
             {s.user ? (
               <div className="flex items-center justify-between rounded-[12px] border border-border p-3 text-sm">
                 <span>Signed in as <b>{s.user.first_name} {s.user.last_name}</b></span>
-                <Button size="sm" variant="secondary" onClick={() => { s.signOut(); setOpen(false); router.push("/"); }}>Sign out</Button>
+                <Button size="sm" variant="secondary" onClick={async () => { await s.signOut(); setOpen(false); window.location.assign("/"); }}>Sign out</Button>
               </div>
             ) : (
-              <Button onClick={() => { s.signIn(DEMO_USER, { demo: true }); setOpen(false); router.push("/dashboard"); }}>Sign in as Asha (demo student)</Button>
+              <Button asChild onClick={() => setOpen(false)}><Link href="/auth/sign-in">Sign in</Link></Button>
             )}
-            <p className="text-xs text-muted">Asha: Nepal, BSc CSIT, applying for an MSc. In the real sign-in flow, any number works with code 000000.</p>
+            <p className="text-xs text-muted">Sign-in is real: accounts are stored in the database. Until an SMS provider is connected, use a test number (+977 9800000001–3) with code 000000.</p>
           </section>
           <section className="flex flex-col gap-2">
             <h3 className="text-sm font-semibold">Phase feature flags</h3>

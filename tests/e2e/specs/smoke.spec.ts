@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { CANONICAL_SEARCH, enablePhase2, expectNoHorizontalScroll, signInAsDemo, trackErrors } from "./helpers";
+import { CANONICAL_SEARCH, enablePhase2, expectNoHorizontalScroll, signInAsTestStudent, trackErrors } from "./helpers";
 
 const ROUTES = [
   "/", "/courses", CANONICAL_SEARCH, "/courses?city=belfast&subject=mba&tuition_max=12000", "/courses?view=university&subject=computing",
@@ -14,7 +14,7 @@ const SLOW = /matches|report|results|consultancies/;
 
 for (const signedIn of [false, true]) {
   test.describe(signedIn ? "signed in" : "guest", () => {
-    test.beforeEach(async ({ page }) => { await enablePhase2(page); if (signedIn) await signInAsDemo(page); });
+    test.beforeEach(async ({ page }) => { await enablePhase2(page); if (signedIn) await signInAsTestStudent(page); });
     for (const route of ROUTES) {
       test(`renders ${route}`, async ({ page }) => {
         const errors = trackErrors(page);

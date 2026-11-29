@@ -37,7 +37,7 @@ return [
     |
     */
 
-    'guard' => ['web'],
+    'guard' => [],   // stateless bearer tokens only; the web app keeps them in httpOnly cookies via its BFF
 
     /*
     |--------------------------------------------------------------------------

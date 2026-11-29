@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
@@ -16,6 +17,9 @@ class User extends Authenticatable
     use HasApiTokens, HasRoles, SoftDeletes;
 
     protected $guarded = ['id'];
+
+    /** Roles live on two guards: students on `api`, staff on `admin` (docs/spec/03 §1). */
+    protected string|array $guard_name = ['api', 'admin'];
 
     protected $hidden = ['password_hash', 'mfa_secret_encrypted'];
 
@@ -34,6 +38,12 @@ class User extends Authenticatable
     public function getAuthPasswordName(): string
     {
         return 'password_hash';
+    }
+
+    /** @return HasMany<ApplicationProfile, $this> */
+    public function applicationProfiles(): HasMany
+    {
+        return $this->hasMany(ApplicationProfile::class);
     }
 
     public function isStudent(): bool

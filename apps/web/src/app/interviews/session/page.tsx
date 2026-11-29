@@ -9,7 +9,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, PhoneOff, Repeat, Square, ArrowRight, IdCard, Camera, Volume2, VolumeX, AlertTriangle, Keyboard, Mic } from "lucide-react";
 import { Banner, Button, Dialog, DialogContent, Textarea, cn, useToast } from "@repo/ui";
-import { FlagGate } from "@/components/domain";
+import { FlagGate, SignInGate } from "@/components/domain";
 import { CameraTile, EngineBadge, LevelMeter, mmss } from "@/components/interview/ui";
 import { CATEGORY_LABEL, CLOSING, OPENING } from "@/lib/interview/destinations/gb";
 import { interviewType, words } from "@/lib/interview/engine";
@@ -18,7 +18,7 @@ import { AnswerRecorder, Dictation, speak, useAudioLevel, useUserMedia } from "@
 import { clearPendingSetup, putRecording, saveSession, takePendingSetup, type PendingSetup } from "@/lib/interview/storage";
 import type { Category, Engine, Exchange, PlannedQuestion, SessionConfig } from "@/lib/interview/types";
 
-export default function Page() { return <FlagGate flag="phase3.interview" title="AI mock interview"><Room /></FlagGate>; }
+export default function Page() { return <SignInGate reason="take a mock interview"><FlagGate flag="phase3.interview" title="AI mock interview"><Room /></FlagGate></SignInGate>; }
 
 type Phase = "loading" | "id_check" | "briefing" | "asking" | "preparing" | "answering" | "thinking" | "closing" | "evaluating";
 interface Current { question_id: string; category: Category; text: string; is_follow_up: boolean }
