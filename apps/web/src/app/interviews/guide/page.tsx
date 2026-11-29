@@ -3,6 +3,7 @@ import { ArrowRight, ExternalLink, XCircle, CheckCircle2 } from "lucide-react";
 import { Button, Card } from "@repo/ui";
 import { CATEGORY_LABEL, FACTS, INTERVIEW_TYPES, QUESTION_BANK } from "@/lib/interview/destinations/gb";
 import type { Category } from "@/lib/interview/types";
+import { PracticeTip } from "@/components/interview/practice-tip";
 
 export const metadata = { title: "UK university interview guide" };
 
@@ -31,6 +32,8 @@ export default function Guide() {
         <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">What UK universities ask, and what they're checking</h1>
         <p className="mt-3 text-lg text-muted">Credibility and Pre-CAS interviews check that you're a genuine student who understands your course, can afford it and plans to study, not to work or settle. Here's every topic, with real-style questions.</p>
       </header>
+
+      <PracticeTip />
 
       <section className="grid gap-3 md:grid-cols-3">
         {INTERVIEW_TYPES.filter((t) => t.code !== "warm_up").map((t) => (

@@ -30,7 +30,8 @@ Version: 1.0 · Date: 2026-11-03 · Status: Approved for Phase 1 build
 | `09-testing-quality-seeding.md` | Test strategy, smoke, load (tens of thousands of concurrent users), security testing, seeder data plans per module |
 | `10-ui-ux.md` | UI/UX plan: principles, design system, navigation, screen-by-screen specs for every portal, accessibility, mobile-first rules |
 | `11-platform-tenancy-billing.md` | **Draft.** AI mock interview as the Phase 1 core: consultancy tenancy, partner portal, acquisition channels, free demo + paid university interviews, credit ledger, eSewa/Khalti payments, referrals, promos, mobile-ready API. Open decisions D-1…D-12 |
-| `12-mvp-interview-platform.md` | **Draft. Current plan.** MVP: Pre-CAS and UKVI interview practice (registration, question bank with real-question provenance, video recording, AI feedback, dashboard, paid credits, admin). Supersedes the build order in §5. Open decisions M-1…M-13 |
+| `12-mvp-interview-platform.md` | **Approved. Current plan.** MVP: Pre-CAS and UKVI interview practice (registration, question bank with real-question provenance, video recording, AI feedback, dashboard, paid credits, admin). Supersedes the build order in §5. Decisions M-1…M-13 |
+| `13-mvp-architecture-schema.md` | **For review.** MVP architecture, services, data ownership and the full database schema built in Phase 0 |
 
 ## 3. Product summary (one paragraph)
 
@@ -52,6 +53,12 @@ These apply to every module, every PR. Each has at least one automated test.
 10. **Student owns their data.** Consultancy membership never grants ownership of a student profile or learning history. Consultancies see only what a student explicitly shares (consent record).
 11. **Money is integer minor units** (`amount_minor BIGINT`, `currency CHAR(3)`). Never floats.
 12. **All timestamps are `timestamptz` in UTC.** Convert to user timezone at the edge.
+13. **No scripted answers.** AI output never gives a full model answer for the student to repeat. Feedback says what a strong answer would cover and quotes the student's own words to build on (`12 §8.3`).
+14. **No judgement of appearance or accent.** Video frames are never sent to any AI model; only transcripts and timing metrics. Communication is scored on comprehensibility, never accent, appearance, ethnicity, skin tone, gender, religion or nationality.
+15. **Independence disclosure.** The platform is independent and not affiliated with any UK university, UKVI or the Home Office; this is stated on the footer, sign-up, interview start, every report and the payment page.
+16. **Recordings are private.** Private bucket, no public URLs; playback only via a signed URL valid ≤ 5 minutes after an ownership check; deletion removes the object within 1 minute.
+17. **Collect only what the practice needs.** Every profile field has a stated purpose (`12 §5.3`). No document uploads, passport numbers or bank details; the ID-check frame is never stored or uploaded.
+18. **Never claim a question was asked unless a verified source says so.** Question provenance (`12 §3.2`) comes only from verified sources of an "asked" type; the AI never invents "previously asked" questions.
 
 ## 5. Build order
 
@@ -79,7 +86,7 @@ Build the **schema and permissions for all modules early** (migrations for later
   apps/web            Next.js 15 (App Router) — student portal (public + authenticated)
   apps/admin          Next.js — admin dashboard (separate deploy, separate domain)
   apps/partner        Next.js — consultancy/counsellor portal (Phase 4–5)
-  services/core-api   Laravel 11 (PHP 8.3)
+  services/core-api   Laravel 12 (PHP 8.3)
   services/ai         FastAPI (Python 3.12)
   packages/ui         Shared React components (shadcn/ui + Tailwind)
   packages/api-client Generated TS client from OpenAPI

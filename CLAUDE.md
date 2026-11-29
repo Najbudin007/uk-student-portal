@@ -20,6 +20,12 @@ These apply to every module, every PR. Each has at least one automated test.
 10. **Student owns their data.** Consultancy membership never grants ownership of a student profile or learning history. Consultancies see only what a student explicitly shares (consent record).
 11. **Money is integer minor units** (`amount_minor BIGINT`, `currency CHAR(3)`). Never floats.
 12. **All timestamps are `timestamptz` in UTC.** Convert to user timezone at the edge.
+13. **No scripted answers.** AI output never gives a full model answer for the student to repeat. Feedback says what a strong answer would cover and quotes the student's own words to build on (`12 §8.3`).
+14. **No judgement of appearance or accent.** Video frames are never sent to any AI model; only transcripts and timing metrics. Communication is scored on comprehensibility, never accent, appearance, ethnicity, skin tone, gender, religion or nationality.
+15. **Independence disclosure.** The platform is independent and not affiliated with any UK university, UKVI or the Home Office; this is stated on the footer, sign-up, interview start, every report and the payment page.
+16. **Recordings are private.** Private bucket, no public URLs; playback only via a signed URL valid ≤ 5 minutes after an ownership check; deletion removes the object within 1 minute.
+17. **Collect only what the practice needs.** Every profile field has a stated purpose (`12 §5.3`). No document uploads, passport numbers or bank details; the ID-check frame is never stored or uploaded.
+18. **Never claim a question was asked unless a verified source says so.** Question provenance (`12 §3.2`) comes only from verified sources of an "asked" type; the AI never invents "previously asked" questions.
 
 
 ## 6. Conventions
@@ -29,7 +35,7 @@ These apply to every module, every PR. Each has at least one automated test.
   apps/web            Next.js 15 (App Router) — student portal (public + authenticated)
   apps/admin          Next.js — admin dashboard (separate deploy, separate domain)
   apps/partner        Next.js — consultancy/counsellor portal (Phase 4–5)
-  services/core-api   Laravel 11 (PHP 8.3)
+  services/core-api   Laravel 12 (PHP 8.3)
   services/ai         FastAPI (Python 3.12)
   packages/ui         Shared React components (shadcn/ui + Tailwind)
   packages/api-client Generated TS client from OpenAPI

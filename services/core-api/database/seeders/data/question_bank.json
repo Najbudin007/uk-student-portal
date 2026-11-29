@@ -1,0 +1,1684 @@
+{
+  "_readme": [
+    "Question bank sources (M-6, updated 2026-11-30). Loaded by QuestionBankSeeder; safe to re-run (upserts by key).",
+    "source_type is one of: official_published_guidance, university_practice_question, student_reported, counsellor_contributed, platform_generated_practice.",
+    "reports_asked = the SOURCE ITSELF says these questions were asked in real interviews (e.g. UCB: 'used in the past by the UKVI'). Reports from students/counsellors are always true; platform questions are always false.",
+    "interview_types on a SOURCE = the interview it is about (its context). interview_types on a QUESTION = where we use it. A question may be used for an interview only if one of its sources covers that interview (enforced on approval). Students only see 'asked' wording in a context where a verified asked-reporting source covers that same interview.",
+    "source_text is the exact wording in the source. match: exact | adapted (university name generalised to {university}, or punctuation) | paraphrase (our question from a guidance statement or close wording).",
+    "Every source starts unverified; staff verify in admin. Seeded questions are 'in_review'. difficulty is null until rated.",
+    "Product owner's 12 suggested UKVI questions (2026-11-30): 'Who is funding your studies?' -> who-is-funding (UKVI use backed by platform source); 'What does your sponsor do for a living?', 'How much tuition fee have you paid?', 'Can you explain any large transactions in your bank account?', 'What financial evidence did you submit?', 'Have you ever studied in another country?' -> platform_generated_practice (no source wording found); 'What is the source of the money used for your studies?', 'Have you previously held a UK visa?', 'Have you ever breached the conditions of a previous visa?' -> paraphrases of London Met guidance; 'How will you pay for your remaining tuition fees and living expenses?' -> UWS wording 'How do you plan to pay for your course?' (how-paying-for-course); 'Have you ever had a visa refusal?' -> previous-visa-refusals (Lincoln wording, UKVI context from UCB page); 'Why are you returning to education now, if you have had a study gap?' -> UWS wording 'Why are you returning to study now?'."
+  ],
+  "sources": [
+    {
+      "key": "lincoln-pre-cas-page",
+      "title": "Pre-CAS Interview — Preparing for Your Interview",
+      "source_type": "official_published_guidance",
+      "publisher_name": "University of Lincoln",
+      "publisher_type": "university",
+      "university": "university-of-lincoln",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "content_kind": "questions",
+      "source_url": "https://www.lincoln.ac.uk/studywithus/internationalstudents/informationforofferholders/pre-casinterview/",
+      "claim": "Example questions the university says you may be asked in its pre-CAS interview",
+      "reported_period": null,
+      "notes": "Page read on 2026-11-29 (no 'last updated' date on the page). Format stated: Enroly CAS Shield, passport check, questions randomised from a bank, limited time to record each answer, assessed Pass/Fail, outcome usually within 5 working days. The page does NOT state number of questions, prep time, answer time or retake policy. 'Your Future Career' lists topics only (career to date, career expectations, benefits of the course, salary expectations). 'Research before applying', 'Previous education and work experience' and 'English language qualification' give topics but no question sentences.",
+      "topics": [
+        "why_course",
+        "course_content",
+        "why_university",
+        "application_research",
+        "academic_background",
+        "work_experience",
+        "english",
+        "career_plans",
+        "finances",
+        "sponsor",
+        "living_costs",
+        "immigration_history",
+        "accommodation",
+        "why_uk"
+      ],
+      "reports_asked": false,
+      "document_version": null
+    },
+    {
+      "key": "ucb-sample-questions",
+      "title": "Credibility Interviews - Sample Questions",
+      "source_type": "official_published_guidance",
+      "reports_asked": true,
+      "publisher_name": "University College Birmingham",
+      "publisher_type": "university",
+      "university": "university-college-birmingham",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "content_kind": "questions",
+      "source_url": "https://www.ucb.ac.uk/media/cfjppb4p/credibility-interview-sample-questions.pdf",
+      "claim": "\"Below is a list of sample questions (in no set order) that have been used in the past by the UKVI to assess a student's genuine intent to study.\"",
+      "reported_period": null,
+      "document_version": null,
+      "notes": "PDF linked from UCB's credibility interviews page; text read on 2026-11-30; file created 2025-09-03 (PDF metadata). Advises preparing 'for the type of question - rather than trying to prepare set answers in advance'.",
+      "topics": []
+    },
+    {
+      "key": "credibility-practice-guide",
+      "title": "Practice Questions Guide — Credibility Interview Preparation",
+      "source_type": "university_practice_question",
+      "publisher_name": null,
+      "publisher_type": "unknown",
+      "university": null,
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "content_kind": "questions",
+      "source_url": null,
+      "claim": "Practice questions 'of the types of questions you may be asked in your credibility interview'. Not a claim that they were asked",
+      "reported_period": null,
+      "notes": "Supplied by the product owner on 2026-11-29. Not found at the UCB, London Met or UWS links supplied on 2026-11-30, so publisher and URL are still unknown. Tagged Pre-CAS pending confirmation.",
+      "topics": [],
+      "reports_asked": false,
+      "document_version": null
+    },
+    {
+      "key": "student-report-cas-2026-11",
+      "title": "Student report: CAS interview",
+      "source_type": "student_reported",
+      "publisher_name": "Reddit (user post)",
+      "publisher_type": "community",
+      "university": null,
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "content_kind": "topics",
+      "source_url": null,
+      "claim": "A student says they were asked about these topics in a real CAS interview",
+      "reported_period": "2026-11",
+      "notes": "Topic-level report, not a transcript. Not independently verified. URL to be added.",
+      "topics": [
+        "academic_background",
+        "course_content",
+        "why_university",
+        "family_background",
+        "career_plans",
+        "finances"
+      ],
+      "reports_asked": true,
+      "document_version": null
+    },
+    {
+      "key": "student-report-ukvi-2024-07",
+      "title": "Student report: UKVI credibility interview",
+      "source_type": "student_reported",
+      "publisher_name": "Reddit (user post)",
+      "publisher_type": "community",
+      "university": null,
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "content_kind": "topics",
+      "source_url": null,
+      "claim": "A student says they were asked about these topics in a real UKVI interview",
+      "reported_period": "2024-07",
+      "notes": "Topic-level report, not a transcript. Includes tuition payments and large bank transactions. Not independently verified. URL to be added.",
+      "topics": [
+        "why_uk",
+        "why_university",
+        "course_content",
+        "application_research",
+        "sponsor",
+        "finances"
+      ],
+      "reports_asked": true,
+      "document_version": null
+    },
+    {
+      "key": "student-report-pre-cas-recorded",
+      "title": "Student report: recorded Pre-CAS interview",
+      "source_type": "student_reported",
+      "publisher_name": "Reddit (user post)",
+      "publisher_type": "community",
+      "university": null,
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "content_kind": "topics",
+      "source_url": null,
+      "claim": "A student says a recorded Pre-CAS interview covered these topics",
+      "reported_period": null,
+      "notes": "Topic-level report, date not given. Not independently verified. URL to be added.",
+      "topics": [
+        "course_content",
+        "sponsor",
+        "finances",
+        "accommodation",
+        "why_uk"
+      ],
+      "reports_asked": true,
+      "document_version": null
+    },
+    {
+      "key": "ucb-credibility-page",
+      "title": "Credibility interviews",
+      "source_type": "official_published_guidance",
+      "reports_asked": false,
+      "publisher_name": "University College Birmingham",
+      "publisher_type": "university",
+      "university": "university-college-birmingham",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "content_kind": "topics",
+      "source_url": "https://www.ucb.ac.uk/international/visas-and-immigration/credibility-interviews/",
+      "claim": "\"The Officer will ask you questions on a variety of topics.\" Topic headings only, no question list.",
+      "reported_period": null,
+      "notes": "Read 2026-11-30. About the UKVI interview: 'At the interview, a UKVI Officer will determine whether they believe you to be a genuine student.' Says officers check previous visa refusals and breaches of visa conditions, and expects knowledge of legal working hours.",
+      "topics": [
+        "academic_background",
+        "immigration_history",
+        "course_content",
+        "why_university",
+        "accommodation",
+        "working_in_uk",
+        "post_study_plans",
+        "finances",
+        "sponsor",
+        "english"
+      ],
+      "document_version": null
+    },
+    {
+      "key": "londonmet-credibility-page",
+      "title": "Credibility interviews",
+      "source_type": "official_published_guidance",
+      "reports_asked": false,
+      "publisher_name": "London Metropolitan University",
+      "publisher_type": "university",
+      "university": "london-metropolitan-university",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "content_kind": "questions",
+      "source_url": "https://www.londonmet.ac.uk/international/advice/visas/student-visa-previously-tier-4/applying/after-youve-applied/credibility-interviews/",
+      "claim": "\"When called for an interview, the UKVI staff may ask you a number of questions about your immigration and education history\". Given as statements ('suggestions'), not question sentences.",
+      "reported_period": null,
+      "notes": "Read 2026-11-30. Every question linked to this source is our paraphrase of one of its statements (match 'paraphrase').",
+      "topics": [
+        "immigration_history",
+        "study_gap",
+        "course_content",
+        "why_university",
+        "post_study_plans",
+        "finances",
+        "family_background"
+      ],
+      "document_version": null
+    },
+    {
+      "key": "uws-ukvi-guide",
+      "title": "UKVI Student Visa Credibility Interview Guide",
+      "source_type": "official_published_guidance",
+      "reports_asked": false,
+      "publisher_name": "University of the West of Scotland",
+      "publisher_type": "university",
+      "university": "university-of-the-west-of-scotland",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "content_kind": "questions",
+      "source_url": "https://www.uws.ac.uk/media/7438/ukvi-credibility-interview-guide-1.pdf",
+      "document_version": "Version 11/23",
+      "claim": "\"Example Questions and what to consider in your answer\" for the Home Office credibility interview.",
+      "reported_period": null,
+      "notes": "PDF text read on 2026-11-30. Covers 8 areas: reasons for the UK, university choice, course choice, finances, career goals, immigration history, working in the UK, travel plans.",
+      "topics": [
+        "why_uk",
+        "why_university",
+        "why_course",
+        "course_content",
+        "finances",
+        "sponsor",
+        "living_costs",
+        "career_plans",
+        "immigration_history",
+        "study_gap",
+        "working_in_uk",
+        "travel_plans"
+      ]
+    },
+    {
+      "key": "platform-practice-ukvi-2026-11",
+      "title": "InterviewReady practice questions (UKVI)",
+      "source_type": "platform_generated_practice",
+      "reports_asked": false,
+      "publisher_name": "InterviewReady content team",
+      "publisher_type": "internal",
+      "university": null,
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "content_kind": "questions",
+      "source_url": null,
+      "claim": "Practice questions written by our team for topics that published UKVI guidance and student reports describe. Not reported as asked.",
+      "reported_period": null,
+      "notes": "Wording proposed by the product owner on 2026-11-30 where no source wording was found.",
+      "topics": [],
+      "document_version": null
+    }
+  ],
+  "tips": [
+    {
+      "key": "practise-out-loud",
+      "source": "credibility-practice-guide",
+      "text": "Practise answering these questions out loud in English. Ask a friend or family member to act as the interviewer. Keep your answers natural and honest.",
+      "is_highlighted": true,
+      "placements": [
+        "guide",
+        "pre_session"
+      ]
+    },
+    {
+      "key": "prepare-for-the-type-not-a-script",
+      "source": "ucb-sample-questions",
+      "text": "Questions can be phrased differently or asked as follow-ups. Research and prepare for the type of question rather than preparing set answers in advance. Show that you are a genuine student who knows the details of your course and university.",
+      "is_highlighted": false,
+      "placements": [
+        "guide",
+        "report"
+      ]
+    },
+    {
+      "key": "own-research-not-just-agent",
+      "source": "lincoln-pre-cas-page",
+      "text": "If an agent helped you apply, be ready to talk about your own research as well as the help the agent gave you.",
+      "is_highlighted": false,
+      "placements": [
+        "guide"
+      ]
+    },
+    {
+      "key": "specific-not-generic",
+      "source": "uws-ukvi-guide",
+      "text": "Be specific and give examples. Vague and generic answers can lead to visa refusals.",
+      "is_highlighted": false,
+      "placements": [
+        "guide",
+        "report"
+      ]
+    },
+    {
+      "key": "course-content-not-module-list",
+      "source": "londonmet-credibility-page",
+      "text": "Be able to talk about your course content, not just list the modules.",
+      "is_highlighted": false,
+      "placements": [
+        "guide",
+        "report"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "key": "why-this-course",
+      "topic": "why_course",
+      "text": "Why did you choose this course?",
+      "interview_types": [
+        "uk_pre_cas",
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "exact",
+          "source_text": "Why did you choose this course?"
+        },
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "Why did you choose this course?"
+        },
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "exact",
+          "source_text": "Why did you choose this course?"
+        }
+      ]
+    },
+    {
+      "key": "why-this-university",
+      "topic": "why_university",
+      "text": "Why did you choose {university}?",
+      "interview_types": [
+        "uk_pre_cas",
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "adapted",
+          "source_text": "Why did you choose this university/college?"
+        },
+        {
+          "source": "credibility-practice-guide",
+          "match": "adapted",
+          "source_text": "Why did you choose this university?"
+        },
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "adapted",
+          "source_text": "Why did you choose the University of Lincoln?"
+        },
+        {
+          "source": "uws-ukvi-guide",
+          "match": "adapted",
+          "source_text": "Why did you choose UWS?"
+        }
+      ]
+    },
+    {
+      "key": "course-relevance-career",
+      "topic": "career_plans",
+      "text": "What is the relevance of the course to your future career path?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "exact",
+          "source_text": "What is the relevance of the course to your future career path?"
+        }
+      ]
+    },
+    {
+      "key": "why-study-in-uk",
+      "topic": "why_uk",
+      "text": "Why do you want to study in the UK?",
+      "interview_types": [
+        "uk_pre_cas",
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "exact",
+          "source_text": "Why do you want to study in the UK?"
+        },
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "paraphrase",
+          "source_text": "Why did you choose the UK?"
+        }
+      ]
+    },
+    {
+      "key": "uk-benefits-vs-other-countries",
+      "topic": "why_uk",
+      "text": "What are the benefits of studying in the UK compared to your home country or the USA, Canada or Australia?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "paraphrase",
+          "source_text": "What are the benefits of studying in the UK compared to your home country or USA/Canada/Australia etc?"
+        }
+      ]
+    },
+    {
+      "key": "how-found-out",
+      "topic": "application_research",
+      "text": "How did you find out about this course and university?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "paraphrase",
+          "source_text": "How did you find out about it?"
+        }
+      ]
+    },
+    {
+      "key": "other-universities-considered",
+      "topic": "why_university",
+      "text": "Which other universities or colleges have you considered? Why?",
+      "interview_types": [
+        "uk_pre_cas",
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "paraphrase",
+          "source_text": "Which other colleges/universities have you considered?"
+        },
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "paraphrase",
+          "source_text": "What other universities did you consider? Why?"
+        }
+      ]
+    },
+    {
+      "key": "where-is-university",
+      "topic": "university_knowledge",
+      "text": "Where is the university?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "adapted",
+          "source_text": "Where is the college/university?"
+        }
+      ]
+    },
+    {
+      "key": "know-anyone-studied-there",
+      "topic": "university_knowledge",
+      "text": "Do you know anyone who has already studied there?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "exact",
+          "source_text": "Do you know anyone who has already studied there?"
+        }
+      ]
+    },
+    {
+      "key": "university-size",
+      "topic": "university_knowledge",
+      "text": "Do you know roughly how large the university is?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "adapted",
+          "source_text": "Do you know roughly how large the college/university is?"
+        }
+      ]
+    },
+    {
+      "key": "explain-gaps",
+      "topic": "study_gap",
+      "text": "How do you explain the gaps in your study or professional history?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "condition": {
+        "gap_years_gte": 1
+      },
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "adapted",
+          "source_text": "How do you explain the gaps in your study/professional history?"
+        },
+        {
+          "source": "londonmet-credibility-page",
+          "match": "paraphrase",
+          "source_text": "If there is a long gap between previous study and your new course you may be asked to explain why there has been a break."
+        }
+      ]
+    },
+    {
+      "key": "qualification-received",
+      "topic": "course_content",
+      "text": "What qualification will you receive?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "exact",
+          "source_text": "What qualification will you receive?"
+        }
+      ]
+    },
+    {
+      "key": "course-length",
+      "topic": "course_content",
+      "text": "How long does your course last?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "exact",
+          "source_text": "How long does your course last?"
+        }
+      ]
+    },
+    {
+      "key": "course-assessment",
+      "topic": "course_content",
+      "text": "How is your chosen course assessed?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "exact",
+          "source_text": "How is your chosen course assessed?"
+        }
+      ]
+    },
+    {
+      "key": "course-level",
+      "topic": "course_content",
+      "text": "Do you know what level your course is at?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "exact",
+          "source_text": "Do you know what level your course is at?"
+        }
+      ]
+    },
+    {
+      "key": "other-course-considered",
+      "topic": "why_course",
+      "text": "Did you consider any other course?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "exact",
+          "source_text": "Did you consider any other course?"
+        }
+      ]
+    },
+    {
+      "key": "professional-recognition",
+      "topic": "course_content",
+      "text": "Does this course offer any professional recognition?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "exact",
+          "source_text": "Does this course offer any professional recognition?"
+        }
+      ]
+    },
+    {
+      "key": "stay-for-higher-award",
+      "topic": "post_study_plans",
+      "text": "Are you planning to stay in the UK on completion to study for a higher award?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "exact",
+          "source_text": "Are you planning to stay in the UK on completion to study for a higher award?"
+        }
+      ]
+    },
+    {
+      "key": "transfer-after-completion",
+      "topic": "post_study_plans",
+      "text": "Are you thinking of transferring to another institution on completion?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "exact",
+          "source_text": "Are you thinking of transferring to another institution on completion?"
+        }
+      ]
+    },
+    {
+      "key": "facilities-expected",
+      "topic": "university_knowledge",
+      "text": "What facilities are you expecting at the university?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "adapted",
+          "source_text": "What facilities are you expecting at the college/university?"
+        }
+      ]
+    },
+    {
+      "key": "help-finding-accommodation",
+      "topic": "accommodation",
+      "text": "Will you need help finding accommodation?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "exact",
+          "source_text": "Will you need help finding accommodation?"
+        }
+      ]
+    },
+    {
+      "key": "meet-and-greet",
+      "topic": "accommodation",
+      "text": "Do you need a meet and greet service?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "exact",
+          "source_text": "Do you need a meet and greet service?"
+        }
+      ]
+    },
+    {
+      "key": "student-visa-responsibilities",
+      "topic": "visa_rules",
+      "text": "Do you understand the responsibilities of students entering the UK on a Student visa?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "ucb-sample-questions",
+          "match": "paraphrase",
+          "source_text": "Do you understand the responsibilities of students entering the UK under Student Visa?"
+        }
+      ]
+    },
+    {
+      "key": "modules-studying",
+      "topic": "course_content",
+      "text": "What topics or modules will you be studying?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "What topics or modules will you be studying?"
+        },
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "paraphrase",
+          "source_text": "What modules will you study?"
+        }
+      ]
+    },
+    {
+      "key": "course-relates-previous-studies",
+      "topic": "why_course",
+      "text": "How does this course relate to your previous studies?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "How does this course relate to your previous studies?"
+        }
+      ]
+    },
+    {
+      "key": "qualification-helps-career",
+      "topic": "career_plans",
+      "text": "How will this qualification help with your future career?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "How will this qualification help with your future career?"
+        }
+      ]
+    },
+    {
+      "key": "university-facilities-reputation-location",
+      "topic": "university_knowledge",
+      "text": "What do you know about the university's facilities, reputation or location?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "What do you know about the university's facilities, reputation, or location?"
+        }
+      ]
+    },
+    {
+      "key": "other-universities-countries-why-uk",
+      "topic": "why_uk",
+      "text": "Did you consider other universities or countries? Why did you choose the UK?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "Did you consider other universities or countries? Why did you choose the UK?"
+        }
+      ]
+    },
+    {
+      "key": "describe-previous-education",
+      "topic": "academic_background",
+      "text": "Can you describe your previous education?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "Can you describe your previous education?"
+        }
+      ]
+    },
+    {
+      "key": "any-gaps-in-studies",
+      "topic": "study_gap",
+      "text": "Are there any gaps in your studies? If yes, what did you do during that time?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "Are there any gaps in your studies? If yes, what did you do during that time?"
+        }
+      ]
+    },
+    {
+      "key": "why-continue-studies-now",
+      "topic": "academic_background",
+      "text": "Why are you continuing your studies now?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "Why are you continuing your studies now?"
+        }
+      ]
+    },
+    {
+      "key": "english-qualification-taken",
+      "topic": "english",
+      "text": "What English qualification have you taken?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "What English qualification have you taken?"
+        }
+      ]
+    },
+    {
+      "key": "used-english-academic-work",
+      "topic": "english",
+      "text": "How have you used English in your academic or work life?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "How have you used English in your academic or work life?"
+        }
+      ]
+    },
+    {
+      "key": "confident-studying-english",
+      "topic": "english",
+      "text": "Are you confident studying in English?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "Are you confident studying in English?"
+        }
+      ]
+    },
+    {
+      "key": "where-will-you-live",
+      "topic": "accommodation",
+      "text": "Where will you live in the UK?",
+      "interview_types": [
+        "uk_pre_cas",
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "Where will you live in the UK?"
+        },
+        {
+          "source": "uws-ukvi-guide",
+          "match": "paraphrase",
+          "source_text": "Where will you live?"
+        }
+      ]
+    },
+    {
+      "key": "how-arranged-accommodation",
+      "topic": "accommodation",
+      "text": "How did you arrange your accommodation?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "How did you arrange your accommodation?"
+        }
+      ]
+    },
+    {
+      "key": "who-is-funding",
+      "topic": "sponsor",
+      "text": "Who is funding your studies?",
+      "interview_types": [
+        "uk_pre_cas",
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "Who is funding your studies?"
+        },
+        {
+          "source": "platform-practice-ukvi-2026-11",
+          "match": "exact",
+          "source_text": "Who is funding your studies?"
+        }
+      ]
+    },
+    {
+      "key": "tuition-and-living-costs-amount",
+      "topic": "finances",
+      "text": "How much will your tuition fees and living costs be?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "How much will your tuition fees and living costs be?"
+        }
+      ]
+    },
+    {
+      "key": "large-deposits",
+      "topic": "finances",
+      "text": "Can you explain any large deposits in your bank account?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "Can you explain any large deposits in your bank account?"
+        }
+      ]
+    },
+    {
+      "key": "plans-after-course",
+      "topic": "career_plans",
+      "text": "What do you plan to do after completing your course?",
+      "interview_types": [
+        "uk_pre_cas",
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "What do you plan to do after completing your course?"
+        },
+        {
+          "source": "uws-ukvi-guide",
+          "match": "paraphrase",
+          "source_text": "What are your plans after you graduate?"
+        },
+        {
+          "source": "londonmet-credibility-page",
+          "match": "paraphrase",
+          "source_text": "You may be asked about your plans after the course, eg where do you want to work"
+        }
+      ]
+    },
+    {
+      "key": "return-home-why",
+      "topic": "ties_home",
+      "text": "Do you plan to return to your home country? Why?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "Do you plan to return to your home country? Why?"
+        }
+      ]
+    },
+    {
+      "key": "course-long-term-goals",
+      "topic": "career_plans",
+      "text": "How will this course support your long-term career goals?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "credibility-practice-guide",
+          "match": "exact",
+          "source_text": "How will this course support your long-term career goals?"
+        }
+      ]
+    },
+    {
+      "key": "what-learn-in-modules",
+      "topic": "course_content",
+      "text": "What will you learn in these modules?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "exact",
+          "source_text": "What will you learn in these modules?"
+        }
+      ]
+    },
+    {
+      "key": "optional-modules",
+      "topic": "course_content",
+      "text": "What optional modules do you intend to study?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "exact",
+          "source_text": "What optional modules do you intend to study?"
+        }
+      ]
+    },
+    {
+      "key": "how-paying-for-course",
+      "topic": "finances",
+      "text": "How are you paying for your course?",
+      "interview_types": [
+        "uk_pre_cas",
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "exact",
+          "source_text": "How are you paying for your course?"
+        },
+        {
+          "source": "uws-ukvi-guide",
+          "match": "paraphrase",
+          "source_text": "How do you plan to pay for your course?"
+        }
+      ]
+    },
+    {
+      "key": "receiving-financial-support",
+      "topic": "sponsor",
+      "text": "Are you receiving financial support? Where from?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "exact",
+          "source_text": "Are you receiving financial support?  Where from?"
+        }
+      ]
+    },
+    {
+      "key": "ukvi-maintenance-requirements",
+      "topic": "living_costs",
+      "text": "What are the UKVI maintenance requirements?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "exact",
+          "source_text": "What are the UKVI maintenance requirements?"
+        }
+      ]
+    },
+    {
+      "key": "previous-visas",
+      "topic": "immigration_history",
+      "text": "Have you held a previous visa? Have any of these been a Student visa?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "exact",
+          "source_text": "Have you held a previous visa? Have any of these been a Student visa?"
+        }
+      ]
+    },
+    {
+      "key": "family-immigration-history",
+      "topic": "immigration_history",
+      "text": "Tell us about your family's immigration history.",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "exact",
+          "source_text": "Tell us about your family's immigration history."
+        }
+      ]
+    },
+    {
+      "key": "studied-abroad-before",
+      "topic": "immigration_history",
+      "text": "Have you studied abroad previously?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "exact",
+          "source_text": "Have you studied abroad previously?"
+        }
+      ]
+    },
+    {
+      "key": "previous-visa-refusals",
+      "topic": "immigration_history",
+      "text": "Have you had any visa refusals in the past?",
+      "interview_types": [
+        "uk_pre_cas",
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "exact",
+          "source_text": "Have you had any visa refusals in the past?"
+        },
+        {
+          "source": "ucb-credibility-page",
+          "match": "paraphrase",
+          "source_text": "They will check if you have had any previous visa refusals or if you have breached your visa conditions in the past."
+        }
+      ]
+    },
+    {
+      "key": "accommodation-research",
+      "topic": "accommodation",
+      "text": "What research have you undertaken regarding accommodation options?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "exact",
+          "source_text": "What research have you undertaken regarding accommodation options?"
+        }
+      ]
+    },
+    {
+      "key": "on-or-off-campus",
+      "topic": "accommodation",
+      "text": "Do you plan to live on or off campus? Why?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "exact",
+          "source_text": "Do you plan to live on or off campus?  Why?"
+        }
+      ]
+    },
+    {
+      "key": "accommodation-distance",
+      "topic": "accommodation",
+      "text": "How far is your preferred accommodation from the university?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "exact",
+          "source_text": "How far is your preferred accommodation from the University?"
+        }
+      ]
+    },
+    {
+      "key": "travel-to-classes",
+      "topic": "accommodation",
+      "text": "How will you travel to classes?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "exact",
+          "source_text": "How will you travel to classes?"
+        }
+      ]
+    },
+    {
+      "key": "accommodation-cost",
+      "topic": "living_costs",
+      "text": "How much will your accommodation cost?",
+      "interview_types": [
+        "uk_pre_cas"
+      ],
+      "sources": [
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "exact",
+          "source_text": "How much will your accommodation cost?"
+        }
+      ]
+    },
+    {
+      "key": "other-countries-considered",
+      "topic": "why_uk",
+      "text": "What other countries did you consider? Why?",
+      "interview_types": [
+        "uk_pre_cas",
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "lincoln-pre-cas-page",
+          "match": "exact",
+          "source_text": "What other countries did you consider? Why?"
+        },
+        {
+          "source": "uws-ukvi-guide",
+          "match": "paraphrase",
+          "source_text": "What other countries did you consider?"
+        }
+      ]
+    },
+    {
+      "key": "better-option-than-home",
+      "topic": "why_uk",
+      "text": "Why is {university} a better option than studying in your home country?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "uws-ukvi-guide",
+          "match": "adapted",
+          "source_text": "Why is UWS a better option than studying in your home country?"
+        }
+      ]
+    },
+    {
+      "key": "extra-costs-benefits",
+      "topic": "why_uk",
+      "text": "With extra costs involved in studying overseas, what are the benefits to you?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "uws-ukvi-guide",
+          "match": "exact",
+          "source_text": "With extra costs involved in studying overseas, what are the benefits to you?"
+        }
+      ]
+    },
+    {
+      "key": "study-plan-relates-studies-employment",
+      "topic": "why_course",
+      "text": "How does your future study plan relate to your most recent studies or employment?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "uws-ukvi-guide",
+          "match": "exact",
+          "source_text": "How does your future study plan relate to your most recent studies or employment?"
+        }
+      ]
+    },
+    {
+      "key": "campus-facilities",
+      "topic": "university_knowledge",
+      "text": "What are the campus facilities like?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "uws-ukvi-guide",
+          "match": "exact",
+          "source_text": "What are the campus facilities like?"
+        }
+      ]
+    },
+    {
+      "key": "previously-studied-uk-return",
+      "topic": "immigration_history",
+      "text": "If you have previously studied in the UK, why have you chosen to return now?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "uws-ukvi-guide",
+          "match": "exact",
+          "source_text": "If you have previously studied in the UK, why have you chosen to return now?"
+        }
+      ]
+    },
+    {
+      "key": "what-specifically-about-course",
+      "topic": "why_course",
+      "text": "What is it specifically about the course you have chosen?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "uws-ukvi-guide",
+          "match": "adapted",
+          "source_text": "What is it specifically about the UWS course you have chosen?"
+        }
+      ],
+      "follow_up_hints": [
+        "How does this compare to other courses?"
+      ]
+    },
+    {
+      "key": "assessment-and-modules",
+      "topic": "course_content",
+      "text": "How is your course assessed and what modules are covered?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "uws-ukvi-guide",
+          "match": "exact",
+          "source_text": "How is your course assessed and what modules are covered?"
+        }
+      ]
+    },
+    {
+      "key": "your-or-parents-money",
+      "topic": "sponsor",
+      "text": "Is this your money or your parents' money?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "uws-ukvi-guide",
+          "match": "exact",
+          "source_text": "Is this your money or your parents’ money?"
+        }
+      ]
+    },
+    {
+      "key": "justify-investment",
+      "topic": "finances",
+      "text": "Can you justify this significant investment?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "uws-ukvi-guide",
+          "match": "adapted",
+          "source_text": "Can you justify this significant investment."
+        }
+      ]
+    },
+    {
+      "key": "total-living-costs",
+      "topic": "living_costs",
+      "text": "Are you aware of the total living costs in the UK, including how much your accommodation will cost?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "uws-ukvi-guide",
+          "match": "adapted",
+          "source_text": "Are you aware of the total living costs in the UK including how much your accommodation will cost?"
+        }
+      ]
+    },
+    {
+      "key": "loan-repayment",
+      "topic": "finances",
+      "text": "If you have a loan, how will you afford to pay this back?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "uws-ukvi-guide",
+          "match": "exact",
+          "source_text": "If you have a loan, how will you afford to pay this back?"
+        }
+      ],
+      "condition": {
+        "funding_source_in": [
+          "loan",
+          "mixed"
+        ]
+      }
+    },
+    {
+      "key": "learn-to-progress-career",
+      "topic": "career_plans",
+      "text": "What will you learn that will allow you to progress your career?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "uws-ukvi-guide",
+          "match": "exact",
+          "source_text": "What will you learn that will allow you to progress your career?"
+        }
+      ]
+    },
+    {
+      "key": "career-during-gaps",
+      "topic": "study_gap",
+      "text": "What have you done to advance your career during any gaps in your studies?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "uws-ukvi-guide",
+          "match": "paraphrase",
+          "source_text": "What have you done to advance your career during any “gaps” in study."
+        }
+      ],
+      "condition": {
+        "gap_years_gte": 1
+      }
+    },
+    {
+      "key": "why-returning-to-study-now",
+      "topic": "study_gap",
+      "text": "Why are you returning to study now?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "uws-ukvi-guide",
+          "match": "exact",
+          "source_text": "Why are you returning to study now?"
+        }
+      ]
+    },
+    {
+      "key": "plan-to-work-in-uk",
+      "topic": "working_in_uk",
+      "text": "Do you plan to work in the UK?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "uws-ukvi-guide",
+          "match": "exact",
+          "source_text": "Do you plan to work in the UK?"
+        }
+      ]
+    },
+    {
+      "key": "travel-plans",
+      "topic": "travel_plans",
+      "text": "Do you have any travel plans?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "uws-ukvi-guide",
+          "match": "exact",
+          "source_text": "Do you have any travel plans?"
+        }
+      ]
+    },
+    {
+      "key": "previous-uk-visa",
+      "topic": "immigration_history",
+      "text": "Have you previously held a UK visa?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "londonmet-credibility-page",
+          "match": "paraphrase",
+          "source_text": "You may be asked about any previous UK visas you have had."
+        }
+      ]
+    },
+    {
+      "key": "breached-visa-conditions",
+      "topic": "immigration_history",
+      "text": "Have you ever breached the conditions of a previous visa?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "londonmet-credibility-page",
+          "match": "paraphrase",
+          "source_text": "UKVI may want to know whether you have ever breached any of the conditions of your UK visas."
+        },
+        {
+          "source": "ucb-credibility-page",
+          "match": "paraphrase",
+          "source_text": "They will check if you have had any previous visa refusals or if you have breached your visa conditions in the past."
+        }
+      ]
+    },
+    {
+      "key": "visas-other-countries",
+      "topic": "immigration_history",
+      "text": "Have you held visas for any other countries?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "londonmet-credibility-page",
+          "match": "paraphrase",
+          "source_text": "UKVI may ask about any visas you have had for other countries around the world."
+        }
+      ]
+    },
+    {
+      "key": "source-of-money",
+      "topic": "finances",
+      "text": "What is the source of the money used for your studies?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "londonmet-credibility-page",
+          "match": "paraphrase",
+          "source_text": "UKVI may ask where your money has come from."
+        }
+      ]
+    },
+    {
+      "key": "family-circumstances",
+      "topic": "family_background",
+      "text": "Can you tell me about your family's circumstances at home?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "londonmet-credibility-page",
+          "match": "paraphrase",
+          "source_text": "You may be asked about your family's circumstances at home."
+        }
+      ]
+    },
+    {
+      "key": "sponsor-occupation",
+      "topic": "sponsor",
+      "text": "What does your sponsor do for a living?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "platform-practice-ukvi-2026-11",
+          "match": "exact",
+          "source_text": "What does your sponsor do for a living?"
+        }
+      ],
+      "condition": {
+        "funding_source_in": [
+          "family",
+          "mixed"
+        ]
+      }
+    },
+    {
+      "key": "tuition-paid-so-far",
+      "topic": "finances",
+      "text": "How much tuition fee have you paid?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "platform-practice-ukvi-2026-11",
+          "match": "exact",
+          "source_text": "How much tuition fee have you paid?"
+        }
+      ]
+    },
+    {
+      "key": "large-bank-transactions",
+      "topic": "finances",
+      "text": "Can you explain any large transactions in your bank account?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "platform-practice-ukvi-2026-11",
+          "match": "exact",
+          "source_text": "Can you explain any large transactions in your bank account?"
+        }
+      ]
+    },
+    {
+      "key": "financial-evidence-submitted",
+      "topic": "finances",
+      "text": "What financial evidence did you submit?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "platform-practice-ukvi-2026-11",
+          "match": "exact",
+          "source_text": "What financial evidence did you submit?"
+        }
+      ]
+    },
+    {
+      "key": "studied-in-another-country",
+      "topic": "immigration_history",
+      "text": "Have you ever studied in another country?",
+      "interview_types": [
+        "uk_ukvi"
+      ],
+      "sources": [
+        {
+          "source": "platform-practice-ukvi-2026-11",
+          "match": "exact",
+          "source_text": "Have you ever studied in another country?"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: web (typecheck + build)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm --filter @repo/web build
+
+  core-api:
+    name: core-api (pint + pest + audit)
+    runs-on: ubuntu-24.04
+    defaults:
+      run: { working-directory: services/core-api }
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: interviewready
+          POSTGRES_PASSWORD: interviewready
+          POSTGRES_DB: interviewready
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U interviewready" --health-interval 5s --health-retries 20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: interviewready
+      DB_PASSWORD: interviewready
+      PGPASSWORD: interviewready
+      CACHE_STORE: array        # no Redis in this job
+      QUEUE_CONNECTION: sync
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_pgsql, intl, zip, bcmath
+          coverage: none
+      - name: Database roles (same as infra/docker/postgres/init.sql)
+        working-directory: .
+        run: psql -h 127.0.0.1 -U interviewready -d interviewready -v ON_ERROR_STOP=1 -f infra/docker/postgres/init.sql
+      - run: composer install --no-interaction --prefer-dist
+      - run: cp .env.example .env && php artisan key:generate
+      - run: vendor/bin/pint --test
+      - run: vendor/bin/pest
+      - name: Migrations roll back cleanly
+        run: |
+          php artisan migrate --force --seed
+          php artisan migrate:rollback --force
+          php artisan migrate --force --seed
+      - run: composer audit
+
+  ai:
+    name: ai (ruff + mypy + pytest)
+    runs-on: ubuntu-24.04
+    defaults:
+      run: { working-directory: services/ai }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest -q
+
+  compose:
+    name: compose file is valid
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f compose.yaml config --quiet
+        env:
+          APP_KEY: base64:ci-placeholder-not-a-real-key

@@ -1,6 +1,6 @@
 # 12 — MVP: UK Pre-CAS and UKVI Interview Practice
 
-Version: 0.1 · Date: 2026-11-29 · Status: **Draft — needs product sign-off on the open decisions in §14 before Phase 0 starts.**
+Version: 0.3 · Date: 2026-11-30 · Status: **Approved 2026-11-29.** M-1, M-2, M-3, M-4 and M-6 were decided by the product owner. The other defaults in §14 were accepted with the approval. Architecture and schema: `13-mvp-architecture-schema.md`.
 
 This file defines the MVP. It **supersedes the build order in `00 §5`** and narrows `11`: from `11` the MVP uses only the credit ledger (§5.2) and the payment flow (§6). Tenancy, the consultancy portal, referrals and promotions move to the future plan (§2.2). Where this file is silent, the earlier spec files still apply (rules in `00 §4`, auth in `04 §3`, security in `03`, testing in `09`).
 
@@ -55,7 +55,7 @@ The two interview categories stay separate in the question bank, sessions, repor
 | `pre_cas` | `recorded` | The university, often through a one-way video platform, before issuing a CAS | ID-check step, questions shown and read aloud one at a time in random order after the introduction, fixed think time, recording starts automatically, fixed answer limit, no going back |
 | `pre_cas` | `live` | The university's admissions or compliance officer on a video call | An interviewer persona asks questions and **follow-ups** when an answer is vague, generic or doesn't match the student's application |
 | `ukvi` | `live` | A Home Office officer, after the visa application | Officer persona; focus on genuine-student intent, funding, immigration history and plans after study; follow-ups on inconsistencies |
-| `warm_up` | `recorded` | Practice only | 4 short questions with relaxed timings, used for the free trial and the camera check |
+| Free demo | either | Practice only | 4 questions in the real Pre-CAS or UKVI format, the student's choice; the one free interview per account (M-3) |
 
 Timings, question counts and follow-up limits come from the **interview template** (§6.3), never from code (rule 7).
 
@@ -63,17 +63,28 @@ Timings, question counts and follow-up limits come from the **interview template
 
 Every question in the bank records **where it came from**, so we can show and prove realism:
 
-| `source_type` | Meaning | Shown to students as |
+Every question carries **two separate facts**, and they are never mixed up (M-6, updated 2026-11-30):
+
+1. **Where we use it**: its interview category, `pre_cas`, `ukvi` or `both`. It is stored as tags to the destination-scoped interview types `uk_pre_cas` and `uk_ukvi` (rule 7); `both` means tagged to both. A question may be approved for an interview only if at least one **verified** source covers that interview. The database enforces this, so questions from unverified sources stay unapproved and unavailable to students.
+2. **What its sources say**: each source has a classification, the interview it is about (its context), and whether the source itself says the questions were **asked** in real interviews (`reports_asked`).
+
+| Classification | What it is | Shown to students as |
 |---|---|---|
-| `university_published` | The university lists it in its published interview guidance (URL stored) | "From {University}'s published guidance" |
-| `student_reported` | A student told us they were asked it in a real interview (§3.3) | "Reported by students · {intake}" |
-| `counsellor_reported` | A counsellor told us applicants were asked it | "Reported by counsellors · {intake}" |
-| `official_guidance` | Based on topics in GOV.UK or UKVI guidance | "Based on GOV.UK guidance" |
-| `editorial` | Written by our content team to cover a topic | No badge |
+| `official_published_guidance` | A university's or official body's published guidance (University of Lincoln Pre-CAS page; UCB, London Met and UWS UKVI guidance) | "From {publisher}'s {interview} guidance". If the source says its questions were used (UCB: "used in the past by the UKVI"): "Listed by {publisher} as asked in past {interview} interviews" |
+| `university_practice_question` | A published set of practice questions, with no claim they were asked | "Practice question from {publisher}" |
+| `student_reported` | A student says they were asked it (§3.3, community reports) | "Reported by students · {interview} · {month year}" |
+| `counsellor_contributed` | A counsellor says applicants were asked it | "Reported by counsellors · {interview} · {month year}" |
+| `platform_generated_practice` | Written by our team for a topic that guidance or reports describe | "Practice question" (no source badge) |
 
-Each question also stores `first_reported_at`, `last_reported_at`, `report_count` and the universities it was reported at. Questions are paraphrased into our own wording, and no third party's material is copied verbatim.
+Rules:
+- **Suitable for both never means asked in both.** "Asked" wording appears only when a *verified* source with `reports_asked` covers **the same interview the student is practising**. Example: "Why did you choose this course?" is used for both. In a UKVI session it can say "Listed by University College Birmingham as asked in past UKVI interviews". In a Pre-CAS session it can only say "From University of Lincoln's Pre-CAS guidance". The database view `interview_question_provenance` is computed per question *and* interview.
+- Every source stores its publisher, URL (without tracking parameters), its own claim quoted, its interview context, document version where printed, and a **verification status**. Every source starts `unverified`. A staff member verifies it in admin: they open the URL, confirm the publisher and that the question appears. Published sources need a URL and publisher to be verified; reports need a month. Reports are always `reports_asked`; platform questions never are (all enforced in the database).
+- **Students see a badge only from a verified source**, and never from a platform source.
+- Each link from a question to a source stores the **exact source wording** and how our wording relates to it: `exact`, `adapted` (a university name generalised to `{university}`, or punctuation) or `paraphrase` (our question from a guidance statement, such as London Met's "UKVI may ask where your money has come from").
+- Topic-level reports ("students say they were asked about finances") are stored as source topics. They never turn a specific question into "previously asked".
+- New questions keep arriving from counsellors and students: admin entry and CSV import (Phase 2), and the in-app debrief (§3.3).
 
-**Content is the product.** The code can't make up "previously asked" questions, and neither will the AI. Real questions must come from the sources above. The launch minimum is decision M-6 (§14).
+**Content is the product.** The code can't make up "previously asked" questions, and neither will the AI. Real questions must come from the sources above. Launch target (M-6): 150 approved questions, at least 40% from published guidance or real reports. The initial bank (83 questions from 6 published sources, 3 student reports and 6 platform questions) is in `services/core-api/database/seeders/data/question_bank.json`.
 
 ### 3.3 Real-interview debrief (feeds the bank)
 
@@ -85,9 +96,9 @@ Questions are filled from the student's **application profile** (§5.2): course,
 
 ---
 
-## 4. Proposed new non-negotiable rules
+## 4. New non-negotiable rules
 
-Add these to `00 §4` and `CLAUDE.md` on approval. Each needs an automated test.
+Added to `00 §4` and `CLAUDE.md` on approval (2026-11-29), with rule 18 for question provenance (M-6). Each needs an automated test.
 
 13. **No scripted answers.** AI output never gives a full model answer for the student to repeat. Feedback says what a strong answer would *cover* and quotes the student's own words to build on. A post-generation check rejects answer-length scripts in the student's voice.
 14. **No judgement of appearance or accent.** Video frames are **never sent to any AI model**; only transcripts and timing metrics are. Prompts forbid judging accent, appearance, ethnicity, skin tone, gender, religion or nationality. Communication is scored on whether a listener can follow the answer, not on accent. A guardrail test checks evaluations for these terms.
@@ -147,8 +158,8 @@ A student can apply to several universities, so they can keep **several applicat
 
 | Field | Notes |
 |---|---|
-| `category` | `pre_cas` / `ukvi` / `warm_up`. A question can be tagged to both `pre_cas` and `ukvi` only if an admin ticks both |
-| `topic` | intro, why_uk, why_university, why_course, course_content, academic_background, study_gap, work_experience, career_plans, finances, sponsor, living_costs, accommodation, ties_home, immigration_history, visa_rules, english, dependants |
+| Category | `pre_cas` / `ukvi` / `both`, stored as tags to `uk_pre_cas` and `uk_ukvi` (destination-scoped, rule 7). Tagging for an interview needs a source that covers it (§3.2) |
+| `topic` | intro, why_uk, why_university, university_knowledge, why_course, course_content, application_research, academic_background, study_gap, work_experience, english, career_plans, post_study_plans, ties_home, family_background, finances, sponsor, living_costs, accommodation, immigration_history, visa_rules, dependants, working_in_uk, travel_plans (a table, so admins can add topics) |
 | `difficulty` | 1 standard · 2 probing · 3 tough |
 | `study_level` | undergraduate / postgraduate / any |
 | `university_id` | NULL = general; set = university-specific |
@@ -211,7 +222,7 @@ Editing an approved question creates a new version. Past sessions keep the versi
 - The server checks the uploaded object (size, type, duration roughly matching the timer) before marking it `uploaded`.
 - **Transcription is server-side** from the uploaded audio track (decision M-5). The browser's live captions are only a display aid: they work in some browsers only and are not accurate enough to grade. The student can see the transcript and flag "this transcript is wrong".
 - Playback: `GET /api/v1/interviews/{id}/answers/{n}/recording` checks ownership and returns a signed URL valid for ≤ 5 minutes.
-- Retention: video is auto-deleted after the period in M-4. Transcripts and evaluations are kept for the life of the account. The student can delete one recording, all recordings of a session, or the whole session at any time.
+- Retention (M-4): video is deleted automatically after **90 days**, set by `RECORDING_RETENTION_DAYS` so it can change without code. Students are told the period on the consent screen before recording. Transcripts, scores and feedback are stored separately and kept for the life of the account unless the student deletes them. The student can delete one recording, all recordings of a session, or the whole session at any time. 90 days is a product decision; the privacy policy and consent text must state it, and it is not by itself a claim of compliance with every privacy law.
 
 ### 7.4 Acceptance criteria
 
@@ -249,6 +260,7 @@ Red flags (for example "Said tuition is £12,000; your application says £17,500
 ### 8.3 Output
 
 - Overall practice score (0–100) and a readiness band (*Needs work / Getting there / Interview-ready*). Which one leads is decision M-9.
+- **Free demo:** a basic score and a short feedback summary only (overall score, readiness band, 2 strengths, 2 improvements), enough to show the value before paying. The full report is for paid interviews.
 - A score per criterion with a one-line reason.
 - A score per question with feedback: what was good, what was missing, **what a strong answer would cover** (bullet points), and the student's own phrases to keep. No full model answer (rule 13).
 - Strengths, areas to improve, red flags.
@@ -290,32 +302,31 @@ Acceptance criteria: a student sees only their own data (authorisation tests); h
 
 ## 10. Feature 6 — Paid interview credits
 
-### 10.1 Products (prices: decision M-2)
+### 10.1 Products (M-2 and M-3, decided 2026-11-29 and 2026-11-30)
 
-| Product | What it gives |
+| What | Price |
 |---|---|
-| `warm_up` | Free and unlimited: the 4-question warm-up with short feedback (device check and familiarisation) |
-| `free_full_interview` | 1 full general Pre-CAS or UKVI mock per **verified phone number**, granted at sign-up (M-3) |
-| `interview_credit` | 1 full general Pre-CAS or UKVI mock |
-| `bundle_3`, `bundle_5` | 3 or 5 interview credits at a discount |
-| `university_credit` | 1 university-specific mock (premium), only for universities with an approved template |
+| **Free demo:** one 4-question demo interview per student account. The student chooses Pre-CAS or UKVI. It gives a basic score and a short feedback summary | Free, once per account. A separate `demo` credit type pays only for demo templates; the verified phone is also remembered, so deleting and re-creating an account can't claim a second demo |
+| **Interview credit:** every full interview after the demo | **NPR 500** (50,000 paisa), bought through eSewa or Khalti. Pays only for full interviews |
+
+There is no separate warm-up: the free demo replaces it, so there is one free experience, not two.
 
 Admins manage products and prices (§11). Prices are stored in `prices` with `active_from` and `active_to`, so a price change never alters a past order. Money is integer minor units (rule 11).
 
 ### 10.2 Ledger and payments
 
-These follow `11 §5.2` (append-only `credit_ledger`, `credit_balances` updated in the same transaction with row locks, idempotency keys) and `11 §6` (server-computed orders, payment attempts, **server-to-server verification, never trusting the redirect**, a reconciliation job every 5 minutes, refunds recorded by finance). The gateway depends on the target market (decision M-1). The payment code sits behind a `PaymentProvider` interface so a second gateway can be added without touching orders or the ledger.
+These follow `11 §5.2` (append-only `credit_ledger`, `credit_balances` updated in the same transaction with row locks, idempotency keys) and `11 §6` (server-computed orders, payment attempts, **server-to-server verification, never trusting the redirect**, a reconciliation job every 5 minutes, refunds recorded by finance). Payments go through **eSewa and Khalti** in NPR (M-1). The payment code sits behind a `PaymentProvider` interface so a second gateway can be added without touching orders or the ledger.
 
 ### 10.3 Consumption and refunds
 
 - A credit is consumed **when the first question is shown**. Abandoning the pre-flight check costs nothing.
 - **Automatic credit refund** if the session ends `failed` because of us: AI outage, our upload or server error, or evaluation falling back to the basic report. Sessions the student abandons are not refunded (M-12).
 - Starting a paid session without a credit returns `402 payment_required` with purchase options.
-- Credits expire 12 months after purchase (M-11). The dashboard warns 30 days before.
+- Credits expire 12 months after purchase (M-11). The free demo does not expire. The dashboard warns 30 days before.
 
 ### 10.4 Acceptance criteria
 
-The criteria in `11 §12` items 1–4 and 8 apply, plus: one free full interview per verified phone, even across deleted and re-created accounts; a university credit can't be used for a general mock or the other way round; the refund on failure is applied exactly once.
+The criteria in `11 §12` items 1–4 and 8 apply, plus: one free demo per student account, and not again after deleting and re-creating an account with the same phone; the refund on failure is applied exactly once.
 
 ---
 
@@ -340,7 +351,7 @@ The criteria in `11 §12` items 1–4 and 8 apply, plus: one free full interview
 |---|---|
 | `super_admin` | Everything, including staff management |
 | `content_manager` | Questions, templates, universities, debrief moderation |
-| `support_agent` | Students (view, suspend, data export), evaluation review queue, credit adjustments up to a set limit |
+| `support_staff` | Students (view, suspend, data export), evaluation review queue, credit adjustments up to a set limit |
 | `finance_admin` | Products, prices, orders, payments, refunds |
 
 The permission matrix and authorisation tests follow `03 §3` and `03 §7`. Staff can never see a student's recordings unless the student flagged that session, and never see refusal details without a recorded support reason.
@@ -350,12 +361,12 @@ The permission matrix and authorisation tests follow `03 §3` and `03 §7`. Staf
 ## 12. Architecture (MVP)
 
 - `apps/web` (Next.js): the existing prototype screens move from mock data and localStorage to the API, one feature at a time. Its current `app/api/interview/*` routes become thin proxies (BFF) and stop calling the AI provider directly.
-- `services/core-api` (Laravel 11): source of truth for users, profiles, questions, templates, sessions, answers metadata, credits, orders and payments (rule 1). Queues on Redis (Horizon).
+- `services/core-api` (Laravel 12): source of truth for users, profiles, questions, templates, sessions, answers metadata, credits, orders and payments (rule 1). Queues on Redis (Horizon).
 - `services/ai` (FastAPI): question wording and follow-ups, transcription orchestration, evaluation. It reads through the Laravel internal API and writes only AI-owned tables (rule 1). The prompt logic in `apps/web/src/lib/interview/server/claude.ts` moves here.
 - PostgreSQL, Redis, S3-compatible private object storage (MinIO locally).
 - `apps/admin` (Next.js), using `packages/ui`.
 
-### 12.1 Schema changes (full DDL in Phase 0, update to `02`)
+### 12.1 Schema changes (built in Phase 0: see `13-mvp-architecture-schema.md`)
 
 New or changed tables: `application_profiles`, `interview_questions` (replaces `interview_question_templates`; with versions and provenance), `interview_question_reports` (debrief links), `interview_templates`, `interview_template_slots`, `interview_sessions` (+ `template_id`, `application_profile_id`, `category`, `format`, `mode`, `credit_ledger_id`, `seed`), `interview_session_questions` (question id and version, order, shown/started/ended timestamps, follow-up flag), `interview_answers` (attempt number, `recording_key`, duration, transcript, transcription confidence, upload status, `deleted_at`), `interview_evaluations` (+ per-question JSONB, confidence, `prompt_version`), `evaluation_reviews` (overrides with reason), `real_interview_outcomes`, `consents` (+ `recording`, `ai_processing` types), and from `11`: `products`, `prices`, `credit_ledger`, `credit_balances`, `orders`, `order_items`, `payment_attempts`, `payment_webhook_events`, `refunds`.
 
@@ -365,8 +376,8 @@ New or changed tables: `application_profiles`, `interview_questions` (replaces `
 
 | Phase | Delivers | Done when |
 |---|---|---|
-| 0 | Foundations: `services/core-api`, `services/ai`, Docker dev environment (Postgres, Redis, MinIO), CI (lint, types, tests), schema migrations, seeders, staff auth for admin | CI green; `docker compose up` gives a working stack; schema reviewed |
-| 1 | Feature 1: student sign-in (OTP, Google), consents, application profiles; web app wired to the API | §5.4 passes |
+| 0 | Foundations: `services/core-api`, `services/ai`, Docker dev environment (Postgres, Redis, MinIO), CI (lint, types, tests), schema migrations, seeders (staff auth moved to Phase 1, with student auth) | CI green; `docker compose up` gives a working stack; schema reviewed |
+| 1 | Feature 1: student sign-in (OTP, Google), staff sign-in (email + password + MFA), consents, application profiles; web app wired to the API | §5.4 passes |
 | 2 | Feature 2 + admin part of Feature 7: question bank, templates, CSV import, review workflow, selection engine | §6.4 passes; **launch content loaded** (M-6) |
 | 3 | Feature 3: sessions on the server, timers, recording upload, server transcription, playback, deletion, retention job | §7.4 passes on the device matrix |
 | 4 | Feature 4: evaluation in `services/ai`, guardrails, golden set, admin review queue | §8.5 passes (human calibration may finish during beta) |
@@ -387,16 +398,16 @@ No software is bug-free, but the release gate is strict. Each phase must pass it
 
 ---
 
-## 14. Open decisions
+## 14. Decisions
 
-| # | Decision | Proposed default |
+| # | Decision | Outcome |
 |---|---|---|
-| M-1 | Target market, currency and payment gateway | Nepal first, NPR, Khalti and eSewa (as in `11 §6`); card payments (Stripe) later for other markets |
-| M-2 | Prices for a credit, bundles and a university credit | — (needed before Phase 6) |
-| M-3 | Free allowance | Unlimited warm-ups + 1 free full general mock per verified phone |
-| M-4 | Video retention period | 90 days, then automatic deletion; transcripts and reports for the life of the account |
+| M-1 | Target market, currency and payment gateway | **Decided:** Nepal, NPR, eSewa and Khalti |
+| M-2 | Prices | **Decided:** one free demo per student account; NPR 500 per interview after that |
+| M-3 | Free allowance | **Decided 2026-11-30:** the 4-question warm-up *is* the free demo: one per account, Pre-CAS or UKVI, basic score and short summary. No other free interview |
+| M-4 | Video retention period | **Decided 2026-11-30:** 90 days, configurable; early deletion by the student; scores and feedback kept separately; stated in the privacy policy and consent |
 | M-5 | Server-side transcription provider | Choose in Phase 3 by testing 30 recorded answers from Nepali, Indian and Nigerian English speakers; word error rate ≤ 12% |
-| M-6 | Who supplies the real questions, and the launch minimum | You and partner counsellors supply them. Minimum: 150 approved questions, at least 6 per topic per category, at least 40% `university_published` or `student_reported` |
+| M-6 | Real questions | **Decided:** use real published and reported questions; never label invented questions as asked; store source, URL, interview context, `reports_asked` and verification status; categories `pre_cas` / `ukvi` / `both`; five source classifications (§3.2); suitable-for-both never means asked-in-both; separate UKVI pool for finances, sponsors and immigration history; keep adding from counsellors and students. Target: 150 questions, at least 40% from published guidance or real reports |
 | M-7 | Universities with university-specific mocks at launch | The 10 universities your students apply to most, each with a verified published format |
 | M-8 | Real-interview debrief in the MVP | Yes, in Phase 5 (small, and the main source of fresh real questions) |
 | M-9 | Score display | Readiness band first, number underneath |

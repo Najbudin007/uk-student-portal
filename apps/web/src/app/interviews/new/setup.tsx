@@ -8,6 +8,7 @@ import {
 import { Banner, Button, Card, Checkbox, Field, Input, NativeSelect, Segmented, Switch, Textarea, cn } from "@repo/ui";
 import { FlagGate, SignInGate } from "@/components/domain";
 import { CameraTile, EngineBadge, LevelMeter, TypeIcon } from "@/components/interview/ui";
+import { PracticeTip } from "@/components/interview/practice-tip";
 import { INTERVIEW_TYPES } from "@/lib/interview/destinations/gb";
 import { interviewType } from "@/lib/interview/engine";
 import { DEMO_PROFILE_PG, DEMO_PROFILE_UG, EMPTY_PROFILE } from "@/lib/interview/demo";
@@ -112,6 +113,7 @@ function Wizard() {
               ].map((r) => <li key={r} className="flex gap-3 rounded-[12px] border border-border p-4 text-sm"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{r}</li>)}
             </ul>
           </section>
+          <PracticeTip />
           <Banner tone="info" title="Your privacy">Your video is recorded on this device only so you can replay it. Only the text of your answers is sent for AI feedback. You can delete everything from your reports.</Banner>
           <label className="flex items-start gap-3 text-sm">
             <Checkbox checked={agreed} onCheckedChange={(v) => setAgreed(v === true)} className="mt-0.5" />

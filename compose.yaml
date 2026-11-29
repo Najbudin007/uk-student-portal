@@ -1,0 +1,116 @@
+# Local development stack (docs/spec/13 §2). First: cp .env.example .env and set APP_KEY. Then `docker compose up`, then:
+#   docker compose exec core-api php artisan migrate --seed
+# The student web app runs on the host: pnpm --filter @repo/web dev
+# Passwords here are local-development placeholders; every port binds to 127.0.0.1 only. Real secrets never go in this file.
+name: interviewready
+
+x-core-env: &core-env
+  APP_ENV: local
+  APP_KEY: ${APP_KEY:?Set APP_KEY in .env at the repo root, see .env.example}
+  APP_DEBUG: "true"
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_DATABASE: interviewready
+  DB_USERNAME: interviewready
+  DB_PASSWORD: interviewready
+  DB_AI_USERNAME: ai_service
+  DB_AI_PASSWORD: ai_service
+  REDIS_CLIENT: predis
+  REDIS_HOST: redis
+  CACHE_STORE: redis
+  QUEUE_CONNECTION: redis
+  SESSION_DRIVER: array
+  AWS_ACCESS_KEY_ID: interviewready
+  AWS_SECRET_ACCESS_KEY: interviewready-secret
+  AWS_DEFAULT_REGION: eu-west-2
+  AWS_BUCKET: interview-recordings
+  AWS_ENDPOINT: http://minio:9000
+  AWS_USE_PATH_STYLE_ENDPOINT: "true"
+  AI_SERVICE_URL: http://ai:8000
+  AI_SERVICE_TOKEN: local-dev-token
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: interviewready
+      POSTGRES_PASSWORD: interviewready
+      POSTGRES_DB: interviewready
+      TZ: UTC
+      PGTZ: UTC
+    ports: ["127.0.0.1:54320:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infra/docker/postgres/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U interviewready -d interviewready"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  minio:
+    image: minio/minio:latest   # pin a release tag before relying on this outside local dev
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: interviewready
+      MINIO_ROOT_PASSWORD: interviewready-secret
+    ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]
+    volumes: [miniodata:/data]
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      retries: 20
+
+  minio-init:
+    image: minio/mc:latest
+    depends_on: { minio: { condition: service_healthy } }
+    environment:
+      MINIO_ROOT_USER: interviewready
+      MINIO_ROOT_PASSWORD: interviewready-secret
+    entrypoint: ["/bin/sh", "/init.sh"]
+    volumes: [./infra/docker/minio/init.sh:/init.sh:ro]
+    restart: "no"
+
+  core-api:
+    build: ./services/core-api
+    environment: *core-env
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      minio-init: { condition: service_completed_successfully }
+
+  queue:
+    build: ./services/core-api
+    command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=10"]
+    environment: *core-env
+    depends_on:
+      core-api: { condition: service_started }
+
+  ai:
+    build: ./services/ai
+    environment:
+      AI_ENV: local
+      AI_DATABASE_URL: postgresql://ai_service:ai_service@postgres:5432/interviewready
+      AI_REDIS_URL: redis://redis:6379/1
+      AI_INTERNAL_TOKEN: local-dev-token
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/healthz')"]
+      interval: 10s
+      retries: 10
+
+volumes:
+  pgdata:
+  miniodata:
