@@ -60,7 +60,8 @@ it('keeps only one current evaluation per session, and only a completed one', fu
     $rubric = DB::table('evaluation_rubrics')->where('is_active', true)->value('id');
     $base = ['session_id' => $s, 'rubric_id' => $rubric, 'engine' => 'ai', 'model' => 'm', 'prompt_version' => 'v1'];
     expectDbRejects(fn () => DB::table('interview_evaluations')->insert($base + ['public_id' => str_repeat('E', 26), 'is_current' => true]), 'current_is_completed');
-    $done = ['status' => 'completed', 'overall_score' => 70, 'readiness' => 'borderline', 'completed_at' => now(), 'is_current' => true];
+    $done = ['status' => 'completed', 'overall_score' => 70, 'readiness' => 'borderline', 'completed_at' => now(), 'is_current' => true,
+        'rubric_code' => 'uk_credibility', 'rubric_version' => 2, 'scoring_snapshot' => json_encode(['weights' => []])];
     DB::table('interview_evaluations')->insert($base + $done + ['public_id' => str_repeat('F', 26)]);
     expectDbRejects(fn () => DB::table('interview_evaluations')->insert($base + $done + ['public_id' => str_repeat('G', 26)]), 'interview_evaluations_one_current');
 });

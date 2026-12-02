@@ -29,6 +29,15 @@ x-core-env: &core-env
   AWS_USE_PATH_STYLE_ENDPOINT: "true"
   AI_SERVICE_URL: http://ai:8000
   AI_SERVICE_TOKEN: local-dev-token
+  # Locally, recordings use core-api's private disk + signed routes (the browser can't reach the "minio" hostname that
+  # presigned URLs would carry). Production sets RECORDINGS_DISK=s3 with a bucket endpoint browsers can reach.
+  RECORDINGS_DISK: local
+  CORE_INTERNAL_URL: http://core-api:8080
+  # eSewa's public UAT merchant (decision 2026-12-02). Refused when APP_ENV=production.
+  ESEWA_PRODUCT_CODE: EPAYTEST
+  ESEWA_SECRET_KEY: 8gBm/:&EnhH.1/q
+  ESEWA_SUCCESS_URL: http://localhost:3000/payments/esewa/return
+  ESEWA_FAILURE_URL: http://localhost:3000/payments/esewa/failed
   TRUSTED_PROXIES: 127.0.0.1,::1,172.16.0.0/12
   OTP_DRIVER: test
   OTP_TEST_NUMBERS: +9779800000001,+9779800000002,+9779800000003
@@ -87,6 +96,7 @@ services:
     build: ./services/core-api
     environment: *core-env
     ports: ["127.0.0.1:8080:8080"]
+    volumes: ["recordings:/app/storage/app/private"]
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
@@ -94,8 +104,19 @@ services:
 
   queue:
     build: ./services/core-api
-    command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=10"]
+    # The evaluation job sets its own tries/backoff; --timeout must exceed its 900 s limit.
+    command: ["php", "artisan", "queue:work", "--timeout=960"]
     environment: *core-env
+    volumes: ["recordings:/app/storage/app/private"]
+    depends_on:
+      core-api: { condition: service_started }
+
+  # Recording retention (every 15 min) and eSewa reconciliation (every 5 min).
+  scheduler:
+    build: ./services/core-api
+    command: ["php", "artisan", "schedule:work"]
+    environment: *core-env
+    volumes: ["recordings:/app/storage/app/private"]
     depends_on:
       core-api: { condition: service_started }
 
@@ -106,6 +127,9 @@ services:
       AI_DATABASE_URL: postgresql://ai_service:ai_service@postgres:5432/interviewready
       AI_REDIS_URL: redis://redis:6379/1
       AI_INTERNAL_TOKEN: local-dev-token
+      # Set these in the repo-root .env: evaluator (Claude) and transcription (Deepgram) keys.
+      AI_ANTHROPIC_API_KEY: ${AI_ANTHROPIC_API_KEY:-}
+      AI_DEEPGRAM_API_KEY: ${AI_DEEPGRAM_API_KEY:-}
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       postgres: { condition: service_healthy }
@@ -116,5 +140,6 @@ services:
       retries: 10
 
 volumes:
+  recordings:
   pgdata:
   miniodata:

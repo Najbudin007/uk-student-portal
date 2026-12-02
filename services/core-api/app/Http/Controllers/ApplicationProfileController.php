@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /** A student's own application profiles. Another student's id is always 404 (rule 10). */
@@ -30,8 +31,9 @@ class ApplicationProfileController extends Controller
         if ($user->applicationProfiles()->count() >= self::MAX_PER_STUDENT) {
             throw new ApiException(422, 'profile_limit', 'You can keep up to '.self::MAX_PER_STUDENT.' application profiles. Delete one to add another.');
         }
-        $profile = new ApplicationProfile($this->clean($request->validated()));
-        $profile->forceFill(['public_id' => (string) Str::ulid(), 'user_id' => $user->id])->save();
+        $data = $this->clean($request->validated());
+        $profile = new ApplicationProfile($data);
+        $profile->forceFill(['public_id' => (string) Str::ulid(), 'user_id' => $user->id] + $this->university($request, $profile))->save();
 
         return (new ApplicationProfileResource($profile->refresh()))->response()->setStatusCode(201);
     }
@@ -44,7 +46,8 @@ class ApplicationProfileController extends Controller
     public function update(ApplicationProfileRequest $request, string $id): ApplicationProfileResource
     {
         $profile = $this->find($request, $id);
-        $profile->fill($this->clean($request->validated()))->save();
+        $profile->fill($this->clean($request->validated()));
+        $profile->forceFill($this->university($request, $profile))->save();
 
         return new ApplicationProfileResource($profile->refresh());
     }
@@ -61,9 +64,22 @@ class ApplicationProfileController extends Controller
         return $request->user()->applicationProfiles()->where('public_id', $id)->firstOrFail();
     }
 
+    /** A listed university sets university_id and its official name; free text clears the link. @return array<string, mixed> */
+    private function university(Request $request, ApplicationProfile $profile): array
+    {
+        $ref = $request->input('university');
+        if (! $ref) {
+            return ['university_id' => null];
+        }
+        $u = DB::table('universities')->where('public_id', $ref)->first(['id', 'name']);
+
+        return ['university_id' => $u->id, 'university_name' => $u->name];
+    }
+
     /** @param array<string, mixed> $data @return array<string, mixed> */
     private function clean(array $data): array
     {
+        unset($data['university']);
         foreach ($data as $k => $v) {
             if (is_string($v)) {
                 $data[$k] = trim($v) === '' ? null : trim($v);

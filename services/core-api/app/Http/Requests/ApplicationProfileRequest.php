@@ -21,6 +21,8 @@ class ApplicationProfileRequest extends FormRequest
         return [
             'study_level' => ['required', Rule::in(['undergraduate', 'postgraduate'])],
             'university_name' => ['required', 'string', 'max:200'],
+            // A listed university (public id). Loads its interview patterns; the name is then taken from the record.
+            'university' => ['nullable', 'string', 'size:26', Rule::exists('universities', 'public_id')->whereNull('deleted_at')->where('is_active', true)],
             'course_name' => ['required', 'string', 'max:200'],
             'city' => ['required', 'string', 'max:100'],
             'intake_year' => ['required', 'integer', 'between:2024,2100'],

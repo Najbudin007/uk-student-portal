@@ -1,0 +1,78 @@
+# 15 — Tenancy (super-admin side) and university interview patterns
+
+Version: 1.0 · Date: 2026-12-02 · Status: **Built, for review.** Builds on `11` (tenancy and billing), `12` (MVP) and `14` (evaluation pipeline).
+
+## 1. Decisions
+
+| # | Decision | Source |
+|---|---|---|
+| D-15.1 | Build the **super-admin side first**. The consultancy (partner) portal comes later. | Product owner, 2026-12-02 |
+| D-15.2 | Accept the `11` defaults. D-1: a student has at most one active consultancy. D-2: scores, red flags and transcripts are shared with the consultancy with consent; recordings only if the student opts in. D-4: every student gets one free demo. D-6: students and consultancies can both pay. Revenue is reported per tenant; there is no commission payout yet. | Product owner, 2026-12-02 |
+| D-15.3 | Each order and session stores the `consultancy_id` the student belonged to **at the time**. Revenue is never re-attributed when a student moves tenant. | Engineering, from rule 9 (auditability) |
+| D-15.4 | Each university pattern is a **versioned interview template** (`family_key` plus `version`), so the interview engine needs no university-specific code. At most one published version exists per family. Sessions pin the version they started on. | Engineering |
+| D-15.5 | Publishing a pattern requires a **verified source** linked to it and **four-eyes approval**: the approver must not be the person who submitted it. Setting: `interview.patterns.require_second_reviewer`, default on. | Engineering, from rule 18 and `12 §3.2` |
+
+## 2. Tenancy for super admins
+
+- **Tenant = consultancy** (`consultancies`). Statuses: applied, under_review, approved, suspended, rejected. Every status change is written to the append-only `consultancy_status_events` table with a reason.
+- **Students join** with an 8-character invite code at `/join/{code}` or under Account › Consultancy. Joining records a consent of type `share_interview_data_with_consultancy` and lists exactly what will be shared. Leaving records a withdrawal; the student keeps all their history and credits (rule 10). Only approved consultancies accept joins.
+- **Admin screens** (`apps/admin`):
+  - **Consultancies** (`consultancies.manage`): list with active students, interviews and revenue; create; edit; approve, suspend or reject with a reason; rotate the invite code; per-tenant students and revenue.
+  - **Students**: filter by tenant, or "Direct" for students with no consultancy. The detail page shows consultancy history and orders.
+  - **Revenue** (`revenue.view`; the finance role has it):
+    - gross, refunded and net revenue
+    - paying students and average order
+    - daily totals
+    - totals by consultancy (including "Direct") and by provider
+    - credits sold, used and refunded
+    - demo-to-paid conversion
+  - Revenue is computed only from orders confirmed with eSewa server-to-server (`App\Billing\Revenue`).
+
+## 3. University interview patterns
+
+### 3.1 What a pattern configures
+
+| Area | Fields |
+|---|---|
+| Identity | university, interview type (Pre-CAS or UKVI), name, `interaction_style`: `ai_recorded` (one-way, CAS Shield style), `ai_live` (AI interviewer with follow-ups) or `human_simulation` (practice that copies a live human interview; it is labelled as a simulation) |
+| Stages and sequence | ID check, intro text, questions, closing text; shuffle after the first question |
+| Questions | topic slots with counts, drawn from the approved bank. The university's own approved questions are preferred. |
+| Presentation and follow-up | show question text, show timer, spoken acknowledgements; interviewer name, role and tone; maximum follow-ups |
+| Timing | think time, answer limit, expected minutes, platform |
+| Evaluation | rubric (`code:version`); the backend still computes the scores (`14`) |
+| Report | full or summary |
+| Provenance | linked sources, each with `supports` (what it backs up); a guidance summary shown to students; assumptions (settings no source states) |
+
+### 3.2 Staff workflow
+
+1. **Draft:** create or edit the pattern (Admin › University patterns). Editing a non-draft version creates the next draft version.
+2. **Sources:** link sources. Verify a source, or add counsellor input as a source, in Question bank.
+3. **Submit:** submit for review.
+4. **Verify:** a reviewer checks the pattern against a verified source of type official, student report or counsellor input.
+5. **Approve:** a second person approves. This publishes the version and archives the previous one atomically.
+6. **Students see only published, verified patterns.** Students choose their university first. If it isn't listed, they can request it; requests appear under Patterns › Requests, ranked by demand.
+
+Adding a university is configuration only: add the university, create a pattern, then verify and approve it.
+
+## 4. First-release patterns: research on 2026-12-02
+
+All seven are seeded as **drafts**. Each source is **unverified** until a staff member reads it and verifies it. Every timing and question count marked "assumption" below is a placeholder that no source states. Confirm these with counsellors before approving.
+
+| University | Style | Source | What is confirmed | Still unverified |
+|---|---|---|---|---|
+| UEL | AI, recorded (CAS Shield) | uel.ac.uk student-visa page | Recorded pre-CAS interview, from search-engine extracts only | **The page returns HTTP 403 to automated reads. A person must open it and confirm the wording.** Timings 30 s / 120 s, 7 questions, ID check (assumptions) |
+| Sunderland | AI, recorded (CAS Shield) | sunderland.ac.uk (extracts) | Credibility interview before CAS, from search-engine extracts | **The credibility page has moved and the old URLs return 404. Staff must find the current page.** Timings and count (assumptions) |
+| BPP | Human (Teams), simulated | bpp.com, applying-for-a-visa page | Live credibility interview on Microsoft Teams; passport ready, stable internet, quiet space | 150 s answers; 6 questions plus up to 3 follow-ups (assumptions) |
+| York St John | AI, recorded (CAS Shield) | yorksj.ac.uk, preparing-for-CAS page | CAS Shield pre-CAS interview | Read partly through an automated summary; a person must confirm the wording. Timings and count (assumptions) |
+| Lancashire | AI, recorded (CAS Shield) | lancashire.ac.uk CAS Shield guide; visa-advice page | CAS Shield recorded interview. The university interview differs from the UKVI one. | Timings and count (assumptions). The visa-advice headings are used for topic coverage only. |
+| Wolverhampton | AI, recorded | wlv.ac.uk international FAQs | Interview required for applicants from listed countries | **No format, timings or questions published.** The recorded format itself is an assumption. |
+| UWS | Human, simulated (UKVI type) | UWS UKVI credibility interview guide, Version 01/26 (PDF) | Live UKVI video interview; 8 areas with 12 example questions | 150 s answers; 8 questions plus up to 4 follow-ups (assumptions) |
+
+The 25 university-specific questions seeded with these patterns are **in_review**. They are labelled with their source and are never marked "reported as asked" until a verified source of an asked type supports them (rule 18).
+
+## 5. Deviations and limits
+
+- The consultancy portal (`11` §4) is not built. Consultancies cannot log in yet; staff see everything on their behalf.
+- There is no commission or payout calculation (D-15.2).
+- `human_simulation` uses the same AI interviewer engine with a human-style script and tone. It is always labelled as a simulation and never claims a person is present.
+- UEL, Sunderland and York St John wording was not read directly. An automated attempt to get past UEL's block was deliberately not made; a person must check these pages.

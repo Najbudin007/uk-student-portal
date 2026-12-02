@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronRight, Settings, LogOut, ShieldCheck, FileText, Mic, BookOpenCheck } from "lucide-react";
+import { ChevronRight, Settings, LogOut, ShieldCheck, FileText, Mic, BookOpenCheck, Wallet } from "lucide-react";
 import { Card } from "@repo/ui";
 import { SignInGate } from "@/components/domain";
 import { useStore } from "@/lib/store";
@@ -14,16 +14,17 @@ function Me() {
   const u = s.user!;
   const links = [
     { href: "/interviews/new", label: "New mock interview", sub: "Pre-CAS, credibility or UKVI", icon: Mic },
-    { href: "/interviews", label: "My reports", sub: "Scores, red flags and progress", icon: FileText },
+    { href: "/interviews", label: "My interviews", sub: "Reports, recordings and progress", icon: FileText },
+    { href: "/credits", label: "Credits", sub: "Balance and purchases", icon: Wallet },
     { href: "/interviews/guide", label: "Interview guide", sub: "Topics, example questions, official figures", icon: BookOpenCheck },
     { href: "/account", label: "Settings", sub: "Sign-in methods, data", icon: Settings },
-    { href: "/how-we-verify#ai", label: "How our AI works", sub: "", icon: ShieldCheck },
+    { href: "/how-we-evaluate", label: "How we evaluate answers", sub: "", icon: ShieldCheck },
   ];
   return (
     <div className="container-page flex max-w-xl flex-col gap-4 py-6">
       <div className="flex items-center gap-3">
         <span className="grid size-14 place-items-center rounded-full bg-primary-soft text-lg font-semibold text-primary">{u.first_name[0]}{u.last_name[0]}</span>
-        <div><h1 className="text-xl font-semibold">{u.first_name} {u.last_name}</h1><p className="text-sm text-muted">{u.country.name}</p></div>
+        <div><h1 className="text-xl font-semibold">{u.first_name} {u.last_name}</h1><p className="text-sm text-muted">{u.country?.name}</p></div>
       </div>
       <Card className="divide-y divide-border">
         {links.map((l) => (

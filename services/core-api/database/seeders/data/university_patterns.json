@@ -1,0 +1,186 @@
+{
+  "_readme": "First-release university interview patterns (product owner, 2026-12-02). Interview type per university (AI vs human) is the product owner's input; everything else comes from the sources below, read on 2026-12-02. EVERY source starts UNVERIFIED and every pattern starts DRAFT: staff must open each URL, confirm the publisher and wording, verify the source, then review and approve the pattern before students can see it. 'assumptions' lists settings that NO source states (timings, question counts): they are platform defaults to be confirmed or corrected with counsellor input. Claims are quoted only from text actually read; where a page blocked automated reading, the note says so.",
+  "patterns": [
+    {
+      "key": "uel-pre-cas",
+      "university": {"name": "University of East London", "short_name": "UEL", "slug": "university-of-east-london", "city": "London", "website_url": "https://www.uel.ac.uk"},
+      "interview_type": "uk_pre_cas", "interaction_style": "ai_recorded", "format": "recorded", "platform": "enroly_cas_shield",
+      "name": "University of East London — Pre-CAS interview (recorded)",
+      "guidance_summary": "UEL runs pre-CAS checks in Enroly CAS Shield after the tuition fee deposit is received. Its guidance describes the pre-CAS interview as a supportive assessment of your reasons for studying in the UK and at UEL. Topics named: why UEL, why your course, why the UK, and what you have done since you last studied.",
+      "prep_seconds": 30, "answer_seconds": 120, "max_follow_ups": 0, "id_check": true, "shuffle_after_intro": true, "expected_minutes": 20,
+      "assumptions": [
+        {"field": "prep_seconds / answer_seconds", "value": "30 s / 120 s", "note": "Not published by UEL. Platform default for recorded CAS Shield interviews; confirm with counsellors."},
+        {"field": "question_count", "value": "7", "note": "Not published by UEL."},
+        {"field": "id_check", "value": "on", "note": "Not stated by UEL; CAS Shield interviews commonly start with an ID check."}
+      ],
+      "slots": {"why_university": 1, "why_course": 1, "why_uk": 1, "study_gap": 1, "course_content": 1, "finances": 1, "career_plans": 1},
+      "sources": [
+        {"key": "uel-student-visa-page", "title": "UEL — Student visa (pre-CAS checks)", "publisher_name": "University of East London", "url": "https://www.uel.ac.uk/international/visa-immigration-advice/student-visa",
+         "claim": "\"After the university has received your tuition fee deposit amount, you will be invited to CAS Shield\" … \"Your reasons for choosing to study at the University of East London. Your reasons for choosing to study your course. Your reasons for wanting to study in the UK. What have you been doing since you last studied?\"",
+         "notes": "The page refused automated reading (HTTP 403) on 2026-12-02. The quoted wording comes from search-engine extracts of this URL and MUST be confirmed by a person opening the page.",
+         "topics": ["why_university", "why_course", "why_uk", "study_gap"], "supports": "platform (CAS Shield), timing in the process, topics"}
+      ],
+      "questions": [
+        {"key": "uel-why-uel", "topic": "why_university", "text": "Why have you chosen to study at the University of East London?", "match": "paraphrase", "source_text": "Your reasons for choosing to study at the University of East London."},
+        {"key": "uel-why-course", "topic": "why_course", "text": "Why have you chosen to study this course?", "match": "paraphrase", "source_text": "Your reasons for choosing to study your course."},
+        {"key": "uel-why-uk", "topic": "why_uk", "text": "Why do you want to study in the UK?", "match": "paraphrase", "source_text": "Your reasons for wanting to study in the UK."},
+        {"key": "uel-since-last-study", "topic": "study_gap", "text": "What have you been doing since you last studied?", "match": "exact", "source_text": "What have you been doing since you last studied?"}
+      ]
+    },
+    {
+      "key": "sunderland-pre-cas",
+      "university": {"name": "University of Sunderland", "short_name": "Sunderland", "slug": "university-of-sunderland", "city": "Sunderland", "website_url": "https://www.sunderland.ac.uk"},
+      "interview_type": "uk_pre_cas", "interaction_style": "ai_recorded", "format": "recorded", "platform": "enroly_cas_shield",
+      "name": "University of Sunderland — Pre-CAS interview (recorded)",
+      "guidance_summary": "Sunderland may invite applicants to an interview through CAS Shield before a CAS is issued, after the deposit, passport, English evidence and the Pre-CAS Questionnaire are complete. Not every applicant is selected. Questions cover why the UK, why Sunderland and your academic history; Sunderland advises researching the course, accommodation and the city.",
+      "prep_seconds": 30, "answer_seconds": 120, "max_follow_ups": 0, "id_check": true, "shuffle_after_intro": true, "expected_minutes": 20,
+      "assumptions": [
+        {"field": "prep_seconds / answer_seconds", "value": "30 s / 120 s", "note": "Not published by Sunderland."},
+        {"field": "question_count", "value": "7", "note": "Not published by Sunderland."}
+      ],
+      "slots": {"why_uk": 1, "why_university": 1, "academic_background": 1, "course_content": 1, "accommodation": 1, "finances": 1, "career_plans": 1},
+      "sources": [
+        {"key": "sunderland-credibility-interview-page", "title": "University of Sunderland — Credibility interview (CAS Shield)", "publisher_name": "University of Sunderland", "url": null,
+         "claim": "Interview through CAS Shield before a CAS is issued, once \"you have completed your Pre-CAS Questionnaire\"; \"You will be asked questions about these areas\" (why the UK, why Sunderland, academic history). \"If you have a Pre-CAS interview, please take the time beforehand to research our courses, accommodation, and the city of Sunderland.\"",
+         "notes": "Wording from search-engine extracts of sunderland.ac.uk pages on 2026-12-02. The credibility-interview page has moved (old URLs return 404). Staff must find the current URL and confirm the wording before verifying.",
+         "topics": ["why_uk", "why_university", "academic_background", "course_content", "accommodation"], "supports": "platform (CAS Shield), selection, topics"}
+      ],
+      "questions": [
+        {"key": "sunderland-why-sunderland", "topic": "why_university", "text": "Why have you chosen the University of Sunderland?", "match": "paraphrase", "source_text": "why you picked Sunderland"},
+        {"key": "sunderland-why-uk", "topic": "why_uk", "text": "Why do you want to study in the UK?", "match": "paraphrase", "source_text": "why you chose to study in the UK"},
+        {"key": "sunderland-city", "topic": "accommodation", "text": "What do you know about the city of Sunderland and where you will live?", "match": "paraphrase", "source_text": "research our courses, accommodation, and the city of Sunderland"}
+      ]
+    },
+    {
+      "key": "bpp-admissions-credibility",
+      "university": {"name": "BPP University", "short_name": "BPP", "slug": "bpp-university", "city": "London", "website_url": "https://www.bpp.com"},
+      "interview_type": "uk_pre_cas", "interaction_style": "human_simulation", "format": "live", "platform": "microsoft_teams",
+      "name": "BPP University — Admissions credibility interview (live with a staff member)",
+      "guidance_summary": "BPP asks applicants to attend an Admissions Credibility Interview with a BPP staff member on Microsoft Teams, camera on, recorded for training and monitoring. It covers why you chose BPP, your academic and career aspirations, and your readiness to study in the UK. Have your passport with you, a stable connection and a quiet space. This practice is a human-style simulation, not a call with BPP staff.",
+      "prep_seconds": 0, "answer_seconds": 150, "max_follow_ups": 3, "id_check": true, "shuffle_after_intro": false, "expected_minutes": 20,
+      "assumptions": [
+        {"field": "answer_seconds", "value": "150 s", "note": "Not published by BPP; a live call has no visible timer. Used only to stop very long answers in practice."},
+        {"field": "question_count / follow-ups", "value": "6 + up to 3", "note": "Not published by BPP."}
+      ],
+      "slots": {"why_university": 1, "why_course": 1, "career_plans": 1, "academic_background": 1, "finances": 1, "living_costs": 1},
+      "sources": [
+        {"key": "bpp-applying-for-a-visa", "title": "BPP — Applying for a visa (Admissions Credibility Interview)", "publisher_name": "BPP University", "url": "https://bpp.com/study/international-students/applying-for-a-visa",
+         "claim": "\"As part of the admissions process, you will be asked to attend an Admissions Credibility Interview. This will take place with a BPP staff member\" … \"This call will take place via Microsoft Teams. Please note, you will be required to have your camera on for this call.\" Topics: \"Why you chose BPP University\"; \"Your academic and career aspirations\"; \"Your readiness to study in the UK (if you are applying from abroad)\".",
+         "notes": "Read on 2026-12-02. Also says: passport accessible during the call, stable internet connection, quiet space.",
+         "topics": ["why_university", "career_plans", "academic_background", "living_costs"], "supports": "format (live Teams call with staff, camera on), topics, preparation"}
+      ],
+      "questions": [
+        {"key": "bpp-why-bpp", "topic": "why_university", "text": "Why did you choose BPP University?", "match": "paraphrase", "source_text": "Why you chose BPP University"},
+        {"key": "bpp-aspirations", "topic": "career_plans", "text": "What are your academic and career aspirations, and how does this programme help you reach them?", "match": "paraphrase", "source_text": "Your academic and career aspirations"},
+        {"key": "bpp-readiness", "topic": "living_costs", "text": "How have you prepared to live and study in the UK?", "match": "paraphrase", "source_text": "Your readiness to study in the UK (if you are applying from abroad)"}
+      ],
+      "interviewer": {"name": "Admissions officer", "role": "International admissions (simulated)", "tone": "friendly but checking; asks a follow-up when an answer is vague or generic"},
+      "presentation": {"show_question_text": false, "show_timer": false, "acknowledgements": true}
+    },
+    {
+      "key": "york-st-john-pre-cas",
+      "university": {"name": "York St John University", "short_name": "York St John", "slug": "york-st-john-university", "city": "York", "website_url": "https://www.yorksj.ac.uk"},
+      "interview_type": "uk_pre_cas", "interaction_style": "ai_recorded", "format": "recorded", "platform": "enroly_cas_shield",
+      "name": "York St John University — Pre-CAS interview (recorded)",
+      "guidance_summary": "York St John may ask you to complete a pre-CAS interview in Enroly CAS Shield, the final step before your CAS. The university says it is not a test: it wants to understand why you want to study in the UK and at York St John. Topics include why this course over similar ones, your research into the university, city, accommodation and travel, your background and plans, and how you will pay fees and living costs.",
+      "prep_seconds": 30, "answer_seconds": 120, "max_follow_ups": 0, "id_check": true, "shuffle_after_intro": true, "expected_minutes": 20,
+      "assumptions": [
+        {"field": "prep_seconds / answer_seconds", "value": "30 s / 120 s", "note": "Not published by York St John."},
+        {"field": "question_count", "value": "7", "note": "Not published by York St John."}
+      ],
+      "slots": {"why_uk": 1, "why_university": 1, "why_course": 1, "accommodation": 1, "academic_background": 1, "career_plans": 1, "finances": 1},
+      "sources": [
+        {"key": "yorksj-preparing-for-cas", "title": "York St John — Preparing for CAS (pre-CAS interview)", "publisher_name": "York St John University", "url": "https://www.yorksj.ac.uk/international/international-offer-holders/preparing-for-cas/",
+         "claim": "Pre-CAS interview or questionnaire through Enroly CAS Shield, described as the final step before CAS and \"not a test\"; questions about your reasons for choosing the UK and what drew you to this course at York St John over similar courses elsewhere.",
+         "notes": "Page read on 2026-12-02 partly through an automated summary; exact wording MUST be confirmed by a person.",
+         "topics": ["why_uk", "why_university", "why_course", "accommodation", "academic_background", "career_plans", "finances"], "supports": "platform (CAS Shield), purpose, topics"}
+      ],
+      "questions": [
+        {"key": "yorksj-why-course-here", "topic": "why_course", "text": "What drew you to this course at York St John rather than similar courses elsewhere?", "match": "paraphrase", "source_text": "what drew you to this course at York St John over similar courses elsewhere"},
+        {"key": "yorksj-why-uk", "topic": "why_uk", "text": "Why have you chosen to study in the UK?", "match": "paraphrase", "source_text": "your reasons for choosing the UK"}
+      ]
+    },
+    {
+      "key": "lancashire-pre-cas",
+      "university": {"name": "University of Lancashire", "short_name": "Lancashire", "slug": "university-of-lancashire", "city": "Preston", "website_url": "https://www.lancashire.ac.uk", "former_names": ["University of Central Lancashire", "UCLan"]},
+      "interview_type": "uk_pre_cas", "interaction_style": "ai_recorded", "format": "recorded", "platform": "enroly_cas_shield",
+      "name": "University of Lancashire — Pre-CAS recorded credibility interview",
+      "guidance_summary": "After paying the deposit you are told by email whether you have been selected for a recorded pre-CAS credibility interview, which asks about your decision to study at Lancashire. A CAS is issued only after a successful interview (if required). The university says its interview is different from the UKVI credibility interview.",
+      "prep_seconds": 30, "answer_seconds": 120, "max_follow_ups": 0, "id_check": true, "shuffle_after_intro": true, "expected_minutes": 20,
+      "assumptions": [
+        {"field": "prep_seconds / answer_seconds", "value": "30 s / 120 s", "note": "Not published by the university."},
+        {"field": "question_count", "value": "7", "note": "Not published by the university."}
+      ],
+      "slots": {"why_university": 1, "why_course": 1, "career_plans": 1, "finances": 1, "why_uk": 1, "course_content": 1, "accommodation": 1},
+      "sources": [
+        {"key": "lancashire-cas-shield-guide", "title": "University of Lancashire — CAS Shield guide", "publisher_name": "University of Lancashire", "url": "https://www.lancashire.ac.uk/applicants/international-applicants/cas-shield-guide",
+         "claim": "\"You may need to undertake a pre-CAS recorded credibility interview where we will ask you about your decision to study with us.\" … \"When all of the relevant information has been verified along with a successful credibility interview (if required), we will issue a CAS.\"",
+         "notes": "Read on 2026-12-02 (uclan.ac.uk redirects here). The visa advice page adds that the university's interview is different from the UKVI one.",
+         "topics": ["why_university"], "supports": "format (recorded), CAS dependency"},
+        {"key": "lancashire-visa-advice", "title": "University of Lancashire — Visa advice (UKVI credibility interviews)", "publisher_name": "University of Lancashire", "url": "https://www.lancashire.ac.uk/international-students/visa-advice",
+         "claim": "On UKVI interviews: \"There are no set questions you will be asked.\" Headings: \"Why did you choose the University of Central Lancashire?\", \"Why did you choose your course?\", \"How do your studies fit your career plans?\", \"How will you fund your studies?\"",
+         "notes": "Read on 2026-12-02. These headings are for the UKVI interview; the page says the university's own interview is different. Use for topic coverage, not as the university's own questions.",
+         "interview_types": ["uk_ukvi"], "topics": ["why_university", "why_course", "career_plans", "finances"], "supports": "topics (UKVI context)"}
+      ],
+      "questions": [
+        {"key": "lancashire-decision", "topic": "why_university", "text": "Tell us about your decision to study at the University of Lancashire.", "match": "paraphrase", "source_text": "we will ask you about your decision to study with us", "source": "lancashire-cas-shield-guide"}
+      ]
+    },
+    {
+      "key": "wolverhampton-pre-cas",
+      "university": {"name": "University of Wolverhampton", "short_name": "Wolverhampton", "slug": "university-of-wolverhampton", "city": "Wolverhampton", "website_url": "https://www.wlv.ac.uk"},
+      "interview_type": "uk_pre_cas", "interaction_style": "ai_recorded", "format": "recorded", "platform": null,
+      "name": "University of Wolverhampton — Pre-CAS interview",
+      "guidance_summary": "Wolverhampton requires a pre-CAS interview, carried out by the university, before your CAS is released for applicants from a published list of countries (including India, Nepal, Pakistan, Bangladesh, Sri Lanka, Nigeria and Ghana), and may require one for main degree plus pathway applicants. Its Global Opportunities Office runs weekly workshops on the interview. The format is not published.",
+      "prep_seconds": 30, "answer_seconds": 120, "max_follow_ups": 0, "id_check": true, "shuffle_after_intro": true, "expected_minutes": 20,
+      "assumptions": [
+        {"field": "format", "value": "recorded (AI)", "note": "The university does not publish the format; 'AI interview' is the product owner's input. Confirm with counsellors."},
+        {"field": "prep_seconds / answer_seconds", "value": "30 s / 120 s", "note": "Not published."},
+        {"field": "question_count", "value": "7", "note": "Not published."}
+      ],
+      "slots": {"why_uk": 1, "why_university": 1, "why_course": 1, "course_content": 1, "finances": 1, "sponsor": 1, "career_plans": 1},
+      "sources": [
+        {"key": "wolverhampton-international-faqs", "title": "University of Wolverhampton — International FAQs", "publisher_name": "University of Wolverhampton", "url": "https://wlv.ac.uk/international/international-faqs",
+         "claim": "\"For your CAS to be released, you may need to attend a pre cas interview carried out by the University of Wolverhampton.\" Applicants from listed countries \"are required to attend a Pre-CAS interview as part of the application process.\"",
+         "notes": "Read on 2026-12-02. No format, timings or questions published.",
+         "topics": [], "supports": "existence of a university-run pre-CAS interview, who is selected"}
+      ],
+      "questions": []
+    },
+    {
+      "key": "uws-ukvi-credibility",
+      "university": {"name": "University of the West of Scotland", "short_name": "UWS", "slug": "university-of-the-west-of-scotland", "city": "Paisley", "website_url": "https://www.uws.ac.uk"},
+      "interview_type": "uk_ukvi", "interaction_style": "human_simulation", "format": "live", "platform": "video_call",
+      "name": "University of the West of Scotland — UKVI credibility interview (live officer)",
+      "guidance_summary": "UWS's guide (Version 01/26) prepares you for the Home Office credibility interview: usually a video call with a member of Home Office staff in the UK when you submit your visa application, conducted in English, with your English assessed and a transcript sent to the decision maker. Be specific, give detail and be honest. It covers 8 areas, including why the UK, why UWS, your course, finances, career plans, returning to study, working in the UK and travel plans. This practice is a human-style simulation of that officer interview.",
+      "prep_seconds": 0, "answer_seconds": 150, "max_follow_ups": 4, "id_check": true, "shuffle_after_intro": false, "expected_minutes": 20,
+      "assumptions": [
+        {"field": "answer_seconds", "value": "150 s", "note": "Not published; a live officer interview has no visible timer."},
+        {"field": "question_count / follow-ups", "value": "8 + up to 4", "note": "One question per area in the UWS guide; the real interview has no fixed number."}
+      ],
+      "slots": {"why_uk": 1, "why_university": 1, "why_course": 1, "finances": 1, "career_plans": 1, "study_gap": 1, "working_in_uk": 1, "travel_plans": 1},
+      "sources": [
+        {"key": "uws-ukvi-guide-2026-01", "title": "UWS — UKVI Student Visa Credibility Interview Guide (Version 01/26)", "publisher_name": "University of the West of Scotland", "url": "https://www.uws.ac.uk/media/k3hkqxbz/ukvi-credibility-interview-guide-january-2026.pdf",
+         "claim": "\"Credibility Interviews are part of the Student visa application process.\" \"Your initial interview will usually be via video call to a member of staff in the UK.\" \"Be prepared to answer any question about your decision to study in the UK and specifically about your course at UWS. Think about these 8 areas\"",
+         "notes": "Read on 2026-12-02 (PDF text extracted locally). Version 01/26. Example questions are listed under the 8 areas.",
+         "interview_types": ["uk_ukvi"], "topics": ["why_uk", "why_university", "why_course", "finances", "career_plans", "study_gap", "working_in_uk", "travel_plans"], "supports": "format (live video call with Home Office staff), topics, example questions"}
+      ],
+      "questions": [
+        {"key": "uws26-other-countries", "topic": "why_uk", "text": "What other countries did you consider? Why did you choose the UK over these other countries?", "match": "exact", "source_text": "What other countries did you consider? Why did you choose the UK over these other countries."},
+        {"key": "uws26-benefits", "topic": "why_uk", "text": "With extra costs involved in studying overseas, what are the benefits to you?", "match": "exact", "source_text": "With extra costs involved in studying overseas, what are the benefits to you?"},
+        {"key": "uws26-why-uws", "topic": "why_university", "text": "Why did you choose UWS?", "match": "exact", "source_text": "Why did you choose UWS?"},
+        {"key": "uws26-course-specific", "topic": "why_course", "text": "What is it specifically about the UWS course you have chosen?", "match": "exact", "source_text": "What is it specifically about the UWS course you have chosen?"},
+        {"key": "uws26-assessed-modules", "topic": "course_content", "text": "How is your course assessed and what modules are covered?", "match": "exact", "source_text": "How is your course assessed and what modules are covered?"},
+        {"key": "uws26-pay", "topic": "finances", "text": "How do you plan to pay for your course?", "match": "exact", "source_text": "How do you plan to pay for your course?"},
+        {"key": "uws26-whose-money", "topic": "sponsor", "text": "Is this your money or your parents’ money?", "match": "exact", "source_text": "Is this your money or your parents’ money?"},
+        {"key": "uws26-living-costs", "topic": "living_costs", "text": "Are you aware of the total living costs in the UK, including how much your accommodation will cost?", "match": "adapted", "source_text": "Are you aware of the total living costs in the UK including how much your accommodation will cost?"},
+        {"key": "uws26-after-graduate", "topic": "career_plans", "text": "What are your plans after you graduate?", "match": "exact", "source_text": "What are your plans after you graduate?"},
+        {"key": "uws26-returning-now", "topic": "study_gap", "text": "Why are you returning to study now?", "match": "exact", "source_text": "Why are you returning to study now?"},
+        {"key": "uws26-work-uk", "topic": "working_in_uk", "text": "Do you plan to work in the UK?", "match": "exact", "source_text": "Do you plan to work in the UK?"},
+        {"key": "uws26-travel", "topic": "travel_plans", "text": "Do you have any travel plans?", "match": "exact", "source_text": "Do you have any travel plans?"}
+      ],
+      "interviewer": {"name": "Visa officer", "role": "Home Office credibility interviewer (simulated)", "tone": "formal and neutral; probes vague answers and anything that doesn't match the application"},
+      "presentation": {"show_question_text": false, "show_timer": false, "acknowledgements": true}
+    }
+  ]
+}

@@ -1,12 +1,11 @@
 "use client";
 import * as React from "react";
-import { Building2, Mic, Video, Sparkles, Cpu, CameraOff } from "lucide-react";
-import { Badge, cn } from "@repo/ui";
-import type { Engine, InterviewType, Readiness } from "@/lib/interview/types";
-import { READINESS_COPY } from "@/lib/interview/engine";
+import { Building2, CameraOff, Mic, Video } from "lucide-react";
+import { cn } from "@repo/ui";
+import { READINESS, type Format, type InterviewTypeCode, type Readiness } from "@/lib/interview/types";
 
-export function TypeIcon({ t, className }: { t: InterviewType; className?: string }) {
-  const I = t.format === "recorded" ? Video : t.code === "uk_ukvi_credibility" ? Building2 : Mic;
+export function TypeIcon({ format, type, className }: { format: Format; type?: InterviewTypeCode; className?: string }) {
+  const I = format === "recorded" ? Video : type === "uk_ukvi" ? Building2 : Mic;
   return <I className={className} />;
 }
 
@@ -39,7 +38,7 @@ export function LevelMeter({ level, className }: { level: number; className?: st
 }
 
 export function ReadinessPill({ readiness, className }: { readiness: Readiness; className?: string }) {
-  const c = READINESS_COPY[readiness];
+  const c = READINESS[readiness];
   return (
     <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold",
       c.tone === "success" ? "bg-success-soft text-success" : c.tone === "warning" ? "bg-warning-soft text-warning" : "bg-danger-soft text-danger", className)}>
@@ -48,14 +47,18 @@ export function ReadinessPill({ readiness, className }: { readiness: Readiness; 
   );
 }
 
-export function EngineBadge({ engine, model }: { engine: Engine; model?: string | null }) {
-  return engine === "claude"
-    ? <Badge tone="ai" icon={false} className="gap-1"><Sparkles className="size-3.5" />AI interviewer{model ? ` · ${model}` : ""}</Badge>
-    : <Badge tone="neutral" icon={false} className="gap-1"><Cpu className="size-3.5" />Offline practice engine</Badge>;
-}
-
-export function scoreTone(n: number) {
+export function scoreTone(n: number | null | undefined) {
+  if (n == null) return "text-muted";
   return n >= 75 ? "text-success" : n >= 55 ? "text-warning" : "text-danger";
 }
 
 export const mmss = (sec: number) => `${Math.floor(Math.max(0, sec) / 60)}:${String(Math.max(0, Math.floor(sec)) % 60).padStart(2, "0")}`;
+
+export function formatDate(iso: string | null | undefined, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }) {
+  return iso ? new Date(iso).toLocaleDateString("en-GB", opts) : "";
+}
+
+export function daysLeft(iso: string | null | undefined) {
+  if (!iso) return null;
+  return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
+}

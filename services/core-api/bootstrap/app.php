@@ -3,6 +3,7 @@
 use App\Exceptions\ApiException;
 use App\Http\Middleware\AssignRequestId;
 use App\Http\Middleware\EnsureStaff;
+use App\Http\Middleware\StaffCan;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
@@ -34,7 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->prepend(AssignRequestId::class);
-        $middleware->alias(['abilities' => CheckAbilities::class, 'staff' => EnsureStaff::class]);
+        $middleware->alias(['abilities' => CheckAbilities::class, 'staff' => EnsureStaff::class, 'staff.can' => StaffCan::class]);
         // The web BFF calls core-api server-to-server and forwards the student's IP in X-Forwarded-For.
         // Only trusted proxies may set it, otherwise per-IP limits could be bypassed (docs/spec/01 §2.6).
         $middleware->trustProxies(at: array_filter(explode(',', (string) env('TRUSTED_PROXIES', '127.0.0.1,::1'))));
@@ -54,7 +55,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     ['retry_after' => (int) ($e->getHeaders()['Retry-After'] ?? 60)], $e->getHeaders()),
                 $e instanceof ModelNotFoundException, $e instanceof NotFoundHttpException => $error($r, 404, 'not_found', 'Not found.'),
                 $e instanceof HttpExceptionInterface => $error($r, $e->getStatusCode(), match ($e->getStatusCode()) {
-                    400 => 'bad_request', 403 => 'forbidden', 405 => 'method_not_allowed', 409 => 'conflict', default => 'http_error',
+                    400 => 'bad_request', 403 => 'forbidden', 405 => 'method_not_allowed', 409 => 'conflict', 404 => 'not_found', default => 'http_error',
                 }, $e->getMessage() ?: 'Request failed.', [], $e->getHeaders()),
                 default => config('app.debug') ? null : $error($r, 500, 'server_error', 'Something went wrong. Please try again.'),
             };

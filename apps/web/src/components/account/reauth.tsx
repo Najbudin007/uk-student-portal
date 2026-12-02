@@ -3,7 +3,7 @@ import * as React from "react";
 import { Loader2 } from "lucide-react";
 import { Banner, Button, Dialog, DialogContent, OtpInput } from "@repo/ui";
 import { api, ApiError } from "@/lib/api";
-import type { StudentUser } from "@/lib/mock/types";
+import type { ApiUser as StudentUser } from "@/lib/api";
 import { GoogleIdentityButton } from "@/components/google-identity";
 
 type Pending = { action: string; resolve: (token: string | null) => void };

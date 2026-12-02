@@ -409,11 +409,11 @@ No software is bug-free, but the release gate is strict. Each phase must pass it
 
 | # | Decision | Outcome |
 |---|---|---|
-| M-1 | Target market, currency and payment gateway | **Decided:** Nepal, NPR, eSewa and Khalti |
+| M-1 | Target market, currency and payment gateway | **Decided:** Nepal, NPR, eSewa and Khalti. **2026-12-02:** eSewa only for now (test merchant first); Khalti later (`14 §1`) |
 | M-2 | Prices | **Decided:** one free demo per student account; NPR 500 per interview after that |
 | M-3 | Free allowance | **Decided 2026-11-30:** the 4-question warm-up *is* the free demo: one per account, Pre-CAS or UKVI, basic score and short summary. No other free interview |
 | M-4 | Video retention period | **Decided 2026-11-30:** 90 days, configurable; early deletion by the student; scores and feedback kept separately; stated in the privacy policy and consent |
-| M-5 | Server-side transcription provider | Choose in Phase 3 by testing 30 recorded answers from Nepali, Indian and Nigerian English speakers; word error rate ≤ 12% |
+| M-5 | Server-side transcription provider | **Decided 2026-12-02 (provisional):** Deepgram Nova-3, behind an interface. Still confirm by testing 30 recorded answers from Nepali, Indian and Nigerian English speakers; word error rate ≤ 12% (`14 §1`) |
 | M-6 | Real questions | **Decided:** use real published and reported questions; never label invented questions as asked; store source, URL, interview context, `reports_asked` and verification status; categories `pre_cas` / `ukvi` / `both`; five source classifications (§3.2); suitable-for-both never means asked-in-both; separate UKVI pool for finances, sponsors and immigration history; keep adding from counsellors and students. Target: 150 questions, at least 40% from published guidance or real reports |
 | M-7 | Universities with university-specific mocks at launch | The 10 universities your students apply to most, each with a verified published format |
 | M-8 | Real-interview debrief in the MVP | Yes, in Phase 5 (small, and the main source of fresh real questions) |

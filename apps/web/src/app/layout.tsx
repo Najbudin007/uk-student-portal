@@ -3,8 +3,6 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { Header, BottomTabs, Footer } from "@/components/shell";
-import { CompareTray } from "@/components/domain";
-import { PhaseRouteGate } from "@/components/phase-gate";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
@@ -21,9 +19,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-dvh bg-bg font-sans text-text">
         <Providers>
           <Header />
-          <main id="main" className="pb-20 lg:pb-0"><PhaseRouteGate>{children}</PhaseRouteGate></main>
+          <main id="main" className="pb-20 lg:pb-0">{children}</main>
           <Footer />
-          <CompareTray />
           <BottomTabs />
         </Providers>
       </body>

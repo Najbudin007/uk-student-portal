@@ -1,267 +1,325 @@
 "use client";
 import * as React from "react";
-import { INDEPENDENCE } from "@/lib/legal";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { AlertTriangle, CheckCircle2, ExternalLink, FileVideo, ListChecks, RotateCcw, ShieldAlert, Trash2, TrendingUp, Clock, MessageSquareText } from "lucide-react";
-import { AIGuidanceCard, Banner, Button, Card, Dialog, DialogContent, DisclaimerNote, cn, useToast } from "@repo/ui";
-import { FlagGate, SignInGate } from "@/components/domain";
-import { EngineBadge, ReadinessPill, mmss, scoreTone } from "@/components/interview/ui";
-import { CATEGORY_LABEL, FACTS } from "@/lib/interview/destinations/gb";
-import { READINESS_COPY, interviewType, localEvaluate, words } from "@/lib/interview/engine";
-import { demoSession } from "@/lib/interview/demo";
-import { deleteRecordings, deleteSession, getRecording, getSession, saveSession } from "@/lib/interview/storage";
-import type { StoredSession } from "@/lib/interview/types";
+import {
+  AlertTriangle, BadgeCheck, CheckCircle2, ChevronDown, FileText, Flag, Info, Loader2, Mic, Play, Quote, RotateCcw, ShieldAlert, Sparkles, Trash2, Wallet,
+} from "lucide-react";
+import { Banner, Button, Card, DisclaimerNote, cn, useToast } from "@repo/ui";
+import { SignInGate } from "@/components/domain";
+import { ReadinessPill, daysLeft, formatDate, scoreTone } from "@/components/interview/ui";
+import { ApiError } from "@/lib/api";
+import {
+  deleteRecording, deleteRecordings, deleteSession, flagSession, flagTranscript, getReport, recordingUrl, retryEvaluation,
+} from "@/lib/interview/client";
+import { READINESS, TYPE_NAME, type Report, type ReportQuestion } from "@/lib/interview/types";
+import { INDEPENDENCE } from "@/lib/legal";
 
 export default function Page() {
-  const { id } = useParams<{ id: string }>();
-  const page = <FlagGate flag="phase3.interview" title="AI mock interview"><Report /></FlagGate>;
-  // The sample report is public; a student's own reports need sign-in.
-  return id === "demo" ? page : <SignInGate reason="see your interview report">{page}</SignInGate>;
+  return <SignInGate reason="see your report"><ReportView /></SignInGate>;
 }
 
-function Report() {
+const RUNNING = ["queued", "transcribing", "evaluating"];
+
+function ReportView() {
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
-  const toast = useToast();
-  const [s, setS] = React.useState<StoredSession | null | undefined>(undefined);
-  const [confirm, setConfirm] = React.useState(false);
+  const [r, setR] = React.useState<Report | null>(null);
+  const [err, setErr] = React.useState<string | null>(null);
+  const load = React.useCallback(() => getReport(id).then(setR).catch((e: ApiError) => setErr(e.message)), [id]);
 
+  React.useEffect(() => { void load(); }, [load]);
   React.useEffect(() => {
-    if (id === "demo") {
-      const { config, exchanges } = demoSession();
-      setS({ config, exchanges, report: localEvaluate(config, exchanges, 1), status: "completed", ended_at: config.started_at });
-      return;
-    }
-    setS(getSession(id));
-  }, [id]);
+    if (!r || !RUNNING.includes(r.pipeline.state)) return;
+    const t = setTimeout(load, 3000);
+    return () => clearTimeout(t);
+  }, [r, load]);
 
-  if (s === undefined) return <div className="container-page py-20" />;
-  if (!s || !s.report) {
-    return (
-      <div className="container-page flex flex-col items-center gap-4 py-20 text-center">
-        <h1 className="text-2xl font-semibold">Report not found</h1>
-        <p className="text-muted">It may have been deleted, or it was saved in a different browser.</p>
-        <Button asChild><Link href="/interviews">Back to my reports</Link></Button>
-      </div>
-    );
-  }
-  const { config, exchanges, report: r } = s;
-  const t = interviewType(config.type);
-  const p = config.profile;
-  const demo = id === "demo";
-  const copy = READINESS_COPY[r.readiness];
-  const high = r.red_flags.filter((f) => f.severity === "high");
+  if (err) return <div className="container-page max-w-3xl py-10"><Banner tone="danger">{err}</Banner></div>;
+  if (!r) return <div className="container-page flex min-h-60 items-center justify-center text-muted"><Loader2 className="mr-2 size-5 animate-spin" />Loading your report…</div>;
 
   return (
-    <div className="container-page flex max-w-5xl flex-col gap-8 py-6 sm:py-10">
-      {demo && <Banner tone="info" title="Sample report">This is an example built from a scripted Pre-CAS interview with deliberate mistakes, so you can see what the feedback looks like.</Banner>}
-
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm text-muted">{t.name} · {new Date(s.ended_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}{s.status === "ended_early" && " · ended early"}</p>
-          <h1 className="text-2xl font-semibold sm:text-3xl">Interview report</h1>
-          <p className="text-muted">{p.course} · {p.university}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <EngineBadge engine={r.engine} model={r.model} />
-          <Button asChild><Link href={`/interviews/new?type=${config.type}`}><RotateCcw /> Retake</Link></Button>
-        </div>
+    <div className="container-page flex max-w-4xl flex-col gap-8 py-6 sm:py-10">
+      <header className="flex flex-col gap-1">
+        <p className="text-sm text-muted">{TYPE_NAME[r.interview.type]} · {r.interview.template}{r.interview.pattern_version ? ` (v${r.interview.pattern_version})` : ""} · {formatDate(r.ended_at)} · {r.interview.mode === "practice" ? "Practice mode" : "Real conditions"}</p>
+        <h1 className="text-2xl font-semibold sm:text-3xl">Interview report</h1>
+        <p className="text-muted">{r.application.course} · {r.application.university}</p>
       </header>
+      <Banner tone="info" title="Practice assessment — not an official university or UKVI result">
+        This report shows how prepared you sound in practice. It does not predict or guarantee the result of a real interview, a CAS or a visa.
+      </Banner>
 
-      {/* Verdict */}
-      <Card className="grid gap-6 overflow-hidden p-0 md:grid-cols-[280px_1fr]">
-        <div className={cn("flex flex-col items-center justify-center gap-3 p-6 text-center",
-          copy.tone === "success" ? "bg-success-soft" : copy.tone === "warning" ? "bg-warning-soft" : "bg-danger-soft")}>
-          <BigScore value={r.overall} tone={copy.tone} />
-          <ReadinessPill readiness={r.readiness} className="text-sm" />
-          <p className="text-xs text-muted">Practice score out of 100</p>
-        </div>
-        <div className="flex flex-col gap-4 p-6 md:pl-0">
-          <div>
-            <p className="text-lg font-semibold">{copy.label}</p>
-            <p className="text-muted">{copy.sub}</p>
-          </div>
-          <p>{r.summary}</p>
-          <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-            <Mini label="Answered" value={`${r.delivery.answered}/${r.delivery.total}`} />
-            <Mini label="Red flags" value={String(r.red_flags.length)} danger={high.length > 0} />
-            <Mini label="Avg. answer" value={`${r.delivery.avg_answer_seconds}s · ${r.delivery.avg_words}w`} />
-            <Mini label="Left window" value={String(r.delivery.left_window)} danger={r.delivery.left_window > 0} />
-          </div>
-        </div>
-      </Card>
+      {r.evaluation ? <Results r={r} reload={load} /> : <Pipeline r={r} reload={load} />}
 
-      {/* Criteria */}
-      <section>
-        <h2 className="mb-3 text-lg font-semibold">How an assessor would see you</h2>
-        <div className="grid gap-3 md:grid-cols-2">
-          {r.criteria.map((c) => (
-            <Card key={c.key} className="flex flex-col gap-2 p-4">
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-medium">{c.label} <span className="text-xs text-muted">· {Math.round(c.weight * 100)}%</span></span>
-                <span className={cn("text-lg font-semibold tabular-nums", scoreTone(c.score))}>{c.score}</span>
-              </div>
-              <div className="relative h-2 rounded-full bg-surface-2">
-                <div className={cn("h-full rounded-full", c.score >= 75 ? "bg-success" : c.score >= 55 ? "bg-warning" : "bg-danger")} style={{ width: `${c.score}%` }} />
-                <div className="absolute -top-1 h-4 w-0.5 bg-text/60" style={{ left: "70%" }} title="What a real assessor expects" aria-hidden />
-              </div>
-              <p className="text-sm text-muted">{c.comment}</p>
-            </Card>
-          ))}
+      <p className="text-xs text-muted">{INDEPENDENCE}</p>
+    </div>
+  );
+}
+
+function Pipeline({ r, reload }: { r: Report; reload: () => void }) {
+  const toast = useToast();
+  const p = r.pipeline;
+  if (p.state === "failed") {
+    return (
+      <Banner tone="danger" title="We couldn't finish evaluating this interview"
+        action={<Button size="sm" onClick={async () => { await retryEvaluation(r.session_id).catch(() => null); toast({ title: "We'll try again now." }); reload(); }}><RotateCcw /> Try again</Button>}>
+        Something went wrong on our side, so your credit has been refunded automatically. Your answers are saved; you can try the evaluation again.
+      </Banner>
+    );
+  }
+  const steps = [
+    { label: "Transcribing your answers", done: p.transcribed, active: p.state === "transcribing" || p.state === "queued" },
+    { label: "Assessing each answer against the rubric", done: p.evaluated, active: p.state === "evaluating" },
+  ];
+  return (
+    <Card className="flex flex-col gap-4 p-6" role="status">
+      <p className="flex items-center gap-2 text-lg font-semibold"><Loader2 className="size-5 animate-spin text-primary" />Preparing your report</p>
+      <p className="text-sm text-muted">This usually takes about a minute. You can leave this page; the report will be in My interviews.</p>
+      <ol className="flex flex-col gap-3">
+        {steps.map((s) => (
+          <li key={s.label} className="flex items-center gap-3 text-sm">
+            {s.done >= p.answers ? <CheckCircle2 className="size-5 text-success" /> : <span className={cn("size-5 rounded-full border-2", s.active ? "border-primary" : "border-border")} />}
+            <span className="flex-1">{s.label}</span>
+            <span className="tabular-nums text-muted">{s.done} / {p.answers}</span>
+          </li>
+        ))}
+      </ol>
+    </Card>
+  );
+}
+
+function Results({ r, reload }: { r: Report; reload: () => void }) {
+  const e = r.evaluation!;
+  const band = READINESS[e.readiness];
+  return (
+    <>
+      <section className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
+        <div className="flex flex-col gap-2">
+          <ReadinessPill readiness={e.readiness} className="self-start text-sm" />
+          <p className="text-lg">{band.body}</p>
+          {e.summary && <p className="text-muted">{e.summary}</p>}
+          {e.reviewed_by_team && <p className="flex items-center gap-1.5 text-sm font-medium text-success"><BadgeCheck className="size-4" />Reviewed by our team{e.review_comment ? `: ${e.review_comment}` : ""}</p>}
         </div>
-        <p className="mt-2 text-xs text-muted">The marker at 70 shows the level that would usually satisfy a real assessor.</p>
+        <div className="text-center">
+          <p className={cn("text-5xl font-semibold tabular-nums", scoreTone(e.overall_score))}>{e.overall_score}</p>
+          <p className="text-xs text-muted">practice score / 100</p>
+        </div>
       </section>
 
-      {/* Red flags */}
-      {r.red_flags.length > 0 && (
+      {r.is_demo ? <DemoSummary e={e} /> : <FullResults r={r} reload={reload} />}
+
+      <section className="flex flex-wrap gap-2">
+        <Button asChild><Link href="/interviews/new">Practise again</Link></Button>
+        {!r.is_demo && <FlagButton id={r.session_id} flagged={!!r.flagged_for_review_at} />}
+        <DeleteButtons r={r} />
+      </section>
+      <DisclaimerNote>
+        Scored by {e.model ?? "our evaluator"} ({e.prompt_version}) against rubric {e.rubric.code} v{e.rubric.version}; transcribed by {e.transcription.provider ?? "—"} {e.transcription.model ?? ""}.
+        Every score is computed from the rubric weights, and each criterion quotes your own words as evidence. <Link className="underline" href="/how-we-evaluate">How we evaluate</Link>
+      </DisclaimerNote>
+    </>
+  );
+}
+
+function DemoSummary({ e }: { e: NonNullable<Report["evaluation"]> }) {
+  return (
+    <>
+      <div className="grid gap-4 md:grid-cols-2">
+        <ListCard title="What went well" icon={CheckCircle2} tone="text-success" items={e.strengths} />
+        <ListCard title="What to work on" icon={AlertTriangle} tone="text-warning" items={e.improvements} />
+      </div>
+      <Card className="flex flex-col gap-3 p-6 sm:flex-row sm:items-center">
+        <div className="flex-1">
+          <p className="font-semibold">Get the full report on your next interview</p>
+          <p className="text-sm text-muted">Scores for every criterion with quotes from your answers, red flags, what a strong answer would cover for each question, your transcripts and recordings, and a prep plan.</p>
+        </div>
+        <Button asChild><Link href="/credits"><Wallet /> Buy an interview credit</Link></Button>
+      </Card>
+    </>
+  );
+}
+
+function FullResults({ r, reload }: { r: Report; reload: () => void }) {
+  const e = r.evaluation!;
+  return (
+    <>
+      {e.needs_review && (
+        <Banner tone="warning" title="Our team will double-check this report">
+          Some answers were hard to transcribe or assess with confidence, so a person will review them. If anything changes, this report will say "Reviewed by our team".
+        </Banner>
+      )}
+      {r.tab_leave_count > 0 && <Banner tone="warning">You left the interview window {r.tab_leave_count} time{r.tab_leave_count > 1 ? "s" : ""} while answering. Real platforms may flag this.</Banner>}
+
+      <section>
+        <h2 className="mb-3 text-xl font-semibold">Scores by criterion</h2>
+        <Card className="divide-y divide-border">
+          {(e.criteria ?? []).map((c) => (
+            <div key={c.key} className="flex flex-col gap-1 p-4">
+              <div className="flex items-center gap-3">
+                <span className="flex-1 font-medium">{c.label}{c.weight ? <span className="ml-2 text-xs text-muted">{Math.round(c.weight * 100)}% of score</span> : null}</span>
+                <span className={cn("w-10 text-right text-lg font-semibold tabular-nums", scoreTone(c.score))}>{c.score ?? "—"}</span>
+              </div>
+              <div className="h-1.5 rounded-full bg-surface-2"><div className={cn("h-full rounded-full", (c.score ?? 0) >= 75 ? "bg-success" : (c.score ?? 0) >= 55 ? "bg-warning" : "bg-danger")} style={{ width: `${c.score ?? 0}%` }} /></div>
+              {c.reason && <p className="text-sm text-muted">{c.reason}</p>}
+              {c.reviewed && <p className="text-xs text-success">Corrected by our team (AI score {c.ai_score})</p>}
+            </div>
+          ))}
+        </Card>
+      </section>
+
+      {!!e.red_flags?.length && (
         <section>
-          <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold"><ShieldAlert className="size-5 text-danger" />Red flags to fix first</h2>
-          <ul className="flex flex-col gap-2">
-            {r.red_flags.map((f, i) => (
-              <li key={i} className={cn("flex items-start gap-3 rounded-[12px] border p-4", f.severity === "high" ? "border-danger/30 bg-danger-soft" : "border-warning/30 bg-warning-soft")}>
-                <AlertTriangle className={cn("mt-0.5 size-5 shrink-0", f.severity === "high" ? "text-danger" : "text-warning")} />
-                <div className="flex-1">
-                  <p className="text-sm font-medium">{f.text}</p>
-                  <p className="text-xs text-muted">{f.severity === "high" ? "Serious: a common reason for a fail or resit" : "Would make an assessor probe further"} · {CATEGORY_LABEL[exchanges[f.exchange_index]?.category ?? "intro"]}</p>
-                </div>
-                <a href={`#q-${f.exchange_index}`} className="shrink-0 text-sm font-medium text-primary hover:underline">See answer</a>
-              </li>
+          <h2 className="mb-3 flex items-center gap-2 text-xl font-semibold"><ShieldAlert className="size-5 text-danger" />Red flags to fix first</h2>
+          <div className="flex flex-col gap-3">
+            {e.red_flags.map((f, i) => (
+              <Card key={i} className={cn("flex flex-col gap-1 border-l-4 p-4", f.severity === "high" ? "border-l-danger" : "border-l-warning")}>
+                <p className="font-medium">{f.text ?? f.explanation}</p>
+                <p className="flex items-start gap-1.5 text-sm text-muted"><Quote className="mt-0.5 size-3.5 shrink-0" />“{f.evidence}”</p>
+                {f.position && <a href={`#q${f.position}`} className="text-sm font-medium text-primary hover:underline">Question {f.position}</a>}
+              </Card>
             ))}
-          </ul>
+          </div>
         </section>
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Card className="p-5 text-sm"><p className="mb-2 flex items-center gap-2 font-semibold text-success"><CheckCircle2 className="size-4" />What went well</p><ul className="flex list-disc flex-col gap-1.5 pl-5">{r.strengths.length ? r.strengths.map((x) => <li key={x}>{x}</li>) : <li className="text-muted">Strengths will show here as your answers improve.</li>}</ul></Card>
-        <Card className="p-5 text-sm"><p className="mb-2 flex items-center gap-2 font-semibold text-warning"><TrendingUp className="size-4" />What to improve</p><ul className="flex list-disc flex-col gap-1.5 pl-5">{r.improvements.map((x) => <li key={x}>{x}</li>)}</ul></Card>
+        <ListCard title="What went well" icon={CheckCircle2} tone="text-success" items={e.strengths} />
+        <ListCard title="What to work on" icon={AlertTriangle} tone="text-warning" items={e.improvements} />
       </div>
+      {!!e.prep_plan?.length && <ListCard title="Your prep plan" icon={FileText} tone="text-primary" items={e.prep_plan} />}
+      {!!e.recommended_questions?.length && (
+        <ListCard title="Questions to practise next" icon={Mic} tone="text-primary" items={e.recommended_questions.map((q) => `${q.text} (${q.topic})`)} />
+      )}
 
-      {/* Question review */}
       <section>
-        <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold"><MessageSquareText className="size-5 text-primary" />Question by question</h2>
-        <div className="flex flex-col gap-3">
-          {exchanges.map((e) => {
-            const fb = r.per_question.find((q) => q.exchange_index === e.index);
-            const flags = r.red_flags.filter((f) => f.exchange_index === e.index);
-            return (
-              <details key={e.index} id={`q-${e.index}`} className="group scroll-mt-24 rounded-[14px] border border-border bg-bg open:shadow-sm" open={flags.length > 0 && !demo ? true : undefined}>
-                <summary className="flex cursor-pointer list-none items-start gap-3 p-4">
-                  <span className={cn("grid size-10 shrink-0 place-items-center rounded-full text-sm font-semibold tabular-nums", fb ? (fb.score >= 72 ? "bg-success-soft text-success" : fb.score >= 50 ? "bg-warning-soft text-warning" : "bg-danger-soft text-danger") : "bg-surface-2")}>{fb?.score ?? "–"}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs font-semibold uppercase tracking-wider text-muted">{e.is_follow_up ? "Follow-up · " : ""}{CATEGORY_LABEL[e.category]}{flags.length > 0 && <span className="ml-2 text-danger">· {flags.length} flag{flags.length > 1 ? "s" : ""}</span>}</span>
-                    <span className="block font-medium">{e.question}</span>
-                  </span>
-                  <span className="mt-1 text-xs text-muted group-open:hidden">Show</span>
-                </summary>
-                <div className="flex flex-col gap-4 border-t border-border p-4">
-                  <div className="grid gap-4 md:grid-cols-[1fr_240px]">
-                    <div>
-                      <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">Your answer</p>
-                      <p className="text-sm leading-relaxed">{e.answer.trim() || <span className="text-muted">No answer given.</span>}</p>
-                      <p className="mt-2 flex flex-wrap gap-x-3 text-xs text-muted"><span className="inline-flex items-center gap-1"><Clock className="size-3" />{mmss(e.answer_ms / 1000)}</span><span>{words(e.answer)} words</span>{e.timed_out && <span className="text-warning">Cut off at the time limit</span>}</p>
+        <h2 className="mb-3 text-xl font-semibold">Question by question</h2>
+        <div className="flex flex-col gap-3">{r.questions.map((q) => <QuestionCard key={q.session_question_id} q={q} sessionId={r.session_id} reload={reload} />)}</div>
+      </section>
+    </>
+  );
+}
+
+function QuestionCard({ q, sessionId, reload }: { q: ReportQuestion; sessionId: string; reload: () => void }) {
+  const toast = useToast();
+  const [open, setOpen] = React.useState(false);
+  const [video, setVideo] = React.useState<{ url: string; mime: string } | null>(null);
+  const f = q.feedback;
+  const left = daysLeft(q.answer?.recording_expires_at);
+  return (
+    <details id={`q${q.position}`} className="group rounded-[12px] border border-border" onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
+      <summary className="flex cursor-pointer list-none items-center gap-3 p-4">
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-2 text-sm font-semibold">{q.position}</span>
+        <span className="flex-1">
+          <span className="block font-medium">{q.is_follow_up && <span className="mr-1 text-xs font-semibold uppercase text-ai">Follow-up</span>}{q.text}</span>
+          {q.provenance && <span className="text-xs text-muted">{q.provenance.label}</span>}
+        </span>
+        {f ? <span className={cn("text-lg font-semibold tabular-nums", scoreTone(f.score))}>{f.score}</span> : <span className="text-xs text-muted">{q.answer ? "Not graded" : "Not answered"}</span>}
+        <ChevronDown className="size-4 text-muted transition-transform group-open:rotate-180" />
+      </summary>
+      {open && (
+        <div className="flex flex-col gap-4 border-t border-border p-4">
+          {q.transcript ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted">Your answer (transcript)</p>
+              <p className="whitespace-pre-wrap rounded-[10px] bg-surface p-3 text-sm">{q.transcript.text || "(no speech detected)"}</p>
+              {q.transcript.note && <p className="flex items-start gap-1.5 text-sm text-warning"><Info className="mt-0.5 size-4 shrink-0" />{q.transcript.note}</p>}
+              <p className="text-xs text-muted">{q.transcript.word_count} words{q.transcript.words_per_minute ? ` · ${Math.round(q.transcript.words_per_minute)} words per minute` : ""}{q.timed_out ? " · ran out of time" : ""}</p>
+              <div className="flex flex-wrap gap-2">
+                {q.answer?.recording_status === "uploaded" && (
+                  <Button size="sm" variant="secondary" onClick={async () => setVideo(await recordingUrl(sessionId, q.answer!.id))}><Play /> Play recording</Button>
+                )}
+                {q.answer?.recording_status === "uploaded" && (
+                  <Button size="sm" variant="ghost" onClick={async () => { await deleteRecording(sessionId, q.answer!.id); toast({ title: "Recording deleted" }); setVideo(null); reload(); }}><Trash2 /> Delete recording</Button>
+                )}
+                {q.answer && !q.answer.transcript_flagged_at && (
+                  <Button size="sm" variant="ghost" onClick={async () => { await flagTranscript(sessionId, q.answer!.id); toast({ title: "Thanks. Our team will check this transcript." }); reload(); }}><Flag /> This transcript is wrong</Button>
+                )}
+              </div>
+              {left !== null && q.answer?.recording_status === "uploaded" && <p className="text-xs text-muted">Recording deleted automatically in {left} day{left === 1 ? "" : "s"}.</p>}
+              {video && (video.mime.startsWith("audio") ? <audio src={video.url} controls autoPlay className="w-full" /> : <video src={video.url} controls autoPlay className="w-full max-w-xl rounded-[12px] bg-black" />)}
+            </div>
+          ) : (
+            <p className="text-sm text-muted">{q.answer ? "There is no transcript for this answer (the recording could not be uploaded), so it wasn't graded." : "You didn't answer this question."}</p>
+          )}
+
+          {f && (
+            <>
+              <p className="text-sm">{f.feedback}</p>
+              {f.reviewed && <p className="text-sm text-success">Score corrected by our team (AI score {f.ai_score}){f.review_comment ? `: ${f.review_comment}` : ""}</p>}
+              <div className="flex flex-col divide-y divide-border rounded-[10px] border border-border">
+                {f.criteria.map((c) => (
+                  <div key={c.key} className="flex flex-col gap-1 p-3 text-sm">
+                    <div className="flex items-center gap-2">
+                      <span className="flex-1 font-medium capitalize">{c.key === "delivery" ? "Organisation and delivery" : c.key}</span>
+                      <span className={cn("font-semibold tabular-nums", scoreTone(c.score))}>{c.score ?? "not scored"}</span>
                     </div>
-                    {e.has_recording && <Replay sessionId={config.id} index={e.index} />}
+                    <p className="text-muted">{c.reason}</p>
+                    {c.evidence.map((ev) => (
+                      <p key={ev} className="flex items-start gap-1.5 text-xs text-muted">{c.measured ? <Info className="mt-0.5 size-3 shrink-0" /> : <Quote className="mt-0.5 size-3 shrink-0" />}{c.measured ? ev : `“${ev}”`}</p>
+                    ))}
                   </div>
-                  {fb && <p className="text-sm"><b>Feedback: </b>{fb.feedback}</p>}
-                  {fb?.better_answer && <AIGuidanceCard title="A stronger answer">{fb.better_answer}</AIGuidanceCard>}
-                </div>
-              </details>
-            );
-          })}
+                ))}
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {!!f.should_cover.length && <MiniList title="A strong answer would cover" items={f.should_cover} />}
+                {!!f.keep_phrases.length && <MiniList title="Your words worth keeping" items={f.keep_phrases.map((p) => `“${p}”`)} />}
+              </div>
+              {!!f.unverifiable_claims.length && (
+                <p className="text-xs text-muted"><Sparkles className="mr-1 inline size-3" />We couldn't check these against verified facts, so they weren't marked right or wrong: {f.unverifiable_claims.join("; ")}</p>
+              )}
+            </>
+          )}
         </div>
-      </section>
-
-      {/* Delivery */}
-      <section>
-        <h2 className="mb-3 text-lg font-semibold">Delivery</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <Mini label="Speaking pace" value={r.delivery.words_per_minute ? `${r.delivery.words_per_minute} wpm` : "—"} hint="130–160 is natural" />
-          <Mini label="Filler words" value={`${r.delivery.filler_per_100}/100`} danger={r.delivery.filler_per_100 > 4} />
-          <Mini label="Very short answers" value={String(r.delivery.very_short)} danger={r.delivery.very_short > 1} />
-          <Mini label="Cut off by timer" value={String(r.delivery.timed_out)} danger={r.delivery.timed_out > 0} />
-          <Mini label="Average length" value={`${r.delivery.avg_words} words`} hint="60–150 is a good range" />
-          <Mini label="Mode" value={config.answer_mode === "voice" ? "Spoken" : "Typed"} />
-        </div>
-      </section>
-
-      {/* Prep plan */}
-      <section>
-        <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold"><ListChecks className="size-5 text-primary" />Your prep plan</h2>
-        <ol className="flex flex-col gap-2">
-          {r.prep_plan.map((x, i) => <li key={i} className="flex gap-3 rounded-[12px] border border-border p-4 text-sm"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-primary-fg">{i + 1}</span>{x}</li>)}
-        </ol>
-      </section>
-
-      {/* Facts used */}
-      <section>
-        <h2 className="mb-1 text-lg font-semibold">Official facts used in this assessment</h2>
-        <p className="mb-3 text-sm text-muted">Verified requirements, as opposed to AI estimates. Always check the source before your interview.</p>
-        <ul className="grid gap-2 md:grid-cols-2">
-          {FACTS.map((f) => (
-            <li key={f.key} className="rounded-[12px] border border-border p-3 text-sm">
-              <p className="font-medium">{f.label}</p>
-              <p className="text-muted">{f.value}</p>
-              <p className="mt-1 flex items-center gap-2 text-xs text-muted">Last verified {new Date(f.verified_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })} · <a href={f.source_url} target="_blank" rel="noopener" className="inline-flex items-center gap-0.5 text-primary hover:underline">GOV.UK <ExternalLink className="size-3" /></a></p>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <div className="flex flex-wrap gap-2">
-        <Button asChild size="lg"><Link href={`/interviews/new?type=${config.type}`}><RotateCcw /> Retake this interview</Link></Button>
-        {!demo && exchanges.some((e) => e.has_recording) && (
-          <Button variant="secondary" onClick={async () => { await deleteRecordings(config.id); const next = { ...s, exchanges: exchanges.map((e) => ({ ...e, has_recording: false })) }; saveSession(next); setS(next); toast({ title: "Recordings deleted" }); }}><FileVideo /> Delete recordings</Button>
-        )}
-        {!demo && <Button variant="ghost" className="text-danger" onClick={() => setConfirm(true)}><Trash2 /> Delete report</Button>}
-      </div>
-      <DisclaimerNote>This is AI practice feedback to help you prepare. It does not predict the result of a real university, Pre-CAS or UKVI interview, and it is not an admission or visa decision. {INDEPENDENCE}</DisclaimerNote>
-
-      <Dialog open={confirm} onOpenChange={setConfirm}>
-        <DialogContent title="Delete this report?" description="The report, transcript and any recordings are removed from this device. This can't be undone.">
-          <div className="flex gap-2">
-            <Button variant="secondary" className="flex-1" onClick={() => setConfirm(false)}>Cancel</Button>
-            <Button variant="destructive" className="flex-1" onClick={async () => { await deleteSession(config.id); router.push("/interviews"); }}>Delete</Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </div>
+      )}
+    </details>
   );
 }
 
-function BigScore({ value, tone }: { value: number; tone: "success" | "warning" | "danger" }) {
-  const size = 148, stroke = 12, r = (size - stroke) / 2, c = 2 * Math.PI * r;
-  const color = { success: "var(--success)", warning: "var(--warning)", danger: "var(--danger)" }[tone];
+function ListCard({ title, items, icon: I, tone }: { title: string; items: string[]; icon: React.ComponentType<{ className?: string }>; tone: string }) {
+  if (!items.length) return null;
   return (
-    <div className="relative grid place-items-center" style={{ width: size, height: size }} role="img" aria-label={`Score ${value} out of 100`}>
-      <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--border)" strokeWidth={stroke} fill="none" />
-        <circle cx={size / 2} cy={size / 2} r={r} stroke={color} strokeWidth={stroke} fill="none" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c - (value / 100) * c} className="transition-[stroke-dashoffset] duration-700" />
-      </svg>
-      <span className="absolute text-5xl font-semibold tabular-nums">{value}</span>
-    </div>
+    <Card className="flex flex-col gap-2 p-5">
+      <p className="flex items-center gap-2 font-semibold"><I className={cn("size-5", tone)} />{title}</p>
+      <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm">{items.map((i) => <li key={i}>{i}</li>)}</ul>
+    </Card>
   );
 }
 
-function Mini({ label, value, danger, hint }: { label: string; value: string; danger?: boolean; hint?: string }) {
+function MiniList({ title, items }: { title: string; items: string[] }) {
   return (
-    <div className="rounded-[12px] border border-border bg-bg p-3">
-      <p className="text-xs text-muted">{label}</p>
-      <p className={cn("font-semibold tabular-nums", danger && "text-danger")}>{value}</p>
-      {hint && <p className="text-[11px] text-muted">{hint}</p>}
+    <div className="rounded-[10px] bg-surface p-3 text-sm">
+      <p className="mb-1 font-medium">{title}</p>
+      <ul className="flex list-disc flex-col gap-1 pl-5 text-muted">{items.map((i) => <li key={i}>{i}</li>)}</ul>
     </div>
   );
 }
 
-function Replay({ sessionId, index }: { sessionId: string; index: number }) {
-  const [url, setUrl] = React.useState<string | null>(null);
-  const [missing, setMissing] = React.useState(false);
-  React.useEffect(() => {
-    let u: string | null = null;
-    getRecording(sessionId, index).then((b) => { if (b) { u = URL.createObjectURL(b); setUrl(u); } else setMissing(true); });
-    return () => { if (u) URL.revokeObjectURL(u); };
-  }, [sessionId, index]);
-  if (missing) return <p className="text-xs text-muted">Recording not available on this device.</p>;
-  if (!url) return <div className="aspect-video animate-pulse rounded-[10px] bg-surface-2" />;
-  return <video src={url} controls playsInline className="aspect-video w-full rounded-[10px] bg-black" aria-label="Replay your answer" />;
+function FlagButton({ id, flagged }: { id: string; flagged: boolean }) {
+  const toast = useToast();
+  const [done, setDone] = React.useState(flagged);
+  if (done) return <span className="inline-flex items-center gap-1.5 px-2 text-sm text-muted"><Flag className="size-4" />Review requested</span>;
+  return (
+    <Button variant="secondary" onClick={async () => {
+      const reason = window.prompt("What looks wrong? Our team will review this interview. This also lets them watch its recordings.");
+      if (!reason || reason.trim().length < 5) return;
+      try { await flagSession(id, reason.trim()); setDone(true); toast({ title: "Thanks. Our team will review this interview." }); }
+      catch (e) { toast({ title: (e as ApiError).message }); }
+    }}><Flag /> Ask for a review</Button>
+  );
+}
+
+function DeleteButtons({ r }: { r: Report }) {
+  const toast = useToast();
+  const router = useRouter();
+  return (
+    <>
+      {r.questions.some((q) => q.answer?.recording_status === "uploaded") && (
+        <Button variant="ghost" onClick={async () => { if (!window.confirm("Delete all recordings of this interview? Your transcripts and feedback stay.")) return; await deleteRecordings(r.session_id); toast({ title: "Recordings deleted" }); window.location.reload(); }}>
+          <Trash2 /> Delete recordings
+        </Button>
+      )}
+      <Button variant="ghost" onClick={async () => { if (!window.confirm("Delete this interview, its recordings, transcripts and report?")) return; await deleteSession(r.session_id); router.push("/interviews"); }}>
+        <Trash2 /> Delete interview
+      </Button>
+    </>
+  );
 }

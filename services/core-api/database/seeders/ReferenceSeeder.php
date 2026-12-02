@@ -171,12 +171,13 @@ class ReferenceSeeder extends Seeder
             'evaluations.review', 'recordings.view_flagged', 'credits.adjust',
             'products.manage', 'payments.view', 'refunds.create',
             'analytics.view', 'feature_flags.manage', 'audit_logs.view', 'ai_config.manage',
+            'consultancies.manage', 'revenue.view',   // tenants and revenue (docs/spec/15): super_admin; revenue also finance
         ];
         $matrix = [
             'super_admin' => $permissions,
             'content_manager' => ['interview_content.manage', 'question_sources.verify', 'debriefs.moderate', 'analytics.view'],
             'support_staff' => ['users.view_any', 'users.view', 'users.suspend', 'users.export', 'evaluations.review', 'recordings.view_flagged', 'credits.adjust', 'payments.view'],
-            'finance_admin' => ['products.manage', 'payments.view', 'refunds.create', 'credits.adjust', 'analytics.view'],
+            'finance_admin' => ['products.manage', 'payments.view', 'refunds.create', 'credits.adjust', 'analytics.view', 'revenue.view'],
         ];
         foreach ($permissions as $p) {
             DB::table('permissions')->insertOrIgnore(['name' => $p, 'guard_name' => 'admin', 'created_at' => now(), 'updated_at' => now()]);

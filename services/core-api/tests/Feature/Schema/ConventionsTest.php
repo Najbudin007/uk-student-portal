@@ -5,8 +5,9 @@ use Illuminate\Support\Facades\DB;
 
 /** Pure join tables and framework tables that legitimately carry no timestamps. */
 const TIMESTAMP_EXEMPT = [
-    'migrations', 'question_source_interview_types', 'question_source_topics', 'interview_question_types',
+    'migrations', 'question_source_interview_types', 'question_source_topics', 'interview_question_types', 'interview_template_sources',
     'model_has_permissions', 'model_has_roles', 'role_has_permissions',
+    'jobs', 'job_batches', 'cache', 'cache_locks',
 ];
 
 function publicColumns(): Collection

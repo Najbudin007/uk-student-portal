@@ -1,8 +1,8 @@
 "use client";
 /**
- * Browser media for the interview room: camera + microphone, input level meter, speech-to-text (Web Speech API),
- * interviewer voice (speechSynthesis, en-GB), and per-answer video recording (MediaRecorder).
- * Everything stays on the device; only answer text is sent to the server for evaluation.
+ * Browser media for the interview room: camera + microphone, input level meter, interviewer voice (speechSynthesis,
+ * en-GB) and per-answer recording (MediaRecorder). Each answer is uploaded privately and transcribed on the server
+ * (docs/spec/12 §7.3); the browser does no speech recognition. The ID-check frame is never recorded or uploaded.
  */
 import * as React from "react";
 
@@ -18,11 +18,16 @@ export function useUserMedia() {
   const request = React.useCallback(async () => {
     if (!navigator.mediaDevices?.getUserMedia) { setStatus("unavailable"); setError("This browser can't access a camera. Try Chrome or Edge on a laptop."); return null; }
     setStatus("requesting");
+    const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
     try {
-      const s = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-      });
+      let s: MediaStream;
+      try {
+        s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" }, audio });
+      } catch (e) {
+        // No camera (or it is busy): answers can still be recorded as audio.
+        if (!["NotFoundError", "NotReadableError", "OverconstrainedError"].includes((e as DOMException)?.name)) throw e;
+        s = await navigator.mediaDevices.getUserMedia({ audio });
+      }
       ref.current?.getTracks().forEach((t) => t.stop());
       ref.current = s;
       setStream(s); setStatus("ready"); setError(null);
@@ -68,71 +73,6 @@ export function useAudioLevel(stream: MediaStream | null) {
   return level;
 }
 
-/* ---------- speech-to-text ---------- */
-interface SRAlternative { transcript: string }
-interface SRResult { isFinal: boolean; 0: SRAlternative; length: number }
-interface SREvent { resultIndex: number; results: { length: number; [i: number]: SRResult } }
-interface SpeechRecognitionLike {
-  lang: string; continuous: boolean; interimResults: boolean; maxAlternatives: number;
-  start(): void; stop(): void; abort(): void;
-  onresult: ((e: SREvent) => void) | null; onend: (() => void) | null; onerror: ((e: { error: string }) => void) | null;
-}
-type SRCtor = new () => SpeechRecognitionLike;
-
-function srCtor(): SRCtor | null {
-  if (typeof window === "undefined") return null;
-  const w = window as unknown as { SpeechRecognition?: SRCtor; webkitSpeechRecognition?: SRCtor };
-  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
-}
-export const speechRecognitionSupported = () => !!srCtor();
-
-/**
- * Continuous dictation. Browsers end recognition after silence, so it restarts itself while active and keeps the
- * text finalised so far.
- */
-export class Dictation {
-  private rec: SpeechRecognitionLike | null = null;
-  private active = false;
-  private finalText = "";
-  private interim = "";
-  constructor(private onChange: (text: string, interim: string) => void, private onError?: (msg: string) => void) {}
-
-  start() {
-    const C = srCtor();
-    if (!C) { this.onError?.("Speech recognition isn't available in this browser."); return; }
-    this.active = true; this.finalText = ""; this.interim = "";
-    this.spawn(C);
-  }
-  private spawn(C: SRCtor) {
-    const rec = new C();
-    rec.lang = "en-GB"; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
-    rec.onresult = (e) => {
-      let interim = "";
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const r = e.results[i]!;
-        if (r.isFinal) this.finalText = `${this.finalText} ${r[0].transcript}`.replace(/\s+/g, " ").trim();
-        else interim += r[0].transcript;
-      }
-      this.interim = interim;
-      this.onChange(this.finalText, interim);
-    };
-    rec.onerror = (e) => {
-      if (e.error === "not-allowed" || e.error === "service-not-allowed") { this.active = false; this.onError?.("Microphone access for speech recognition was blocked."); }
-      else if (e.error === "network") this.onError?.("Speech recognition needs an internet connection.");
-    };
-    rec.onend = () => { if (this.active) { try { this.spawn(C); } catch { /* ignore */ } } };
-    this.rec = rec;
-    try { rec.start(); } catch { /* already started */ }
-  }
-  /** Stops and returns the full transcript, including any words still being recognised. */
-  stop(): string {
-    this.active = false;
-    try { this.rec?.stop(); } catch { /* ignore */ }
-    this.rec = null;
-    return `${this.finalText} ${this.interim}`.replace(/\s+/g, " ").trim();
-  }
-}
-
 /* ---------- interviewer voice ---------- */
 let voiceCache: SpeechSynthesisVoice | null = null;
 function pickVoice(): SpeechSynthesisVoice | null {
@@ -174,21 +114,35 @@ if (typeof window !== "undefined" && "speechSynthesis" in window) {
 }
 
 /* ---------- per-answer recording ---------- */
-function mimeType() {
-  if (typeof MediaRecorder === "undefined") return null;
-  return ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"].find((m) => MediaRecorder.isTypeSupported(m)) ?? "";
-}
-export const recordingSupported = () => mimeType() !== null;
+const VIDEO_TYPES = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
+const AUDIO_TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
 
+function mimeType(hasVideo: boolean) {
+  if (typeof MediaRecorder === "undefined") return null;
+  return (hasVideo ? VIDEO_TYPES : AUDIO_TYPES).find((m) => MediaRecorder.isTypeSupported(m)) ?? null;
+}
+export const recordingSupported = () => typeof MediaRecorder !== "undefined" && (mimeType(true) !== null || mimeType(false) !== null);
+
+/** The container type the server is told about (no codec parameters), e.g. "video/webm". */
+export const baseMime = (m: string) => m.split(";")[0]!.trim().toLowerCase();
+
+/** Records one answer from the live stream (video + audio, or audio only when there is no camera). ~900 kbps. */
 export class AnswerRecorder {
   private rec: MediaRecorder | null = null;
   private chunks: Blob[] = [];
+  mime: string | null = null;
+
+  /** Returns the MIME type it will record, or null if recording isn't possible. */
+  prepare(stream: MediaStream): string | null {
+    this.mime = mimeType(stream.getVideoTracks().length > 0);
+    return this.mime;
+  }
   start(stream: MediaStream) {
-    const mt = mimeType();
-    if (mt === null) return false;
+    const mt = this.mime ?? this.prepare(stream);
+    if (!mt) return false;
     try {
       this.chunks = [];
-      this.rec = new MediaRecorder(stream, { ...(mt ? { mimeType: mt } : {}), videoBitsPerSecond: 900_000 });
+      this.rec = new MediaRecorder(stream, { mimeType: mt, videoBitsPerSecond: 900_000, audioBitsPerSecond: 64_000 });
       this.rec.ondataavailable = (e) => { if (e.data.size) this.chunks.push(e.data); };
       this.rec.start(1000);
       return true;
@@ -199,7 +153,7 @@ export class AnswerRecorder {
     this.rec = null;
     if (!rec || rec.state === "inactive") return Promise.resolve(null);
     return new Promise((resolve) => {
-      rec.onstop = () => resolve(this.chunks.length ? new Blob(this.chunks, { type: rec.mimeType || "video/webm" }) : null);
+      rec.onstop = () => resolve(this.chunks.length ? new Blob(this.chunks, { type: baseMime(rec.mimeType || this.mime || "video/webm") }) : null);
       try { rec.stop(); } catch { resolve(null); }
     });
   }

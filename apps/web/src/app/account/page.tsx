@@ -4,6 +4,7 @@ import { Smartphone, Check, Download, Trash2, Info, LogOut, Monitor } from "luci
 import { Badge, Banner, Button, Card, Checkbox, Dialog, DialogContent, Field, Input, NativeSelect, Tooltip, useToast } from "@repo/ui";
 import { PageTitle, SignInGate } from "@/components/domain";
 import { useStore } from "@/lib/store";
+import { ConsultancySection } from "@/components/account/consultancy";
 import { api, ApiError, type ApiUser } from "@/lib/api";
 import { DIAL_CODES } from "../auth/countries";
 import { useReauth } from "@/components/account/reauth";
@@ -83,6 +84,7 @@ function Account() {
       <PageTitle title="Account settings" />
       <div className="flex flex-col gap-6 pb-10">
         {banner && <Banner tone="danger">{banner}</Banner>}
+        <ConsultancySection />
         <Card className="p-5">
           <h2 className="mb-3 text-lg font-semibold">Sign-in methods</h2>
           <ul className="flex flex-col divide-y divide-border">
@@ -157,7 +159,7 @@ function Details() {
   const toast = useToast();
   const [first, setFirst] = React.useState(u.first_name);
   const [last, setLast] = React.useState(u.last_name);
-  const [country, setCountry] = React.useState(u.country.iso2);
+  const [country, setCountry] = React.useState(u.country?.iso2 ?? "NP");
   const [tz, setTz] = React.useState(TIMEZONES.includes(u.timezone) ? u.timezone : "Asia/Kathmandu");
   const [marketing, setMarketing] = React.useState(false);
   const [errors, setErrors] = React.useState<Record<string, string>>({});

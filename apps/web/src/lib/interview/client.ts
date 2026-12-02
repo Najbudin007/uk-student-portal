@@ -1,37 +1,49 @@
 "use client";
-/** Browser calls to the interview routes. Network failures fall back to the local engine so a session is never lost. */
-import type { ApplicationProfile, Engine, Exchange, InterviewReport, InterviewTypeCode, PlannedQuestion, RedFlag, SessionConfig } from "./types";
-import { interviewType, localEvaluate, localFollowUp, planInterview } from "./engine";
+/** Browser calls for interviews, all through the BFF (/api/v1/**). */
+import { api } from "../api";
+import type { HistoryItem, Progress, Report, SessionState, Template, University, UploadTarget } from "./types";
 
-async function post<T>(url: string, body: unknown, timeoutMs: number): Promise<T | null> {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const csrf = document.cookie.split("; ").find((c) => c.startsWith("ir_csrf="))?.slice(8) ?? "";
-    const res = await fetch(url, { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json", "x-csrf-token": csrf }, body: JSON.stringify(body), signal: ctrl.signal });
-    if (!res.ok) return null;
-    return (await res.json()) as T;
-  } catch { return null; } finally { clearTimeout(t); }
-}
+const base = "/api/v1";
 
-export async function fetchEngineStatus(): Promise<{ engine: Engine; model: string | null }> {
-  try { const r = await fetch("/api/interview/status", { cache: "no-store" }); if (r.ok) return await r.json(); } catch { /* offline */ }
-  return { engine: "local", model: null };
-}
+export const getTemplates = (university?: string | null) =>
+  api<{ data: Template[]; credits: { demo: number; interview: number }; retention_days: number; free_demo_used: boolean }>(
+    `${base}/interview-templates${university ? `?university=${encodeURIComponent(university)}` : ""}`);
+export const getUniversities = () => api<{ data: University[] }>(`${base}/universities`).then((r) => r.data);
+export const requestUniversity = (body: { university_name: string; interview_kind: "ai_recorded" | "live_human" | "not_sure"; notes?: string }) =>
+  api(`${base}/university-requests`, { method: "POST", body });
+export const getHistory = (cursor?: string | null) =>
+  api<{ data: HistoryItem[]; next_cursor: string | null }>(`${base}/interviews${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`);
+export const getProgress = () => api<{ data: Progress }>(`${base}/me/progress`).then((r) => r.data);
 
-export async function fetchPlan(type: InterviewTypeCode, profile: ApplicationProfile, seed: string) {
-  const r = await post<{ plan: PlannedQuestion[]; engine: Engine }>("/api/interview/plan", { type, profile, seed, personalise: true }, 50_000);
-  return r ?? { plan: planInterview(type, profile, seed), engine: "local" as Engine };
-}
+export const createSession = (body: { template: string; application_profile_id: string; mode: "real_conditions" | "practice"; recording_consent: boolean }) =>
+  api<{ data: SessionState }>(`${base}/interviews`, { method: "POST", body }).then((r) => r.data);
+export const getSessionState = (id: string) => api<{ data: SessionState }>(`${base}/interviews/${id}`).then((r) => r.data);
+export const startSession = (id: string) => api<{ data: SessionState }>(`${base}/interviews/${id}/start`, { method: "POST" }).then((r) => r.data);
+export const showQuestion = (id: string, position: number) =>
+  api<{ data: SessionState }>(`${base}/interviews/${id}/questions/${position}/show`, { method: "POST" }).then((r) => r.data);
+export const beginAnswer = (id: string, position: number, mime: string) =>
+  api<{ data: { answer_id: string; attempt: number; upload: UploadTarget } }>(`${base}/interviews/${id}/questions/${position}/answers`, { method: "POST", body: { mime } }).then((r) => r.data);
+export const stopAnswer = (id: string, answer: string, durationMs: number, submit: boolean) =>
+  api<{ data: { timed_out: boolean } }>(`${base}/interviews/${id}/answers/${answer}/stop`, { method: "POST", body: { duration_ms: durationMs, submit } }).then((r) => r.data);
+export const completeAnswer = (id: string, answer: string, withoutRecording = false) =>
+  api<{ data: { follow_up: { position: number; text: string } | null; questions: SessionState["questions"] } }>(
+    `${base}/interviews/${id}/answers/${answer}/complete`, { method: "POST", body: { without_recording: withoutRecording } }).then((r) => r.data);
+export const submitAttempt = (id: string, answer: string) => api(`${base}/interviews/${id}/answers/${answer}/submit`, { method: "POST" });
+export const tabLeave = (id: string) => api(`${base}/interviews/${id}/tab-leave`, { method: "POST" }).catch(() => undefined);
+export const finishSession = (id: string, endedEarly: boolean) =>
+  api<{ data: SessionState }>(`${base}/interviews/${id}/finish`, { method: "POST", body: { ended_early: endedEarly } }).then((r) => r.data);
 
-export async function fetchTurn(type: InterviewTypeCode, profile: ApplicationProfile, history: Exchange[], latest: Exchange, followUpsUsed: number) {
-  const r = await post<{ follow_up: string | null; flags: Omit<RedFlag, "exchange_index">[]; engine: Engine }>("/api/interview/turn", { type, profile, history, latest, follow_ups_used: followUpsUsed }, 35_000);
-  if (r) return r;
-  const t = interviewType(type);
-  return { ...localFollowUp(profile, latest, history, followUpsUsed, t.format === "live" ? t.max_follow_ups : 0), engine: "local" as Engine };
-}
+export const getReport = (id: string) => api<{ data: Report }>(`${base}/interviews/${id}/report`).then((r) => r.data);
+export const retryEvaluation = (id: string) => api(`${base}/interviews/${id}/retry-evaluation`, { method: "POST" });
+export const flagSession = (id: string, reason: string) => api(`${base}/interviews/${id}/flag`, { method: "POST", body: { reason } });
+export const flagTranscript = (id: string, answer: string) => api(`${base}/interviews/${id}/answers/${answer}/transcript-flag`, { method: "POST" });
+export const recordingUrl = (id: string, answer: string) =>
+  api<{ data: { url: string; expires_at: string; mime: string } }>(`${base}/interviews/${id}/answers/${answer}/recording`).then((r) => r.data);
+export const deleteRecording = (id: string, answer: string) => api(`${base}/interviews/${id}/answers/${answer}/recording`, { method: "DELETE" });
+export const deleteRecordings = (id: string) => api(`${base}/interviews/${id}/recordings`, { method: "DELETE" });
+export const deleteSession = (id: string) => api(`${base}/interviews/${id}`, { method: "DELETE" });
 
-export async function fetchEvaluation(config: SessionConfig, exchanges: Exchange[], leftWindow: number): Promise<InterviewReport> {
-  const r = await post<{ report: InterviewReport }>("/api/interview/evaluate", { config, exchanges, left_window: leftWindow }, 150_000);
-  return r?.report ?? localEvaluate(config, exchanges, leftWindow);
+/** core-api returns relative signed URLs for local storage; the BFF serves them under /api/v1. S3 URLs are absolute. */
+export function resolveStorageUrl(url: string) {
+  return /^https?:\/\//.test(url) ? url : url.replace(/^\/api\/v1/, "/api/v1");
 }

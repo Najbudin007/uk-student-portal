@@ -39,6 +39,31 @@ class InterviewTemplateSeeder extends Seeder
         ],
     ];
 
+    /**
+     * Pattern settings for a general template (docs/spec/15 §3): stages, presentation, interviewer, rubric, report.
+     * University-specific patterns are loaded by UniversityPatternSeeder and configured in admin.
+     *
+     * @return array<string, mixed>
+     */
+    public static function patternDefaults(string $key, string $format, string $purpose, bool $idCheck): array
+    {
+        $live = $format === 'live';
+        $stages = array_values(array_filter([
+            $idCheck ? ['type' => 'id_check'] : null,
+            ['type' => 'intro', 'text' => $live ? 'Hello, thank you for joining. I am going to ask you some questions about your studies and your plans. Please answer in your own words.' : null],
+            ['type' => 'questions'],
+            ['type' => 'closing', 'text' => $live ? 'Thank you, that is the end of the interview.' : 'This is the end of the interview. Thank you.'],
+        ]));
+
+        return [
+            'interaction_style' => $live ? 'ai_live' : 'ai_recorded', 'family_key' => $key, 'stages' => json_encode($stages),
+            'presentation' => json_encode(['show_question_text' => true, 'show_timer' => true, 'acknowledgements' => $live]),
+            'interviewer' => json_encode($live ? ['name' => 'Interviewer', 'role' => 'Credibility officer', 'tone' => 'polite, neutral, probing when answers are vague'] : ['name' => 'Recorded questions', 'role' => 'Pre-recorded', 'tone' => 'neutral']),
+            'rubric_id' => DB::table('evaluation_rubrics')->where(['code' => 'uk_credibility', 'is_active' => true])->value('id'),
+            'report_format' => $purpose === 'demo' ? 'summary' : 'full',
+        ];
+    }
+
     public function run(): void
     {
         DB::transaction(function () {
@@ -53,7 +78,7 @@ class InterviewTemplateSeeder extends Seeder
                     'format' => $t['format'], 'purpose' => $t['purpose'], 'question_count' => array_sum($t['slots']), 'prep_seconds' => $t['prep_seconds'],
                     'answer_seconds' => $t['answer_seconds'], 'max_follow_ups' => $t['max_follow_ups'], 'id_check' => $t['id_check'],
                     'shuffle_after_intro' => $t['shuffle_after_intro'], 'expected_minutes' => $t['expected_minutes'], 'status' => 'draft',
-                ]);
+                ] + self::patternDefaults($key, $t['format'], $t['purpose'], $t['id_check']));
                 $pos = 0;
                 foreach ($t['slots'] as $topic => $count) {
                     DB::table('interview_template_slots')->insert(['template_id' => $id, 'position' => ++$pos, 'topic_id' => $topics[$topic], 'question_count' => $count]);

@@ -1,11 +1,14 @@
 <?php
 
+use App\Auth\TokenService;
+use App\Models\User;
 use Firebase\JWT\JWT;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
@@ -138,4 +141,62 @@ function phoneStudent(string $phone = '+9779800000001'): array
 
     return test()->postJson('/api/v1/auth/signup/complete', ['signup_token' => $v['signup_token'], 'first_name' => 'Asha', 'last_name' => 'Gurung',
         'country_iso2' => 'NP', 'accept_terms' => true, 'accept_ai_processing' => true])->json('data.tokens');
+}
+
+/* ---------- interview pipeline helpers (Phases 2-6) ---------- */
+
+/** Bearer token for a student (ability 'student'), as the BFF would hold it. */
+function tokenFor(int $userId): string
+{
+    return app(TokenService::class)->issue(User::findOrFail($userId))['access_token'];
+}
+
+/** A staff member with MFA done and the given admin roles; returns [id, token]. */
+function staffWithToken(array $roles, string $email = 'reviewer@example.test'): array
+{
+    $u = User::query()->forceCreate(['public_id' => (string) Str::ulid(), 'type' => 'staff', 'status' => 'active', 'email' => $email,
+        'password_hash' => 'x', 'first_name' => 'Rita', 'last_name' => 'Reviewer', 'mfa_enabled_at' => now(), 'terms_accepted_at' => now(), 'privacy_version' => '2026-11']);
+    foreach ($roles as $r) {
+        $u->assignRole(Role::findByName($r, 'admin'));
+    }
+
+    return [$u->id, $u->createToken('staff-test', ['admin'], now()->addHour())->plainTextToken];
+}
+
+function grantFreeDemo(int $userId): void
+{
+    ledger($userId, 1, 'free_demo', ['credit_type' => 'demo', 'idempotency_key' => "free_demo:user:{$userId}"]);
+}
+
+function grantInterviewCredit(int $userId, int $n = 1): void
+{
+    ledger($userId, $n, 'admin_adjustment', ['adjusted_by' => makeStaff('granter'.Str::random(5).'@example.test'), 'note' => 'test grant', 'expires_at' => now()->addYear()]);
+}
+
+/**
+ * Make the seeded bank usable, the way staff would in admin: verify every source that has what verification needs,
+ * approve every question a verified source now covers, and publish the general and demo templates.
+ */
+function approveContent(): void
+{
+    $staff = makeStaff('content'.Str::random(6).'@example.test');
+    foreach (DB::table('question_sources')->get() as $s) {
+        $ok = $s->source_type === 'platform_generated_practice'
+            || (in_array($s->source_type, ['official_published_guidance', 'university_practice_question'], true) && $s->source_url && $s->publisher_name)
+            || (in_array($s->source_type, ['student_reported', 'counsellor_contributed'], true) && $s->reported_period);
+        if ($ok) {
+            DB::table('question_sources')->where('id', $s->id)->update(['verification_status' => 'verified', 'verified_at' => now(), 'verified_by' => $staff]);
+        }
+    }
+    DB::statement('SET CONSTRAINTS ALL IMMEDIATE');
+    foreach (DB::table('interview_questions')->pluck('id') as $qid) {
+        $covered = ! DB::table('interview_question_types as qt')->where('qt.question_id', $qid)
+            ->whereNotExists(fn ($e) => $e->from('question_source_links as l')->join('question_source_interview_types as sit', 'sit.source_id', '=', 'l.source_id')
+                ->join('question_sources as s', 's.id', '=', 'l.source_id')->whereColumn('l.question_id', 'qt.question_id')
+                ->whereColumn('sit.interview_type_id', 'qt.interview_type_id')->where('s.verification_status', 'verified'))->exists();
+        if ($covered) {
+            DB::table('interview_questions')->where('id', $qid)->update(['status' => 'approved', 'reviewed_by' => $staff, 'reviewed_at' => now()]);
+        }
+    }
+    DB::table('interview_templates')->whereNull('university_id')->update(['status' => 'published']);
 }

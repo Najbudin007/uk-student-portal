@@ -6,3 +6,4 @@ export * from "./components/form";
 export * from "./components/overlay";
 export * from "./components/feedback";
 export * from "./components/otp-input";
+export * from "./components/illustrations";

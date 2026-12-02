@@ -43,9 +43,11 @@ function taggedFor(string $key): array
         ->where('qt.question_id', questionId($key))->orderBy('t.code')->pluck('t.code')->all();
 }
 
+// question_bank.json: 10 sources, 83 questions. university_patterns.json (docs/spec/15): 8 sources, 25 university questions.
 it('loads every supplied source, question and tip, unverified and unapproved', function () {
-    expect(DB::table('question_sources')->count())->toBe(10)
-        ->and(DB::table('interview_questions')->count())->toBe(83)
+    expect(DB::table('question_sources')->count())->toBe(18)
+        ->and(DB::table('interview_questions')->whereNull('university_id')->count())->toBe(83)
+        ->and(DB::table('interview_questions')->whereNotNull('university_id')->count())->toBe(25)
         ->and(DB::table('preparation_tips')->count())->toBe(5)
         ->and(DB::table('question_sources')->where('verification_status', '<>', 'unverified')->count())->toBe(0)
         ->and(DB::table('interview_questions')->where('status', 'approved')->count())->toBe(0);
@@ -53,9 +55,10 @@ it('loads every supplied source, question and tip, unverified and unapproved', f
 
 it('is safe to re-run without duplicating anything', function () {
     $this->seed();
-    expect(DB::table('interview_questions')->count())->toBe(83)
-        ->and(DB::table('interview_question_versions')->count())->toBe(83)
-        ->and(DB::table('question_source_links')->count())->toBe(100);
+    expect(DB::table('interview_questions')->count())->toBe(108)
+        ->and(DB::table('interview_question_versions')->count())->toBe(108)
+        ->and(DB::table('question_source_links')->count())->toBe(125)
+        ->and(DB::table('interview_templates')->whereNotNull('university_id')->count())->toBe(7);
 });
 
 it('classifies sources with the five agreed types and keeps the "asked" claim separate', function () {

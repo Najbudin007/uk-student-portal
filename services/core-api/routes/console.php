@@ -16,3 +16,7 @@ Artisan::command('db:grant-ai-role', function () {
 
 // GDPR erasure 30 days after an account is deleted (docs/spec/02 §13).
 Schedule::command('users:erase-deleted')->dailyAt('02:30')->withoutOverlapping();
+
+// Recording retention (M-4) and payment reconciliation (12 §10.2).
+Schedule::command('recordings:expire')->everyFifteenMinutes()->withoutOverlapping();
+Schedule::command('payments:reconcile')->everyFiveMinutes()->withoutOverlapping();

@@ -1,10 +1,12 @@
 "use client";
+import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, FileText, Mic, BookOpenCheck, Languages, Building2 } from "lucide-react";
-import { Badge, Button, Card, SectionHeading } from "@repo/ui";
-import { SignInGate } from "@/components/domain";
-import { EmptyReports, ProgressPanel, SessionList, StartCards } from "@/components/interview/progress";
-import { useSessions, loadProfile } from "@/lib/interview/storage";
+import { ArrowRight, BookOpenCheck, FileText, Mic, Wallet } from "lucide-react";
+import { Banner, Button, IllustrationProgress, SectionHeading } from "@repo/ui";
+import { Loading, SignInGate } from "@/components/domain";
+import { HistoryList, ProgressPanel } from "@/components/interview/history";
+import { getProgress } from "@/lib/interview/client";
+import type { Progress } from "@/lib/interview/types";
 import { useStore } from "@/lib/store";
 
 export default function Dashboard() {
@@ -13,65 +15,53 @@ export default function Dashboard() {
 
 function Inner() {
   const { user } = useStore();
-  const sessions = useSessions();
-  if (!sessions) return <div className="container-page py-20" />;
-  const done = sessions.filter((s) => s.report);
-  const latest = done[0];
-  const profile = typeof window !== "undefined" ? loadProfile() : null;
-  const next = !done.length
-    ? { title: "Start with a 5-minute warm-up", body: "Get used to answering on camera against a timer before the full mock.", href: "/interviews/new?type=warm_up", cta: "Start warm-up" }
-    : latest!.report!.readiness === "ready"
-      ? { title: "Stay sharp with a live credibility interview", body: "Live interviewers follow up on weak answers. Practise thinking on your feet.", href: "/interviews/new?type=uk_credibility_live", cta: "Practise live" }
-      : { title: `Fix your ${latest!.report!.red_flags.length ? `${latest!.report!.red_flags.length} red flag${latest!.report!.red_flags.length > 1 ? "s" : ""}` : "weakest answers"} and retake`, body: "Read the stronger answers in your last report, then try again. Questions come in a new order.", href: `/interviews/${latest!.config.id}/report`, cta: "Open last report" };
+  const [p, setP] = React.useState<Progress | null>(null);
+  const [err, setErr] = React.useState<string | null>(null);
+  React.useEffect(() => { getProgress().then(setP).catch((e) => setErr(e.message)); }, []);
+  if (err) return <div className="container-page py-10"><Banner tone="danger">{err}</Banner></div>;
+  if (!p) return <Loading />;
+
+  const weakest = p.topics[0];
+  const next = p.in_progress
+    ? { title: "Finish your interview", body: "You have an interview in progress.", href: `/interviews/${p.in_progress}/room`, cta: "Continue" }
+    : !p.free_demo_used && p.credits.demo > 0
+      ? { title: "Start with the free demo", body: "Four real questions in the Pre-CAS or UKVI format, with a score and short feedback.", href: "/interviews/new", cta: "Start free demo" }
+      : p.credits.interview > 0
+        ? { title: weakest ? `Practise ${weakest.label.toLowerCase()}` : "Take a full mock interview", body: weakest ? `It's your lowest topic so far (${weakest.average}). Your next interview adds an extra question on it.` : "A full interview with a detailed report.", href: "/interviews/new", cta: "Start interview" }
+        : { title: "Get a full mock interview", body: "Every full interview comes with a detailed, evidence-based report.", href: "/credits", cta: "Buy a credit" };
 
   return (
-    <div className="container-page flex flex-col gap-8 py-6 sm:py-8">
+    <div className="container-page flex flex-col gap-10 py-6 sm:py-10">
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold sm:text-3xl">Hello, {user!.first_name}</h1>
-          <p className="text-muted">{profile?.course ? `Preparing for ${profile.course} at ${profile.university}.` : "Let's get you ready for your university interview."}</p>
+          <p className="text-muted">{p.total_sessions ? `${p.total_sessions} interview${p.total_sessions > 1 ? "s" : ""} so far.` : "Let's get you ready for your university interview."}</p>
         </div>
-        <Button asChild size="lg"><Link href="/interviews/new"><Mic /> New mock interview</Link></Button>
+        <div className="flex items-center gap-2">
+          <Button asChild variant="ghost"><Link href="/credits"><Wallet /> {p.credits.interview} credit{p.credits.interview === 1 ? "" : "s"}</Link></Button>
+          <Button asChild variant="secondary"><Link href="/interviews/new"><Mic /> New interview</Link></Button>
+        </div>
       </section>
 
-      <Card className="flex flex-col gap-4 overflow-hidden bg-gradient-to-br from-primary to-ai p-6 text-white sm:flex-row sm:items-center">
-        <div className="flex-1">
-          <p className="text-xs font-semibold uppercase tracking-wider text-white/70">Next best step</p>
-          <p className="mt-1 text-xl font-semibold">{next.title}</p>
-          <p className="text-sm text-white/80">{next.body}</p>
+      <section aria-labelledby="next-step" className="flex items-center gap-6 rounded-[16px] bg-primary-soft p-6 sm:p-8">
+        <div className="flex flex-1 flex-col items-start gap-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">Your next step</p>
+          <h2 id="next-step" className="text-xl font-semibold sm:text-2xl">{next.title}</h2>
+          <p className="max-w-lg text-muted">{next.body}</p>
+          <Button asChild size="lg" className="mt-1"><Link href={next.href}>{next.cta} <ArrowRight /></Link></Button>
         </div>
-        <Button asChild size="lg" className="bg-white text-primary hover:bg-white/90"><Link href={next.href}>{next.cta} <ArrowRight /></Link></Button>
-      </Card>
-
-      {done.length ? (
-        <>
-          <ProgressPanel sessions={sessions} />
-          <section>
-            <SectionHeading title="Recent reports" action={<Link href="/interviews" className="text-sm font-medium text-primary hover:underline">All reports</Link>} />
-            <SessionList sessions={sessions} limit={4} />
-          </section>
-        </>
-      ) : <EmptyReports />}
-
-      <section><SectionHeading title="Choose a format" /><StartCards compact /></section>
-
-      <section className="grid gap-3 md:grid-cols-2">
-        <Card className="flex items-start gap-3 p-5">
-          <BookOpenCheck className="mt-0.5 size-6 shrink-0 text-primary" />
-          <div className="flex-1"><p className="font-semibold">Interview guide</p><p className="text-sm text-muted">Every topic you can be asked about, with example questions and the official figures to know.</p></div>
-          <Button asChild variant="secondary" size="sm"><Link href="/interviews/guide">Open</Link></Button>
-        </Card>
-        <Card className="flex items-start gap-3 p-5">
-          <FileText className="mt-0.5 size-6 shrink-0 text-primary" />
-          <div className="flex-1"><p className="font-semibold">Sample report</p><p className="text-sm text-muted">See how an interview with common mistakes is marked.</p></div>
-          <Button asChild variant="secondary" size="sm"><Link href="/interviews/demo/report">View</Link></Button>
-        </Card>
+        <IllustrationProgress className="hidden w-40 shrink-0 sm:block" />
       </section>
 
-      <section className="flex flex-wrap items-center gap-2 text-sm text-muted">
-        <span className="font-medium text-text">Coming in phase 2:</span>
-        <Badge icon={false} className="gap-1"><Languages className="size-3.5" />IELTS & PTE practice</Badge>
-        <Badge icon={false} className="gap-1"><Building2 className="size-3.5" />University & course comparison</Badge>
+      {p.evaluating > 0 && <Banner tone="info">{p.evaluating} report{p.evaluating > 1 ? "s are" : " is"} being prepared. They'll appear below in a minute or two.</Banner>}
+      <ProgressPanel p={p} />
+      <section>
+        <SectionHeading title="Recent interviews" action={<Link href="/interviews" className="text-sm font-medium text-primary hover:underline">See all</Link>} />
+        <HistoryList limit={5} />
+      </section>
+      <section className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <Link href="/interviews/guide" className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"><BookOpenCheck className="size-4" />Interview guide: topics and real questions</Link>
+        <Link href="/how-we-evaluate" className="inline-flex items-center gap-1.5 font-medium text-primary hover:underline"><FileText className="size-4" />How your answers are evaluated</Link>
       </section>
     </div>
   );

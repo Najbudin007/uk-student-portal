@@ -3,7 +3,6 @@
  * Browser-side client for the BFF (src/app/api). Same-origin only; tokens stay in httpOnly cookies.
  * Every mutation carries the double-submit CSRF header.
  */
-import type { StudentUser } from "./mock/types";
 
 export class ApiError extends Error {
   constructor(public status: number, public code: string, message: string, public details: Record<string, unknown> = {}) { super(message); }
@@ -19,15 +18,6 @@ const csrf = () => document.cookie.split("; ").find((c) => c.startsWith("ir_csrf
 export interface ApiUser {
   id: string; type: string; first_name: string; last_name: string; email: string | null; phone_masked: string | null;
   country: { iso2: string; name: string } | null; timezone: string; marketing_opt_in: boolean; sign_in_methods: ("phone" | "google")[]; created_at: string;
-}
-
-/** The prototype screens use StudentUser; Phase 2 fields (scores, preferences) stay empty until those features exist. */
-export function toStudentUser(u: ApiUser): StudentUser {
-  return {
-    id: u.id, first_name: u.first_name, last_name: u.last_name, phone_masked: u.phone_masked ?? "", email: u.email,
-    country: u.country ?? { iso2: "NP", name: "Nepal" }, timezone: u.timezone, sign_in_methods: u.sign_in_methods, test_scores: [],
-    preferences: { subjects: [], degree_level: null, budget_tuition_max_minor: null, intake_month: null, intake_year: null, cities: [], qualification: null },
-  };
 }
 
 export async function getSession(): Promise<ApiUser | null> {

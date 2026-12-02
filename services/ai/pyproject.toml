@@ -9,10 +9,18 @@ dependencies = [
   "pydantic-settings>=2.6",
   "psycopg[binary]>=3.2",
   "redis>=5.2",
+  "anthropic>=2.16.0",
+  "httpx>=0.29.0",
 ]
 
 [dependency-groups]
-dev = ["pytest>=8.3", "httpx>=0.28", "ruff>=0.8", "mypy>=1.13"]
+dev = [
+    "pytest>=8.3",
+    "httpx>=0.28",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "pytest-asyncio>=1.5.0",
+]
 
 [tool.ruff]
 line-length = 120
@@ -22,6 +30,12 @@ target-version = "py312"
 select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
 ignore = ["S101"]
 
+[tool.ruff.lint.per-file-ignores]
+# SQL statements and prompt text read better unwrapped.
+"app/db.py" = ["E501"]
+"app/evaluation/prompt.py" = ["E501"]
+"tests/test_pipeline_db.py" = ["E501"]
+
 [tool.mypy]
 python_version = "3.12"
 strict = true
@@ -29,3 +43,5 @@ packages = ["app"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
