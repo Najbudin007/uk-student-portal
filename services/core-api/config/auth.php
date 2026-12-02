@@ -52,6 +52,11 @@ return [
             'driver' => 'sanctum',
             'provider' => 'users',
         ],
+        // Consultancy (partner) users: own audience, tokens bound to one consultancy (docs/spec/11 §2).
+        'partner' => [
+            'driver' => 'sanctum',
+            'provider' => 'users',
+        ],
     ],
 
     /*

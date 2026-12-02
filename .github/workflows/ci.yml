@@ -25,6 +25,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm --filter @repo/web build
       - run: pnpm --filter @repo/admin build
+      - run: pnpm --filter @repo/partner build
 
   core-api:
     name: core-api (pint + pest + audit)

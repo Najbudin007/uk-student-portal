@@ -2,7 +2,9 @@
 
 use App\Exceptions\ApiException;
 use App\Http\Middleware\AssignRequestId;
+use App\Http\Middleware\EnsurePartner;
 use App\Http\Middleware\EnsureStaff;
+use App\Http\Middleware\PartnerRole;
 use App\Http\Middleware\StaffCan;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -35,7 +37,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->prepend(AssignRequestId::class);
-        $middleware->alias(['abilities' => CheckAbilities::class, 'staff' => EnsureStaff::class, 'staff.can' => StaffCan::class]);
+        $middleware->alias(['abilities' => CheckAbilities::class, 'staff' => EnsureStaff::class, 'staff.can' => StaffCan::class,
+            'partner' => EnsurePartner::class, 'partner.role' => PartnerRole::class]);
         // The web BFF calls core-api server-to-server and forwards the student's IP in X-Forwarded-For.
         // Only trusted proxies may set it, otherwise per-IP limits could be bypassed (docs/spec/01 §2.6).
         $middleware->trustProxies(at: array_filter(explode(',', (string) env('TRUSTED_PROXIES', '127.0.0.1,::1'))));

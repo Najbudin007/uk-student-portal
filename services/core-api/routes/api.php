@@ -16,6 +16,9 @@ use App\Http\Controllers\Auth\TokenController;
 use App\Http\Controllers\ConsultancyLinkController;
 use App\Http\Controllers\InterviewController;
 use App\Http\Controllers\MeController;
+use App\Http\Controllers\Partner\PartnerAuthController;
+use App\Http\Controllers\Partner\PartnerStudentController;
+use App\Http\Controllers\Partner\PartnerTeamController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PublicContentController;
 use App\Http\Controllers\RecordingController;
@@ -168,7 +171,46 @@ Route::prefix('admin')->group(function () {
             Route::patch('tenants/{id}', [TenantController::class, 'update']);
             Route::post('tenants/{id}/status', [TenantController::class, 'setStatus']);
             Route::post('tenants/{id}/invite-code', [TenantController::class, 'regenerateCode']);
+            Route::post('tenants/{id}/team-invites', [TenantController::class, 'inviteMember']);
+            Route::delete('tenants/{id}/team-invites/{invite}', [TenantController::class, 'revokeInvite']);
         });
         Route::get('revenue', [TenantController::class, 'revenue'])->middleware('staff.can:revenue.view');
+    });
+});
+
+// Consultancy portal (apps/partner, docs/spec/11 §8, docs/spec/15 §6). Separate audience: partner-ability tokens bound
+// to one consultancy, MFA mandatory, invite-only. Billing is not built yet (pack prices D-5 undecided).
+Route::get('consultancies/{id}/logo', [ConsultancyLinkController::class, 'logo'])->middleware('throttle:120,1');
+Route::prefix('partner')->group(function () {
+    Route::post('auth/login', [PartnerAuthController::class, 'login'])->middleware('throttle:auth-ip');
+    Route::post('auth/mfa', [PartnerAuthController::class, 'mfa'])->middleware('throttle:auth-ip');
+    Route::get('invites/{token}', [PartnerAuthController::class, 'invite'])->middleware('throttle:auth-ip');
+    Route::post('invites/{token}/accept', [PartnerAuthController::class, 'acceptInvite'])->middleware('throttle:auth-ip');
+
+    Route::middleware(['auth:partner', 'partner', 'throttle:partner-user'])->group(function () {
+        Route::get('me', [PartnerAuthController::class, 'me']);
+        Route::post('auth/logout', [PartnerAuthController::class, 'logout']);
+        Route::post('auth/switch', [PartnerAuthController::class, 'switch']);
+
+        Route::get('dashboard', [PartnerStudentController::class, 'dashboard']);
+        Route::get('students', [PartnerStudentController::class, 'index']);
+        Route::get('students/{id}', [PartnerStudentController::class, 'show']);
+        Route::get('students/{id}/interviews/{session}', [PartnerStudentController::class, 'interview']);
+        Route::get('students/{id}/interviews/{session}/answers/{answer}/recording', [PartnerStudentController::class, 'recording']);
+        Route::post('students/{id}/notes', [PartnerStudentController::class, 'addNote'])->middleware('partner.role:consultancy_owner|consultancy_counsellor');
+        Route::delete('notes/{note}', [PartnerStudentController::class, 'deleteNote'])->middleware('partner.role:consultancy_owner|consultancy_counsellor');
+
+        Route::get('team', [PartnerTeamController::class, 'team']);
+        Route::get('student-invite', [PartnerTeamController::class, 'studentInvite']);
+        Route::middleware('partner.role:consultancy_owner')->group(function () {
+            Route::patch('students/{id}/assignment', [PartnerStudentController::class, 'assign']);
+            Route::post('team/invites', [PartnerTeamController::class, 'invite']);
+            Route::delete('team/invites/{invite}', [PartnerTeamController::class, 'revokeInvite']);
+            Route::patch('team/members/{member}', [PartnerTeamController::class, 'updateMember']);
+            Route::delete('team/members/{member}', [PartnerTeamController::class, 'removeMember']);
+            Route::post('student-invite/rotate', [PartnerTeamController::class, 'rotateCode']);
+            Route::post('branding/logo', [PartnerTeamController::class, 'uploadLogo']);
+            Route::delete('branding/logo', [PartnerTeamController::class, 'deleteLogo']);
+        });
     });
 });

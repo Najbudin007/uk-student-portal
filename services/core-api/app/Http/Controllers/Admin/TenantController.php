@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Billing\Revenue;
 use App\Exceptions\ApiException;
 use App\Http\Controllers\Controller;
+use App\Partner\Memberships;
+use App\Partner\TeamInvites;
 use App\Support\Audit;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
@@ -69,6 +71,10 @@ class TenantController extends Controller
         return response()->json(['data' => array_merge((array) collect((array) $c)->except(['id', 'country_id', 'created_by', 'updated_by', 'approved_by', 'deleted_at'])->all(), [
             'id' => $c->public_id, 'students' => $students, 'revenue' => $this->revenue->summary($from, $to, $c->id),
             'revenue_all_time_minor' => (int) DB::table('orders')->where(['consultancy_id' => $c->id, 'status' => 'paid'])->sum('total_minor'),
+            'team' => DB::table('consultancy_members as cm')->join('users as u', 'u.id', '=', 'cm.user_id')->where(['cm.consultancy_id' => $c->id, 'cm.status' => 'active'])
+                ->orderBy('cm.role')->get(['cm.public_id as id', 'cm.role', 'u.first_name', 'u.last_name', 'u.email', 'u.last_login_at', 'u.mfa_enabled_at', 'cm.created_at']),
+            'team_invites' => DB::table('consultancy_team_invites')->where('consultancy_id', $c->id)->whereNull('accepted_at')->whereNull('revoked_at')
+                ->where('expires_at', '>', now())->orderByDesc('created_at')->get(['public_id as id', 'email', 'role', 'expires_at', 'created_at']),
             'history' => DB::table('consultancy_status_events as e')->leftJoin('users as u', 'u.id', '=', 'e.actor_id')->where('e.consultancy_id', $c->id)
                 ->orderByDesc('e.created_at')->get(['e.from_status', 'e.to_status', 'e.reason', 'e.created_at', 'u.first_name']),
         ])]);
@@ -109,6 +115,32 @@ class TenantController extends Controller
         $c = $this->find($id);
         DB::table('consultancies')->where('id', $c->id)->update(['invite_code' => $this->code(), 'updated_by' => $request->user()->id]);
         Audit::log('consultancy.invite_code_rotated', $request->user()->id, 'staff', 'consultancy', $c->id);
+
+        return $this->show($request, $id);
+    }
+
+    /**
+     * Invite someone to the consultancy portal: usually the consultancy's first owner (11 §3.2). The link is
+     * returned once, so staff can pass it on if email is slow; only its hash is stored.
+     */
+    public function inviteMember(Request $request, string $id, TeamInvites $invites): JsonResponse
+    {
+        $c = $this->find($id);
+        $d = $request->validate(['email' => ['required', 'email', 'max:191'], 'role' => ['sometimes', 'in:'.implode(',', Memberships::ROLES)]]);
+        ['invite' => $i, 'url' => $url] = $invites->create((int) $c->id, $d['email'], $d['role'] ?? 'consultancy_owner', (int) $request->user()->id, 'staff');
+
+        return response()->json(['data' => ['id' => $i->public_id, 'email' => $i->email, 'role' => $i->role, 'expires_at' => $i->expires_at, 'url' => $url]], 201);
+    }
+
+    public function revokeInvite(Request $request, string $id, string $invite): JsonResponse
+    {
+        $c = $this->find($id);
+        $n = DB::table('consultancy_team_invites')->where(['consultancy_id' => $c->id, 'public_id' => $invite])->whereNull('accepted_at')->whereNull('revoked_at')
+            ->update(['revoked_at' => now(), 'updated_by' => $request->user()->id]);
+        if ($n !== 1) {
+            throw new ApiException(404, 'not_found', 'Not found.');
+        }
+        Audit::log('consultancy.team_invite_revoked', $request->user()->id, 'staff', 'consultancy', $c->id);
 
         return $this->show($request, $id);
     }

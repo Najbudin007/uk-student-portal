@@ -4,6 +4,7 @@ namespace App\Auth;
 
 use App\Exceptions\ApiException;
 use App\Models\User;
+use App\Partner\Memberships;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -16,22 +17,26 @@ use Laravel\Sanctum\PersonalAccessToken;
 final class TokenService
 {
     /**
-     * @param  'student'|'admin'  $audience  becomes the token's only ability; student and staff routes each require theirs
+     * @param  'student'|'admin'|'partner'  $audience  the token's ability; student, staff and partner routes each require theirs.
+     *                                                 Partner tokens also carry "cid:{id}", the consultancy they act for.
      * @return array<string, mixed>
      */
-    public function issue(User $user, ?string $deviceName = null, ?string $familyId = null, string $audience = 'student', ?Carbon $refreshExpires = null): array
+    public function issue(User $user, ?string $deviceName = null, ?string $familyId = null, string $audience = 'student', ?Carbon $refreshExpires = null, ?int $consultancyId = null): array
     {
         $familyId ??= (string) Str::ulid();
-        $admin = $audience === 'admin';
+        if (($audience === 'partner') !== ($consultancyId !== null)) {
+            throw new \InvalidArgumentException('Partner tokens, and only they, are bound to a consultancy.');
+        }
+        $admin = in_array($audience, ['admin', 'partner'], true);   // staff-style sessions: short access, fixed 8-hour end
         $accessExpires = now()->addMinutes(config($admin ? 'tokens.admin_access_ttl_minutes' : 'tokens.access_ttl_minutes'));
         $refreshExpires ??= $admin ? now()->addHours(config('tokens.admin_session_hours')) : now()->addDays(config('tokens.refresh_ttl_days'));
         if ($accessExpires->greaterThan($refreshExpires)) {
             $accessExpires = $refreshExpires->copy();
         }
-        $access = $user->createToken("family:{$familyId}", [$audience], $accessExpires);
+        $access = $user->createToken("family:{$familyId}", $consultancyId ? [$audience, "cid:{$consultancyId}"] : [$audience], $accessExpires);
         $refresh = Str::random(64);
         DB::table('refresh_tokens')->insert([
-            'user_id' => $user->id, 'family_id' => $familyId, 'token_hash' => hash('sha256', $refresh), 'audience' => $audience,
+            'user_id' => $user->id, 'family_id' => $familyId, 'token_hash' => hash('sha256', $refresh), 'audience' => $audience, 'consultancy_id' => $consultancyId,
             'device_name' => $deviceName ? Str::limit($deviceName, 100, '') : null, 'ip' => request()?->ip(),
             'user_agent' => Str::limit((string) request()?->userAgent(), 500, ''), 'expires_at' => $refreshExpires,
         ]);
@@ -70,17 +75,19 @@ final class TokenService
                 return null;
             }
             $user = User::query()->find($row->user_id);
-            if (! $user || $user->status !== 'active' || ($row->audience === 'admin' && $user->type !== 'staff')) {
+            $partnerGone = $row->audience === 'partner'
+                && ($user?->type !== 'consultancy_user' || app(Memberships::class)->of((int) $user->id)->doesntContain('consultancy_id', (int) $row->consultancy_id));
+            if (! $user || $user->status !== 'active' || ($row->audience === 'admin' && $user->type !== 'staff') || $partnerGone) {
                 $failure = ['unauthenticated', $row->family_id];
 
                 return null;
             }
             DB::table('refresh_tokens')->where('id', $row->id)->update(['revoked_at' => now(), 'updated_at' => now()]);
 
-            // Staff sessions keep their original 8-hour end; student refresh tokens slide for 30 days.
-            $cap = $row->audience === 'admin' ? Carbon::parse($row->expires_at) : null;
+            // Staff and partner sessions keep their original 8-hour end; student refresh tokens slide for 30 days.
+            $cap = $row->audience !== 'student' ? Carbon::parse($row->expires_at) : null;
 
-            return ['user' => $user, 'tokens' => $this->issue($user, $row->device_name, $row->family_id, $row->audience, $cap)];
+            return ['user' => $user, 'tokens' => $this->issue($user, $row->device_name, $row->family_id, $row->audience, $cap, $row->consultancy_id ? (int) $row->consultancy_id : null)];
         });
         if ($result === null) {
             [$code, $familyToRevoke] = $failure;

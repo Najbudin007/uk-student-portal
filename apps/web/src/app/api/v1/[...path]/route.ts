@@ -6,7 +6,7 @@ import { CORE_API_URL, asStudent, checkCsrf, core, errorResponse, relay } from "
  *  - Student routes: sent with the student's access token from the httpOnly cookie.
  *  - Signed recording links (local storage only): streamed through; the signature is the authorisation, as with a
  *    presigned S3 URL, so no session is attached.
- *  - Public content: no auth.
+ *  - Public content (guide, consultancy logos): no auth.
  */
 const STUDENT = [
   /^me(\/[A-Za-z0-9_-]+)*$/,
@@ -20,6 +20,7 @@ const STUDENT = [
   /^consultancies\/lookup$/,
 ];
 const RECORDING = /^recordings\/[0-9A-HJKMNP-TV-Z]{26}(\/upload)?$/;
+const LOGO = /^consultancies\/[0-9A-HJKMNP-TV-Z]{26}\/logo$/;   // public: a consultancy's logo (D-11)
 const PUBLIC = /^public\/guide$/;
 
 export const dynamic = "force-dynamic";
@@ -29,6 +30,7 @@ async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }
   const query = new URL(req.url).search;
 
   if (RECORDING.test(path)) return recording(req, path, query);
+  if (LOGO.test(path) && req.method === "GET") return recording(req, path, query);   // same streaming GET relay, no session
   if (PUBLIC.test(path) && req.method === "GET") return relay(await core(`${path}${query}`));
 
   const bad = await checkCsrf(req);

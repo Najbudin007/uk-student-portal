@@ -8,6 +8,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * A student joins their consultancy with its invite code (docs/spec/11 §4.2, defaults D-1, D-2 accepted 2026-12-02).
@@ -28,7 +30,7 @@ class ConsultancyLinkController extends Controller
     {
         $c = $this->joinable((string) $request->query('code'));
 
-        return response()->json(['data' => ['name' => $c->name, 'city' => $c->city, 'shares' => self::SHARED_BY_DEFAULT]]);
+        return response()->json(['data' => ['id' => $c->public_id, 'name' => $c->name, 'city' => $c->city, 'logo_url' => self::logoUrl($c->public_id, $c->logo_path), 'shares' => self::SHARED_BY_DEFAULT]]);
     }
 
     public function join(Request $request): JsonResponse
@@ -85,8 +87,29 @@ class ConsultancyLinkController extends Controller
     private function current(int $uid): ?array
     {
         $l = DB::table('student_consultancy_links as l')->join('consultancies as c', 'c.id', '=', 'l.consultancy_id')
-            ->where(['l.student_id' => $uid, 'l.status' => 'active'])->first(['c.name', 'c.city', 'l.share_history', 'l.share_recordings', 'l.started_at']);
+            ->where(['l.student_id' => $uid, 'l.status' => 'active'])->first(['c.public_id', 'c.logo_path', 'c.name', 'c.city', 'l.share_history', 'l.share_recordings', 'l.started_at']);
+        if (! $l) {
+            return null;
+        }
 
-        return $l ? (array) $l + ['shares' => self::SHARED_BY_DEFAULT] : null;
+        return ['id' => $l->public_id, 'name' => $l->name, 'city' => $l->city, 'share_history' => $l->share_history, 'share_recordings' => $l->share_recordings, 'started_at' => $l->started_at,
+            'logo_url' => self::logoUrl($l->public_id, $l->logo_path), 'shares' => self::SHARED_BY_DEFAULT];
+    }
+
+    /** D-11: an approved consultancy's logo, public (it is shown on its invite page and to its students). */
+    public function logo(string $id): StreamedResponse
+    {
+        $c = DB::table('consultancies')->where('public_id', $id)->where('status', 'approved')->whereNull('deleted_at')->first(['logo_path']);
+        $disk = Storage::disk(config('partner.logo_disk'));
+        abort_unless($c && $c->logo_path && $disk->exists($c->logo_path), 404);
+        $mime = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp'][pathinfo($c->logo_path, PATHINFO_EXTENSION)] ?? 'application/octet-stream';
+
+        return $disk->response($c->logo_path, null, ['Content-Type' => $mime, 'Cache-Control' => 'public, max-age=3600', 'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'"]);
+    }
+
+    public static function logoUrl(string $publicId, ?string $path): ?string
+    {
+        return $path ? '/api/v1/consultancies/'.$publicId.'/logo?v='.substr(md5($path), 0, 8) : null;
     }
 }

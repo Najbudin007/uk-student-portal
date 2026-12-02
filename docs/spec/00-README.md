@@ -33,7 +33,7 @@ Version: 1.0 · Date: 2026-11-03 · Status: Approved for Phase 1 build
 | `12-mvp-interview-platform.md` | **Approved. Current plan.** MVP: Pre-CAS and UKVI interview practice (registration, question bank with real-question provenance, video recording, AI feedback, dashboard, paid credits, admin). Supersedes the build order in §5. Decisions M-1…M-13 |
 | `13-mvp-architecture-schema.md` | **For review.** MVP architecture, services, data ownership and the full database schema built in Phase 0 |
 | `14-evaluation-pipeline.md` | **Built 2026-12-02, for review.** Real interviews end to end: sessions, recordings, transcription, the evidence-based evaluation pipeline, staff review, calibration, eSewa. Decisions D-14.1…D-14.4 and deviations from `12` |
-| `15-tenancy-and-university-patterns.md` | **Built 2026-12-02, for review.** Super-admin tenancy (consultancies, students per tenant, revenue) and versioned per-university interview patterns with source verification and four-eyes approval. Decisions D-15.1…D-15.5 |
+| `15-tenancy-and-university-patterns.md` | **Built 2026-12-02/03, for review.** Super-admin tenancy (consultancies, students per tenant, revenue), versioned per-university interview patterns with source verification and four-eyes approval, and the consultancy portal (`apps/partner`, no billing yet) with row-level security. Decisions D-15.1…D-15.8 |
 
 ## 3. Product summary (one paragraph)
 

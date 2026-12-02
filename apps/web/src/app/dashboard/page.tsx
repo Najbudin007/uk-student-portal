@@ -6,6 +6,7 @@ import { Banner, Button, IllustrationProgress, SectionHeading } from "@repo/ui";
 import { Loading, SignInGate } from "@/components/domain";
 import { HistoryList, ProgressPanel } from "@/components/interview/history";
 import { getProgress } from "@/lib/interview/client";
+import { api } from "@/lib/api";
 import type { Progress } from "@/lib/interview/types";
 import { useStore } from "@/lib/store";
 
@@ -17,7 +18,10 @@ function Inner() {
   const { user } = useStore();
   const [p, setP] = React.useState<Progress | null>(null);
   const [err, setErr] = React.useState<string | null>(null);
+  const [partner, setPartner] = React.useState<{ name: string; logo_url: string | null } | null>(null);
   React.useEffect(() => { getProgress().then(setP).catch((e) => setErr(e.message)); }, []);
+  // D-11: the student's consultancy, shown as "In partnership with …" (logo + name only).
+  React.useEffect(() => { api<{ data: { name: string; logo_url: string | null } | null }>("/api/v1/me/consultancy").then((r) => setPartner(r.data)).catch(() => null); }, []);
   if (err) return <div className="container-page py-10"><Banner tone="danger">{err}</Banner></div>;
   if (!p) return <Loading />;
 
@@ -36,6 +40,13 @@ function Inner() {
         <div>
           <h1 className="text-2xl font-semibold sm:text-3xl">Hello, {user!.first_name}</h1>
           <p className="text-muted">{p.total_sessions ? `${p.total_sessions} interview${p.total_sessions > 1 ? "s" : ""} so far.` : "Let's get you ready for your university interview."}</p>
+          {partner && (
+            <p className="mt-2 flex items-center gap-2 text-sm text-muted">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {partner.logo_url && <img src={partner.logo_url} alt="" className="size-6 rounded object-contain" />}
+              In partnership with <span className="font-medium text-text">{partner.name}</span>
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <Button asChild variant="ghost"><Link href="/credits"><Wallet /> {p.credits.interview} credit{p.credits.interview === 1 ? "" : "s"}</Link></Button>

@@ -1,7 +1,7 @@
 import { asStaff, checkCsrf, errorResponse, relay } from "@/lib/server/bff";
 
 /** Allow-listed proxy to core-api /api/v1/admin/**. Permissions are enforced by core-api per route. */
-const ALLOWED = /^(reviews|sessions|calibration|content|students)(\/[A-Za-z0-9_-]+)*$/;
+const ALLOWED = /^(reviews|sessions|calibration|content|students|patterns|tenants|revenue)(\/[A-Za-z0-9_-]+)*$/;
 
 async function handle(req: Request, ctx: { params: Promise<{ path: string[] }> }) {
   const bad = await checkCsrf(req);

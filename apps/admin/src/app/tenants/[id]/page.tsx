@@ -2,7 +2,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Badge, Banner, Button, Card, useToast } from "@repo/ui";
+import { Badge, Banner, Button, Card, Field, Input, NativeSelect, useToast } from "@repo/ui";
 import { admin, ApiError } from "@/lib/api";
 import { date, money } from "@/lib/format";
 import { RevenueSummary } from "@/components/revenue";
@@ -13,6 +13,16 @@ export default function Tenant() {
   const toast = useToast();
   const [c, setC] = React.useState<any>(null);
   const [err, setErr] = React.useState<string | null>(null);
+  const [invite, setInvite] = React.useState({ email: "", role: "consultancy_owner" });
+  const [inviteLink, setInviteLink] = React.useState<string | null>(null);
+  const sendInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const r = await admin<{ data: { url: string } }>(`tenants/${id}/team-invites`, { method: "POST", body: invite });
+      setInviteLink(r.data.url); setInvite({ ...invite, email: "" });
+      setC((await admin<{ data: any }>(`tenants/${id}`)).data);
+    } catch (x) { toast({ title: (x as ApiError).message }); }
+  };
   React.useEffect(() => { admin<{ data: any }>(`tenants/${id}`).then((x) => setC(x.data)).catch((e: ApiError) => setErr(e.message)); }, [id]);
   const setStatus = async (status: string) => {
     const reason = window.prompt(`Reason for "${status.replace("_", " ")}" (kept in the history):`);
@@ -42,7 +52,31 @@ export default function Tenant() {
           {c.status !== "rejected" && c.status !== "approved" && <Button size="sm" variant="ghost" onClick={() => setStatus("rejected")}>Reject</Button>}
         </span>
       </Card>
-      {c.status === "suspended" && <Banner tone="warning">Suspended: new students can't join. Linked students keep their account, history and credits.</Banner>}
+      {c.status === "suspended" && <Banner tone="warning">Suspended: new students can't join and its team can't sign in to the consultancy portal. Linked students keep their account, history and credits.</Banner>}
+      <section className="flex flex-col gap-3">
+        <h2 className="font-semibold">Portal team ({c.team.length})</h2>
+        {c.team.length === 0 && <p className="text-sm text-muted">No one can sign in to the consultancy portal yet. Invite the owner once the consultancy is approved.</p>}
+        {c.team.length > 0 && (
+          <ul className="divide-y divide-border rounded-md border border-border text-sm">{c.team.map((m: any) => (
+            <li key={m.id} className="flex flex-wrap gap-3 p-2"><span className="flex-1">{m.first_name} {m.last_name} <span className="text-muted">· {m.email}</span></span>
+              <span>{m.role.replace("consultancy_", "")}</span><span className="text-muted">{m.mfa_enabled_at ? `last sign-in ${date(m.last_login_at)}` : "MFA not set up yet"}</span></li>
+          ))}</ul>
+        )}
+        {c.team_invites.map((i: any) => (
+          <p key={i.id} className="flex items-center gap-2 text-sm text-muted">Invite pending: {i.email} ({i.role.replace("consultancy_", "")}), expires {date(i.expires_at)}
+            <Button size="sm" variant="ghost" onClick={async () => { try { setC((await admin<{ data: any }>(`tenants/${id}/team-invites/${i.id}`, { method: "DELETE" })).data); } catch (x) { toast({ title: (x as ApiError).message }); } }}>Cancel</Button></p>
+        ))}
+        {c.status === "approved" ? (
+          <form onSubmit={sendInvite} className="flex flex-wrap items-end gap-2">
+            <Field id="inv-email" label="Invite by email" className="min-w-64 flex-1"><Input type="email" value={invite.email} onChange={(e) => setInvite({ ...invite, email: e.target.value })} required /></Field>
+            <Field id="inv-role" label="Role"><NativeSelect value={invite.role} onChange={(e) => setInvite({ ...invite, role: e.target.value })}>
+              <option value="consultancy_owner">Owner</option><option value="consultancy_counsellor">Counsellor</option><option value="consultancy_viewer">Viewer</option>
+            </NativeSelect></Field>
+            <Button type="submit">Send invite</Button>
+          </form>
+        ) : <p className="text-sm text-muted">Approve the consultancy before inviting its team.</p>}
+        {inviteLink && <Banner tone="success" title="Invite emailed">You can also send this one-time link yourself (valid 7 days): <code className="mt-1 block break-all text-xs">{inviteLink}</code></Banner>}
+      </section>
       <section>
         <h2 className="mb-2 font-semibold">Revenue (last 30 days) · all time {money(c.revenue_all_time_minor)}</h2>
         <RevenueSummary r={c.revenue} showTenants={false} />

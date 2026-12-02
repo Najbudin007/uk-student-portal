@@ -178,6 +178,11 @@ class AccountController extends Controller
             'application_profiles' => ApplicationProfileResource::collection($user->applicationProfiles()->get())->resolve($request),
             'credits' => DB::table('credit_ledger')->where('user_id', $user->id)->orderBy('created_at')
                 ->get(['credit_type', 'delta', 'reason', 'expires_at', 'created_at']),
+            'consultancies' => DB::table('student_consultancy_links as l')->join('consultancies as c', 'c.id', '=', 'l.consultancy_id')->where('l.student_id', $user->id)
+                ->orderBy('l.started_at')->get(['c.name', 'l.status', 'l.share_history', 'l.share_recordings', 'l.started_at', 'l.ended_at']),
+            // Notes a consultancy wrote about you are personal data about you, so they are part of your export.
+            'consultancy_notes' => DB::table('counsellor_notes as n')->join('consultancies as c', 'c.id', '=', 'n.consultancy_id')->where('n.student_id', $user->id)
+                ->whereNull('n.deleted_at')->orderBy('n.created_at')->get(['c.name as consultancy', 'n.body', 'n.created_at']),
             'note' => 'Interview sessions, recordings and reports are added to this export when they are stored on our servers (Phase 3).',
         ];
 
