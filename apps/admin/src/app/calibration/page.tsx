@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
-import { Badge, Banner, Button, Card, Field, Input, Textarea, cn, useToast } from "@repo/ui";
+import { Badge, Banner, Button, Card, Field, Input, Textarea, cn, useToast, SkeletonTable, PageHeader, TableFrame } from "@repo/ui";
 import { admin, ApiError } from "@/lib/api";
 import { can, useStaff } from "@/components/shell";
 
@@ -28,23 +28,21 @@ export default function Calibration() {
     try { await admin("calibration/runs", { method: "POST", body: {} }); toast({ title: "Calibration run started" }); load(); }
     catch (e) { toast({ title: (e as ApiError).message }); }
   };
-  if (!items) return <p className="text-muted">Loading…</p>;
+  if (!items) return <SkeletonTable />;
   const scored = items.filter((i) => i.my_score).length;
   return (
     <div className="flex max-w-5xl flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="text-2xl font-semibold">Calibration</h1><p className="text-sm text-muted">You've scored {scored} of {items.length} items. Score from the transcript alone, as you would in a real interview.</p></div>
-        <div className="flex gap-2">
+      <PageHeader title="Calibration" lead={<>You've scored {scored} of {items.length} items. Score from the transcript alone, as you would in a real interview.</>}
+        actions={<><div className="flex gap-2">
           <Button variant="secondary" onClick={() => setAdding((a) => !a)}>Add a real answer</Button>
           {can(staff, "ai_config.manage") && <Button onClick={start}>Run calibration</Button>}
-        </div>
-      </div>
+        </div></>} />
       {adding && <AddItem onDone={() => { setAdding(false); load(); }} />}
       {!!runs.length && (
         <section>
-          <h2 className="mb-2 font-semibold">Runs</h2>
-          <table className="w-full text-sm">
-            <thead className="text-left text-xs uppercase text-muted"><tr><th className="p-2">Started</th><th>Status</th><th>Model</th><th>MAE overall</th><th>Worst criterion</th><th>Red-flag recall</th><th>Length reward</th></tr></thead>
+          <h2 className="mb-3 text-xl font-semibold">Runs</h2>
+          <TableFrame><table className="w-full text-sm">
+            <thead className="text-left text-xs text-muted"><tr><th className="p-2">Started</th><th>Status</th><th>Model</th><th>MAE overall</th><th>Worst criterion</th><th>Red-flag recall</th><th>Length reward</th></tr></thead>
             <tbody className="divide-y divide-border">{runs.map((r) => {
               const m = r.metrics ?? {};
               const worst = m.mae_by_criterion ? Math.max(...Object.values(m.mae_by_criterion).filter((v) => v !== null) as number[]) : null;
@@ -59,7 +57,7 @@ export default function Calibration() {
                 </tr>
               );
             })}</tbody>
-          </table>
+          </table></TableFrame>
         </section>
       )}
       <section className="flex flex-col gap-2">

@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
-import { Input } from "@repo/ui";
+import { Input, SkeletonTable, PageHeader, TableFrame } from "@repo/ui";
 import { admin } from "@/lib/api";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -17,7 +17,7 @@ export default function Students() {
   }, [q, tenant]);
   return (
     <div className="flex max-w-4xl flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Students</h1>
+      <PageHeader title="Students" />
       <div className="flex flex-wrap gap-2">
         <Input className="max-w-sm" placeholder="Search by name, email or phone" value={q} onChange={(e) => setQ(e.target.value)} />
         {tenants.length > 0 && (
@@ -27,13 +27,13 @@ export default function Students() {
           </select>
         )}
       </div>
-      {!rows ? <p className="text-muted">Loading…</p> : (
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs uppercase text-muted"><tr><th className="p-2">Name</th><th>Consultancy</th><th>Phone</th><th>Email</th><th>Credits</th><th>Status</th></tr></thead>
+      {!rows ? <SkeletonTable /> : (
+        <TableFrame><table className="w-full text-sm">
+          <thead className="text-left text-xs text-muted"><tr><th className="p-2">Name</th><th>Consultancy</th><th>Phone</th><th>Email</th><th>Credits</th><th>Status</th></tr></thead>
           <tbody className="divide-y divide-border">{rows.map((s) => (
             <tr key={s.id}><td className="p-2"><Link className="text-primary hover:underline" href={`/students/${s.id}`}>{s.name}</Link></td><td>{s.consultancy ?? <span className="text-muted">Direct</span>}</td><td>{s.phone_masked}</td><td>{s.email}</td><td>{s.credits.interview} (+{s.credits.demo} demo)</td><td>{s.status}</td></tr>
           ))}</tbody>
-        </table>
+        </table></TableFrame>
       )}
     </div>
   );

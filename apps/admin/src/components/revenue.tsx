@@ -14,7 +14,7 @@ export function RevenueSummary({ r, showTenants = true }: { r: any; showTenants?
           <Card key={String(l)} className="p-4"><p className="text-xs text-muted">{l}</p><p className="text-2xl font-semibold tabular-nums">{v}</p></Card>
         ))}
       </div>
-      <Card className="p-4">
+      <Card className="p-5">
         <p className="mb-2 text-sm font-medium">Paid revenue per day</p>
         {r.daily.length ? (
           <div className="flex h-32 items-end gap-1" role="img" aria-label={`Daily revenue: ${r.daily.map((d: any) => `${d.day} ${money(d.gross_minor, d.currency)}`).join(", ")}`}>
@@ -36,7 +36,7 @@ export function RevenueSummary({ r, showTenants = true }: { r: any; showTenants?
         </Card>
       </div>
       {showTenants && (
-        <Card className="p-4">
+        <Card className="p-5">
           <p className="mb-2 text-sm font-medium">By consultancy</p>
           <table className="w-full text-sm"><tbody className="divide-y divide-border">{r.by_consultancy.map((c: any) => (
             <tr key={(c.consultancy_id ?? "direct") + c.currency}><td className="py-1.5">{c.consultancy}</td><td className="tabular-nums">{money(c.gross_minor, c.currency)}</td><td className="text-muted">{c.orders} orders · {c.paying_students} students</td></tr>

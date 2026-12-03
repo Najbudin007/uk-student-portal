@@ -39,14 +39,85 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Loading placeholder in the shape of what is coming (10 §5): a shimmer, never a spinner. */
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse rounded-md bg-surface-2", className)} aria-hidden />;
+  return <div className={cn("shimmer rounded-[8px]", className)} aria-hidden />;
+}
+
+/** Lines of text; the last one is shorter, like a real paragraph. */
+export function SkeletonText({ lines = 3, className }: { lines?: number; className?: string }) {
+  return (
+    <div className={cn("flex flex-col gap-2", className)} aria-hidden>
+      {Array.from({ length: lines }, (_, i) => <Skeleton key={i} className={cn("h-3.5", i === lines - 1 ? "w-3/5" : "w-full")} />)}
+    </div>
+  );
+}
+
+/** Announces loading once for screen readers while the shimmer shows. */
+export function LoadingRegion({ label = "Loading", children, className }: { label?: string; children: React.ReactNode; className?: string }) {
+  return <div role="status" aria-live="polite" aria-busy="true" className={className}><span className="sr-only">{label}</span>{children}</div>;
+}
+
+/** A list of rows, e.g. interview history or a queue. */
+export function SkeletonList({ rows = 4, className, label }: { rows?: number; className?: string; label?: string }) {
+  return (
+    <LoadingRegion label={label} className={cn("divide-y divide-border overflow-hidden rounded-[16px] border border-border bg-bg", className)}>
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="flex items-center gap-4 p-4">
+          <Skeleton className="size-10 shrink-0 rounded-[10px]" />
+          <div className="flex flex-1 flex-col gap-2"><Skeleton className="h-4 w-2/5" /><Skeleton className="h-3 w-1/4" /></div>
+          <Skeleton className="h-6 w-12" />
+        </div>
+      ))}
+    </LoadingRegion>
+  );
+}
+
+/** A data table: header row plus body rows. */
+export function SkeletonTable({ rows = 6, cols = 4, className, label }: { rows?: number; cols?: number; className?: string; label?: string }) {
+  return (
+    <LoadingRegion label={label} className={cn("overflow-hidden rounded-[16px] border border-border bg-bg", className)}>
+      <div className="grid gap-4 border-b border-border bg-surface px-4 py-3" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+        {Array.from({ length: cols }, (_, i) => <Skeleton key={i} className="h-3 w-1/2" />)}
+      </div>
+      {Array.from({ length: rows }, (_, r) => (
+        <div key={r} className="grid gap-4 border-b border-border px-4 py-4 last:border-b-0" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+          {Array.from({ length: cols }, (_, c) => <Skeleton key={c} className={cn("h-3.5", c === 0 ? "w-4/5" : "w-3/5")} />)}
+        </div>
+      ))}
+    </LoadingRegion>
+  );
+}
+
+/** A page: title, a lead line and a few cards. The default while a whole screen loads. */
+export function SkeletonPage({ cards = 3, className, label }: { cards?: number; className?: string; label?: string }) {
+  return (
+    <LoadingRegion label={label} className={cn("flex flex-col gap-8", className)}>
+      <div className="flex flex-col gap-3"><Skeleton className="h-9 w-64 max-w-full" /><Skeleton className="h-4 w-96 max-w-full" /></div>
+      <Skeleton className="h-44 w-full rounded-[24px]" />
+      <div className="grid gap-4 md:grid-cols-3">
+        {Array.from({ length: cards }, (_, i) => (
+          <div key={i} className="flex flex-col gap-3 rounded-[16px] border border-border p-5"><Skeleton className="h-4 w-1/3" /><Skeleton className="h-8 w-1/2" /><SkeletonText lines={2} /></div>
+        ))}
+      </div>
+    </LoadingRegion>
+  );
+}
+
+/** Work in progress ("Saving your answer"): the words shimmer instead of a spinner beside them. */
+export function ShimmerText({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <span role="status" aria-live="polite" className={cn("shimmer-text font-medium", className)}>{children}</span>;
+}
+
+/** The highlighter: marks a student's own words or the one figure that matters. `draw` animates it in once. */
+export function Mark({ children, draw, className }: { children: React.ReactNode; draw?: boolean; className?: string }) {
+  return <mark className={cn("mark", draw && "mark-draw", className)}>{children}</mark>;
 }
 
 export function EmptyState({ title, body, action, icon: Icon = SearchX, className }: { title: string; body?: React.ReactNode; action?: React.ReactNode; icon?: React.ComponentType<{ className?: string }>; className?: string }) {
   return (
-    <div className={cn("flex flex-col items-center gap-3 rounded-[12px] border border-dashed border-border px-6 py-10 text-center", className)}>
-      <Icon className="size-8 text-muted" />
+    <div className={cn("flex flex-col items-center gap-3 rounded-[16px] border border-dashed border-border bg-surface/50 px-6 py-12 text-center", className)}>
+      <span className="grid size-12 place-items-center rounded-[12px] bg-bg shadow-card"><Icon className="size-6 text-muted" /></span>
       <h3 className="text-lg font-semibold">{title}</h3>
       {body && <div className="max-w-md text-sm text-muted">{body}</div>}
       {action}
@@ -63,7 +134,7 @@ export function Banner({ tone = "info", title, children, action, className }: { 
   } as const;
   const iconTone = { info: "text-primary", warning: "text-warning", danger: "text-danger", success: "text-success" }[tone];
   return (
-    <div className={cn("flex gap-3 rounded-[12px] border p-3 text-sm", tones[tone], className)} role={tone === "danger" ? "alert" : "status"}>
+    <div className={cn("flex gap-3 rounded-[14px] border p-4 text-sm", tones[tone], className)} role={tone === "danger" ? "alert" : "status"}>
       <AlertCircle className={cn("mt-0.5 size-5 shrink-0", iconTone)} />
       <div className="flex-1">
         {title && <p className="font-semibold">{title}</p>}
@@ -87,8 +158,8 @@ export function DisclaimerNote({ children, className }: { children: React.ReactN
 /** Visually distinct container for AI-generated text (10 §1.4). */
 export function AIGuidanceCard({ title = "AI guidance", children, footer, className }: { title?: string; children: React.ReactNode; footer?: React.ReactNode; className?: string }) {
   return (
-    <section className={cn("rounded-[12px] border border-ai/30 bg-ai-soft/60 p-4", className)} aria-label={title}>
-      <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ai">
+    <section className={cn("rounded-[16px] border border-ai/25 bg-ai-soft/60 p-5", className)} aria-label={title}>
+      <p className="mb-2 flex items-center gap-1.5 text-sm font-medium text-ai">
         <Sparkles className="size-3.5" aria-hidden /> {title}
       </p>
       <div className="text-sm text-text">{children}</div>
@@ -161,7 +232,7 @@ export function Stat({ label, value, sub, className }: { label: string; value: R
   return (
     <div className={cn("flex min-w-32 flex-col gap-0.5", className)}>
       <span className="text-xs text-muted">{label}</span>
-      <span className="text-base font-semibold">{value}</span>
+      <span className="font-display text-2xl font-semibold tracking-tight tabular-nums">{value}</span>
       {sub && <span className="text-xs text-muted">{sub}</span>}
     </div>
   );

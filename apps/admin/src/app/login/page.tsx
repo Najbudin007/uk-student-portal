@@ -1,6 +1,6 @@
 "use client";
 import * as React from "react";
-import { Banner, Button, Card, Field, Input } from "@repo/ui";
+import { Banner, Button, Field, Input, AuthFrame } from "@repo/ui";
 import { api, ApiError } from "@/lib/api";
 
 type Step = { mfa: "enrol"; mfa_token: string; secret: string; otpauth_url: string } | { mfa: "verify"; mfa_token: string };
@@ -24,9 +24,8 @@ export default function Login() {
   };
 
   return (
-    <div className="grid min-h-dvh place-items-center p-4">
-      <Card className="w-full max-w-sm p-6">
-        <h1 className="mb-4 text-xl font-semibold">Staff sign in</h1>
+    <AuthFrame suffix="Admin" statement="Keep every score fair and every source checked" detail="Review queue, question bank, calibration and university patterns, for staff only.">
+        <h1 className="mb-6 text-3xl font-semibold">Staff sign in</h1>
         <form onSubmit={submit} className="flex flex-col gap-4">
           {err && <Banner tone="danger">{err}</Banner>}
           {!step ? (
@@ -47,7 +46,6 @@ export default function Login() {
           )}
           <Button type="submit" loading={busy}>{step ? "Verify" : "Continue"}</Button>
         </form>
-      </Card>
-    </div>
+    </AuthFrame>
   );
 }

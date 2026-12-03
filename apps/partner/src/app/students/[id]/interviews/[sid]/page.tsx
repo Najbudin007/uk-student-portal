@@ -3,7 +3,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AlertTriangle, ArrowLeft, Play } from "lucide-react";
-import { Badge, Banner, Button, Card, EmptyState, ProgressRing, ScoreBar, Skeleton, useToast } from "@repo/ui";
+import { Badge, Banner, Button, Card, EmptyState, ProgressRing, ScoreBar, useToast, SkeletonPage, PageHeader } from "@repo/ui";
 import { ApiError, partner } from "@/lib/api";
 import { Notes, type Note } from "@/components/notes";
 import { DISCLOSURE, isRole, useMe } from "@/components/shell";
@@ -43,19 +43,17 @@ export default function InterviewReport() {
     } catch (e) { toast({ title: (e as ApiError).message }); }
   };
   if (err) return <EmptyState title="Interview not available" body="The student may have stopped sharing, or this interview isn't shared with your consultancy." />;
-  if (!r) return <Skeleton className="h-96" />;
+  if (!r) return <SkeletonPage cards={2} label="Loading interview" />;
   const ev = r.evaluation;
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href={`/students/${id}`} className="inline-flex items-center gap-1 text-sm text-muted hover:text-text"><ArrowLeft className="size-4" /> {name(r.student)}</Link>
-      <div>
-        <h1 className="text-2xl font-semibold">{r.interview.template ?? r.interview.type_name}</h1>
-        <p className="text-sm text-muted">
+      <PageHeader title={r.interview.template ?? r.interview.type_name}
+        meta={<Link href={`/students/${id}`} className="inline-flex items-center gap-1 hover:text-text"><ArrowLeft className="size-4" /> {name(r.student)}</Link>}
+        lead={<>
           {name(r.student)} · {day(r.started_at)}{r.application.university ? ` · ${r.application.university}` : ""}{r.application.course ? `, ${r.application.course}` : ""}
           {r.interview.pattern_version ? ` · pattern v${r.interview.pattern_version}` : ""}
-        </p>
-      </div>
+        </>} />
 
       {!ev ? (
         <Banner tone={r.pipeline.state === "failed" ? "warning" : "info"} title={r.pipeline.state === "failed" ? "This interview couldn't be evaluated" : "Being evaluated"}>
@@ -72,13 +70,13 @@ export default function InterviewReport() {
           </Card>
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card className="p-5"><h2 className="mb-2 font-semibold">Strengths</h2><ul className="list-disc pl-5 text-sm">{ev.strengths.map((x) => <li key={x}>{x}</li>)}</ul></Card>
-            <Card className="p-5"><h2 className="mb-2 font-semibold">To improve</h2><ul className="list-disc pl-5 text-sm">{ev.improvements.map((x) => <li key={x}>{x}</li>)}</ul></Card>
+            <Card className="p-5"><h2 className="mb-3 text-xl font-semibold">Strengths</h2><ul className="list-disc pl-5 text-sm">{ev.strengths.map((x) => <li key={x}>{x}</li>)}</ul></Card>
+            <Card className="p-5"><h2 className="mb-3 text-xl font-semibold">To improve</h2><ul className="list-disc pl-5 text-sm">{ev.improvements.map((x) => <li key={x}>{x}</li>)}</ul></Card>
           </div>
 
           {!!ev.criteria?.length && (
             <Card className="flex flex-col gap-3 p-5">
-              <h2 className="font-semibold">By criterion</h2>
+              <h2 className="text-xl font-semibold">By criterion</h2>
               {ev.criteria.filter((c) => c.score !== null).map((c) => <ScoreBar key={c.key} label={c.label ?? c.key} value={c.score ?? 0} max={100} />)}
             </Card>
           )}
@@ -96,14 +94,14 @@ export default function InterviewReport() {
             </Card>
           )}
           {!!ev.prep_plan?.length && (
-            <Card className="p-5"><h2 className="mb-2 font-semibold">Practice plan</h2><ol className="list-decimal pl-5 text-sm">{ev.prep_plan.map((x) => <li key={x}>{x}</li>)}</ol></Card>
+            <Card className="p-5"><h2 className="mb-3 text-xl font-semibold">Practice plan</h2><ol className="list-decimal pl-5 text-sm">{ev.prep_plan.map((x) => <li key={x}>{x}</li>)}</ol></Card>
           )}
         </>
       )}
 
       {r.questions.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h2 className="font-semibold">Answers</h2>
+          <h2 className="text-xl font-semibold">Answers</h2>
           {r.questions.map((q) => (
             <Card key={q.session_question_id} className="flex flex-col gap-2 p-5 text-sm">
               <p className="text-xs text-muted">Question {q.position}{q.is_follow_up ? " · follow-up" : ""}{q.topic_label ? ` · ${q.topic_label}` : ""}</p>
@@ -136,7 +134,7 @@ export default function InterviewReport() {
       )}
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">Notes on this interview</h2>
+        <h2 className="text-xl font-semibold">Notes on this interview</h2>
         <Notes studentId={id} sessionId={sid} notes={r.notes} canWrite={isRole(me, "consultancy_owner", "consultancy_counsellor")} onChange={(notes) => setR({ ...r, notes })} />
       </section>
       <p className="text-xs text-muted">Scores, readiness and red flags are AI estimates from a practice interview, not a prediction of any admission or visa decision. {DISCLOSURE}</p>

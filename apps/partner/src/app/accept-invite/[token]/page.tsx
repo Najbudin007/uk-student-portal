@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import { useParams } from "next/navigation";
-import { Banner, Button, Card, Checkbox, Field, Input } from "@repo/ui";
+import { Banner, Button, Checkbox, Field, Input, AuthFrame } from "@repo/ui";
 import { api, ApiError } from "@/lib/api";
 import { DISCLOSURE } from "@/components/shell";
 
@@ -29,15 +29,14 @@ export default function AcceptInvite() {
   };
 
   return (
-    <div className="grid min-h-[calc(100dvh-49px)] place-items-center p-4">
-      <Card className="w-full max-w-md p-6">
+    <AuthFrame suffix="Partner" statement="Help your students walk in prepared" detail="Join your consultancy's team on InterviewReady.">
         {!inv && !err && <p className="text-muted">Checking your invite…</p>}
         {!inv && err && <Banner tone="danger" title="This invite can't be used">{err}</Banner>}
         {inv && (
           <form onSubmit={submit} className="flex flex-col gap-4">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-primary">You&apos;re invited</p>
-              <h1 className="mt-1 text-xl font-semibold">Join {inv.consultancy}</h1>
+              <p className="text-xs font-medium text-primary">You&apos;re invited</p>
+              <h1 className="mt-1 text-3xl font-semibold">Join {inv.consultancy}</h1>
               <p className="text-sm text-muted">as {inv.role_label} · {inv.email}</p>
             </div>
             {err && <Banner tone="danger">{err}</Banner>}
@@ -61,7 +60,6 @@ export default function AcceptInvite() {
             <Button type="submit" loading={busy} disabled={!f.terms || (inv.has_account ? !f.password : !strongEnough || f.password !== f.confirm || !f.first_name || !f.last_name)}>Accept invite</Button>
           </form>
         )}
-      </Card>
-    </div>
+    </AuthFrame>
   );
 }

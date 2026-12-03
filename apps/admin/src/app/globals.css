@@ -14,3 +14,11 @@
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
 }
+
+/* Data tables (docs/spec/10 §2): quiet sentence-case headers on a mist band, hairline rows, a surface step on hover. */
+@layer base {
+  table thead th { font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+  table thead tr { background: var(--surface); }
+  table tbody tr { border-top: 1px solid var(--border); transition: background-color 150ms var(--ease-out); }
+  table tbody tr:hover { background: color-mix(in oklab, var(--surface) 70%, transparent); }
+}

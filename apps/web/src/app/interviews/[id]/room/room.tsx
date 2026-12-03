@@ -7,8 +7,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, CircleStop, CloudUpload, IdCard, Loader2, Mic, RotateCcw, Square, Volume2, VolumeX, XCircle } from "lucide-react";
-import { Banner, Button, Card, cn, useToast } from "@repo/ui";
+import { CheckCircle2, CircleStop, CloudUpload, IdCard, Mic, RotateCcw, Square, Volume2, VolumeX, XCircle } from "lucide-react";
+import { Banner, Button, Card, cn, useToast, ShimmerText, Skeleton, SkeletonText } from "@repo/ui";
 import { SignInGate } from "@/components/domain";
 import { CameraTile, LevelMeter, mmss } from "@/components/interview/ui";
 import { ApiError } from "@/lib/api";
@@ -269,7 +269,7 @@ function RoomInner({ id }: { id: string }) {
       </div>
     );
   }
-  if (!state || phase === "loading") return <div className="container-page flex min-h-60 items-center justify-center text-muted"><Loader2 className="mr-2 size-5 animate-spin" />Getting your interview ready…</div>;
+  if (!state || phase === "loading") return <div className="container-page flex flex-col gap-6 py-6 sm:py-10"><ShimmerText className="text-lg">Getting your interview ready…</ShimmerText><Skeleton className="aspect-video w-full max-w-3xl rounded-[24px]" /><SkeletonText lines={2} className="max-w-xl" /></div>;
 
   const t = state.template;
   const main = state.questions.filter((q) => !q.is_follow_up);
@@ -281,8 +281,11 @@ function RoomInner({ id }: { id: string }) {
   return (
     <div className="container-page grid max-w-6xl gap-6 py-6 lg:grid-cols-[1fr_340px]">
       <section className="flex flex-col gap-5">
-        <div className="flex items-center gap-2" aria-label={`Question ${answeredMain + 1} of ${main.length}`}>
-          {main.map((q, i) => <span key={q.position} className={cn("h-1.5 flex-1 rounded-full", i < answeredMain ? "bg-primary" : i === answeredMain ? "bg-primary/50" : "bg-border")} />)}
+        <div className="flex flex-col gap-2" aria-label={`Question ${Math.min(answeredMain + 1, main.length)} of ${main.length}`}>
+          <p className="text-sm text-muted"><span className="font-medium tabular-nums text-text">{answeredMain}</span> of <span className="tabular-nums">{main.length}</span> answered</p>
+          <div className="flex items-center gap-1.5">
+            {main.map((q, i) => <span key={q.position} className={cn("h-2 flex-1 rounded-full transition-colors duration-300", i < answeredMain ? "bg-primary" : i === answeredMain ? "bg-highlight" : "bg-border")} />)}
+          </div>
         </div>
 
         {phase === "id_check" && (
@@ -298,8 +301,8 @@ function RoomInner({ id }: { id: string }) {
         )}
 
         {phase === "ready" && (
-          <Card className="flex flex-col gap-4 p-6">
-            <p className="text-lg font-semibold">{t.name}</p>
+          <Card className="flex flex-col gap-4 p-7">
+            <p className="font-display text-2xl font-semibold">{t.name}</p>
             {t.interaction_style === "human_simulation" && <p className="text-sm text-muted">A practice simulation of a human interviewer. You are not speaking to {t.university ?? "a university"} or the Home Office.</p>}
             <p className="text-sm text-muted">{main.length} questions · up to {Math.round(t.answer_seconds / 60 * 10) / 10} min per answer · {state.mode === "practice" ? "practice mode" : "real conditions"}</p>
             {state.status === "scheduled" && <p className="text-sm">Your credit is used when the first question appears.</p>}
@@ -324,15 +327,15 @@ function RoomInner({ id }: { id: string }) {
         )}
 
         {stageText && (
-          <Card className="flex flex-col gap-2 p-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted">{t.interviewer?.name ?? "Interviewer"}</p>
-            <p className="text-lg">{stageText}</p>
+          <Card className="dark flex flex-col gap-3 border-0 bg-[#0e1736] p-7 text-text ring-1 ring-inset ring-white/10 sm:p-9">
+            <p className="text-sm font-medium text-white/60">{t.interviewer?.name ?? "Interviewer"}</p>
+            <p className="font-display text-xl leading-snug text-white sm:text-2xl">{stageText}</p>
           </Card>
         )}
 
         {!stageText && current && ["asking", "prep", "recording", "saving", "review", "waiting_follow_up"].includes(phase) && (
-          <Card className="flex flex-col gap-4 p-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+          <Card className="dark flex flex-col gap-5 border-0 bg-[#0e1736] p-7 text-text ring-1 ring-inset ring-white/10 sm:p-9">
+            <p className="text-sm font-medium text-white/60">
               {current.is_follow_up ? "Follow-up question" : `Question ${qNumber} of ${main.length}`}{current.topic ? ` · ${current.topic.replace(/_/g, " ")}` : ""}
             </p>
             {t.presentation?.show_question_text === false && !showText ? (
@@ -340,7 +343,7 @@ function RoomInner({ id }: { id: string }) {
                 <p className="text-lg font-medium text-muted">Listen to the {t.interviewer?.role ? "interviewer" : "question"}…</p>
                 <Button size="sm" variant="ghost" onClick={() => setShowText(true)}>Show the question as text</Button>
               </div>
-            ) : <p className="text-xl font-semibold leading-snug sm:text-2xl">{current.text}</p>}
+            ) : <p className="font-display text-2xl font-semibold leading-snug tracking-tight text-white sm:text-3xl">{current.text}</p>}
             {phase === "asking" && <p className="flex items-center gap-2 text-sm text-muted"><Volume2 className="size-4" />The interviewer is asking the question…</p>}
             {phase === "prep" && (
               <div className="flex flex-wrap items-center gap-3">
@@ -356,8 +359,8 @@ function RoomInner({ id }: { id: string }) {
                 <Button className="ml-auto" onClick={() => void stop(state)}><Square /> Finish answer</Button>
               </div>
             )}
-            {phase === "saving" && <p className="flex items-center gap-2 text-sm text-muted"><Loader2 className="size-4 animate-spin" />Saving your answer…</p>}
-            {phase === "waiting_follow_up" && <p className="flex items-center gap-2 text-sm text-muted"><Loader2 className="size-4 animate-spin" />The interviewer is considering your answer…</p>}
+            {phase === "saving" && <p className="text-sm"><ShimmerText>Saving your answer…</ShimmerText></p>}
+            {phase === "waiting_follow_up" && <p className="text-sm"><ShimmerText>The interviewer is considering your answer…</ShimmerText></p>}
             {phase === "review" && review && (
               <div className="flex flex-col gap-3">
                 <video src={review.url} controls className="w-full max-w-lg rounded-[12px] bg-black" />
@@ -382,15 +385,15 @@ function RoomInner({ id }: { id: string }) {
                 </div>
               </>
             ) : (
-              <p className="flex items-center gap-2 text-sm"><Loader2 className="size-4 animate-spin" />Finishing your interview{uploading ? ` (uploading ${uploading} answer${uploading > 1 ? "s" : ""})` : ""}…</p>
+              <p className="text-sm"><ShimmerText>Finishing your interview{uploading ? ` (uploading ${uploading} answer${uploading > 1 ? "s" : ""})` : ""}…</ShimmerText></p>
             )}
           </Card>
         )}
       </section>
 
       <aside className="flex flex-col gap-4">
-        <CameraTile stream={media.stream} className="aspect-video rounded-[16px]">
-          {phase === "recording" && <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/60 px-2 py-1 text-xs font-semibold text-white"><span className="size-2 rounded-full bg-danger" />REC</span>}
+        <CameraTile stream={media.stream} className="aspect-video rounded-[20px] shadow-raised">
+          {phase === "recording" && <span className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full bg-black/60 px-2 py-1 text-xs font-semibold text-white"><span className="rec-dot size-2 rounded-full bg-danger" />REC</span>}
         </CameraTile>
         <div className="flex items-center justify-between text-sm">
           <button className="flex items-center gap-1.5 text-muted hover:text-text" onClick={() => setMuted((m) => !m)} aria-pressed={muted}>

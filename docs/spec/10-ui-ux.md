@@ -25,29 +25,36 @@ Built on Tailwind + shadcn/ui (Radix primitives) with design tokens as CSS varia
 
 ### 2.1 Tokens
 
+Visual direction **"Highlighter"** (decided 2026-12-03): crisp white and ink navy chrome, royal blue for actions, and one bold moment per screen: a highlighter-yellow mark on the student's own quoted words or the one figure that matters, like an assessor marking a transcript. Source of truth: `packages/ui/src/styles.css`.
+
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` | #FFFFFF | #0B1220 | Page background |
-| `--surface` | #F7F8FA | #121A2B | Cards, filter panel |
-| `--border` | #E3E6EB | #243049 | Dividers, inputs |
-| `--text` | #0F172A | #E6EAF2 | Body text |
-| `--text-muted` | #5B6475 | #9AA4B8 | Secondary text |
-| `--primary` | #1E4FD8 | #6E93FF | Primary buttons, links, focus |
-| `--primary-fg` | #FFFFFF | #0B1220 | Text on primary |
-| `--success` | #157F3B | #4CC27A | "Meets requirement", verified |
-| `--warning` | #A15C00 | #F2B24C | "Gap", stale data |
-| `--danger` | #B42318 | #F97066 | Errors, destructive |
-| `--ai` | #6B3FD4 | #A88BFA | AI guidance accents |
-| `--sponsored` | #5B6475 | #9AA4B8 | Sponsored label (neutral on purpose) |
+| `--bg` | #FFFFFF | #0A1028 | Page background |
+| `--surface` | #F4F6FB | #111938 | Sidebars, bands, score panels |
+| `--surface-2` | #E9EDF6 | #1A2349 | Tracks, skeleton base, active nav |
+| `--border` | #DDE2EE | #263159 | Dividers, inputs, cards |
+| `--text` | #0E1736 | #EEF1FA | Body text (ink) |
+| `--text-muted` | #556084 | #A1AAC8 | Secondary text |
+| `--primary` | #2443E0 | #7B93FF | Primary buttons, links, focus |
+| `--primary-fg` | #FFFFFF | #0A1028 | Text on primary |
+| `--highlight` | #FFE45C | #F5D547 | Highlighter mark and the dashboard's next-step action only (text on it is always `--highlight-fg` #0E1736) |
+| `--success` | #137A3A | #4CC27A | "Meets requirement", verified, score ≥ 75 |
+| `--warning` | #9A5800 | #F2B24C | "Gap", stale data, score 55–74 |
+| `--danger` | #B42318 | #F97066 | Errors, destructive, red flags |
+| `--ai` | #6B3FD4 | #A88BFA | AI labels only (never decoration: violet means "AI estimate") |
+| `--sponsored` | #556084 | #A1AAC8 | Sponsored label (neutral on purpose) |
 
-All text/background pairs ≥ 4.5:1 contrast (checked in CI with a token contrast test).
+All text/background pairs ≥ 4.5:1 contrast, including each colour on its own `-soft` tint (checked by `packages/ui/scripts/contrast.test.mjs`).
 
-- **Type:** Inter (variable) for UI; system fallback. Scale: 12 / 14 / 16 (body) / 18 / 20 / 24 / 30 / 36. Line height 1.5 body, 1.25 headings. Minimum body size 16 px on mobile (also prevents iOS zoom on inputs).
-- **Spacing:** 4-px grid (4, 8, 12, 16, 24, 32, 48, 64). Page gutter 16 px mobile, 24 px tablet, 32 px desktop. Max content width 1200 px; reading width 680 px.
-- **Radius:** 8 px inputs/buttons, 12 px cards, 999 px chips.
-- **Elevation:** two levels only (cards: subtle border, no shadow; overlays: one shadow).
+- **Type:** Bricolage Grotesque (500–700) for h1–h3 and display figures, tracking −0.02em; Inter (variable) for everything else. Scale: 12 / 14 / 16 (body) / 18 / 20 / 24 / 30 / 36 / 48, plus a 60–68 px landing hero. Line height 1.5 body, 1.15 headings. Minimum body size 16 px on mobile. Sentence case everywhere: no uppercase or widely tracked labels.
+- **Spacing:** 4-px grid (4, 8, 12, 16, 24, 32, 48, 64, 96). Page gutter 16 px mobile, 24 px tablet, 32 px desktop. Max content width 1200 px; reading width 680 px.
+- **Radius:** 10 px inputs/buttons, 16 px cards, 24–28 px hero and score panels, 999 px chips and pills.
+- **Elevation:** three levels: flat (bands, sidebars), card (hairline border + `--shadow-card`, a soft ink-tinted shadow), raised (`--shadow-raised`: overlays, the report preview, hover on clickable cards).
+- **One dark moment per page:** an ink panel (#0E1736) for the single thing that matters most (landing "mistakes it catches", dashboard next step, guide call to action, "What we never do", sign-in side panel). Never more than one in the page content. The student portal footer is also ink, closing every page, with the wordmark as a watermark.
+- **Background imagery is drawn, not photographed:** the dotted "assessor's notepad" texture, soft primary and highlighter washes (radial gradients, no blur filters), and product scenes built in code (transcript, report, interview-room signals). Loops only on live things: recording dot, voice waveform, think-time ring.
 - **Icons:** Lucide, 20 px, always paired with a text label for actions (icon-only allowed for well-known toggles with `aria-label`).
-- **Motion:** 150–200 ms ease-out; honours `prefers-reduced-motion`.
+- **Motion:** one curve, `--ease-out` cubic-bezier(0.22, 1, 0.36, 1); 150 ms for feedback (hover, press scale 0.98), 200–320 ms for things that enter. The highlighter mark may draw in once on load. Honours `prefers-reduced-motion`.
+- **Loading:** shimmer, never spinners: `Skeleton` / `SkeletonText` / `SkeletonList` / `SkeletonTable` / `SkeletonPage` for content that is coming, `ShimmerText` for work in progress ("Saving your answer…"), and a light sweep across a busy `Button`.
 - **Breakpoints:** `sm` 640, `md` 768, `lg` 1024, `xl` 1280.
 
 ### 2.2 Core components
@@ -125,7 +132,7 @@ Tap targets ≥ 44 × 44 px. No hover-only interactions.
 - **Shortlist heart:** optimistic toggle, toast with Undo, count bubble in header animates once.
 - **Compare tray:** appears at the bottom once 1+ courses are selected: "Compare (2/4) →".
 - **Inline validation** on blur, not on every keystroke; error text under the field, linked with `aria-describedby`.
-- **Loading:** skeletons matching final layout; keep old results visible (dimmed) while new ones load.
+- **Loading:** shimmer skeletons matching the final layout (§2.1); keep old results visible (dimmed) while new ones load. No spinners anywhere, including buttons.
 - **Empty states:** illustration-free, short copy + one action. e.g. "No courses match all 7 filters. Removing 'Accommodation' would show 14 courses. [Remove it]".
 - **Errors:** friendly title, one-line cause, retry action, request ID in small text for support.
 - **Notifications:** toasts for confirmations (4 s), inline banners for page-level issues, notification centre for async events (evaluation ready, deadline reminder).

@@ -8,7 +8,8 @@
     "./styles.css": "./src/styles.css"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/contrast.test.mjs"
   },
   "peerDependencies": {
     "react": "^19.0.0",

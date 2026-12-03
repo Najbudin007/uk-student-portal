@@ -2,8 +2,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import { CheckCircle2, Clock, Loader2, XCircle } from "lucide-react";
-import { Button, Card } from "@repo/ui";
+import { CheckCircle2, Clock, XCircle } from "lucide-react";
+import { Button, Card, ShimmerText, cn } from "@repo/ui";
 import { SignInGate } from "@/components/domain";
 import { api, ApiError } from "@/lib/api";
 
@@ -43,11 +43,11 @@ function Return() {
   const waiting = r && !paid && r.payment_status === "pending";
   return (
     <div className="container-page flex max-w-lg flex-col items-center gap-6 py-16 text-center">
-      {!r && !err && <p className="flex items-center gap-2 text-muted"><Loader2 className="size-5 animate-spin" />Confirming your payment with eSewa…</p>}
+      {!r && !err && <p><ShimmerText>Confirming your payment with eSewa…</ShimmerText></p>}
       {(r || err) && (
-        <Card className="flex w-full flex-col items-center gap-3 p-8">
-          {paid ? <CheckCircle2 className="size-12 text-success" /> : waiting ? <Clock className="size-12 text-warning" /> : <XCircle className="size-12 text-danger" />}
-          <h1 className="text-2xl font-semibold">{paid ? "Payment confirmed" : waiting ? "Waiting for eSewa" : "Payment not completed"}</h1>
+        <Card className="flex w-full flex-col items-center gap-4 p-10">
+          <span className={cn("grid size-20 place-items-center rounded-full", paid ? "bg-success-soft text-success" : waiting ? "bg-warning-soft text-warning" : "bg-danger-soft text-danger")}>{paid ? <CheckCircle2 className="size-10" /> : waiting ? <Clock className="size-10" /> : <XCircle className="size-10" />}</span>
+          <h1 className="text-3xl font-semibold sm:text-4xl">{paid ? "Payment confirmed" : waiting ? "Waiting for eSewa" : "Payment not completed"}</h1>
           <p className="text-muted">{err ?? r?.message}</p>
           <div className="flex flex-wrap justify-center gap-2">
             {paid && <Button asChild><Link href="/interviews/new">Start an interview</Link></Button>}

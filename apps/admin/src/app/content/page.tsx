@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
-import { ExternalLink } from "lucide-react";
-import { Badge, Banner, Button, Card, cn, useToast } from "@repo/ui";
+import { ExternalLink, LibraryBig } from "lucide-react";
+import { Badge, Banner, Button, Card, cn, useToast, SkeletonTable, EmptyState, PageHeader } from "@repo/ui";
 import { admin, ApiError } from "@/lib/api";
 import { can, useStaff } from "@/components/shell";
 
@@ -17,8 +17,8 @@ export default function Content() {
   const [tab, setTab] = React.useState<Tab>("sources");
   return (
     <div className="flex flex-col gap-4">
-      <div><h1 className="text-2xl font-semibold">Question bank</h1><p className="text-sm text-muted">Students only see approved questions, and only see a source badge when that source is verified.</p></div>
-      <div className="flex gap-1 text-sm">{(["sources", "questions", "templates"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={cn("rounded-md px-3 py-1.5 capitalize", tab === t ? "bg-primary-soft text-primary" : "hover:bg-surface")}>{t}</button>)}</div>
+      <PageHeader title="Question bank" lead="Students only see approved questions, and only see a source badge when that source is verified." />
+      <div className="inline-flex w-fit gap-1 rounded-full border border-border bg-bg p-1 text-sm shadow-card">{(["sources", "questions", "templates"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={cn("rounded-full px-3.5 py-1.5 font-medium transition-colors capitalize", tab === t ? "bg-primary text-primary-fg" : "text-muted hover:text-text")}>{t}</button>)}</div>
       {tab === "sources" ? <Sources /> : tab === "questions" ? <Questions /> : <Templates />}
     </div>
   );
@@ -36,7 +36,7 @@ function Sources() {
     try { setRows((await admin<{ data: any[] }>(`content/sources/${s.public_id}/verify`, { method: "POST", body: { status, note } })).data); toast({ title: `Source ${status}` }); }
     catch (e) { toast({ title: (e as ApiError).message }); }
   };
-  if (!rows) return <p className="text-muted">Loading…</p>;
+  if (!rows) return <SkeletonTable />;
   return (
     <div className="flex flex-col gap-3">
       {rows.map((s) => (
@@ -84,9 +84,9 @@ function Questions() {
   };
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex gap-1 text-sm">{["in_review", "approved", "retired", "draft"].map((s) => <button key={s} onClick={() => setStatus(s)} className={cn("rounded-md px-3 py-1.5", status === s ? "bg-surface-2 font-medium" : "hover:bg-surface")}>{s.replace("_", " ")}</button>)}</div>
+      <div className="inline-flex w-fit gap-1 rounded-full border border-border bg-bg p-1 text-sm shadow-card">{["in_review", "approved", "retired", "draft"].map((s) => <button key={s} onClick={() => setStatus(s)} className={cn("rounded-full px-3.5 py-1.5 font-medium transition-colors", status === s ? "bg-surface-2 font-medium" : "hover:bg-surface")}>{s.replace("_", " ")}</button>)}</div>
       {err && <Banner tone="danger">{err}</Banner>}
-      {!rows ? <p className="text-muted">Loading…</p> : !rows.length ? <p className="text-muted">No questions.</p> : rows.map((q) => (
+      {!rows ? <SkeletonTable /> : !rows.length ? <EmptyState icon={LibraryBig} title="No questions match" body="Try another filter, or add a question." /> : rows.map((q) => (
         <Card key={q.public_id} className="flex flex-col gap-2 p-4 text-sm">
           <div className="flex flex-wrap items-center gap-2"><Badge tone="neutral" icon={false}>{q.topic_label}</Badge><span className="text-muted">{q.interview_types.join(", ")} · v{q.version} · asked {q.times_asked}× · avg {q.average_score ?? "—"}</span></div>
           <p className="font-medium">{q.text}</p>
@@ -113,7 +113,7 @@ function Templates() {
     try { setRows((await admin<{ data: any[] }>(`content/templates/${t.public_id}/status`, { method: "POST", body: { status } })).data); toast({ title: `Template ${status}` }); }
     catch (e) { toast({ title: (e as ApiError).message }); }
   };
-  if (!rows) return <p className="text-muted">Loading…</p>;
+  if (!rows) return <SkeletonTable />;
   return (
     <div className="grid gap-3 md:grid-cols-2">
       {rows.map((t) => (

@@ -62,3 +62,17 @@ export function daysLeft(iso: string | null | undefined) {
   if (!iso) return null;
   return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
 }
+
+/** Score bar with the interview-ready line at 75: the same in the report and on the landing preview. */
+export const READY_LINE = 75;
+/** `growDelay` (ms) makes the fill grow in from the left once, after that delay. */
+export function ReadyBar({ value, className, growDelay }: { value: number | null | undefined; className?: string; growDelay?: number }) {
+  const v = Math.max(0, Math.min(100, value ?? 0));
+  return (
+    <span className={cn("relative block h-1.5 rounded-full bg-surface-2", className)}>
+      <span className={cn("block h-full rounded-full", v >= READY_LINE ? "bg-success" : v >= 55 ? "bg-warning" : "bg-danger", growDelay !== undefined && "grow-x")}
+        style={{ width: `${v}%`, ...(growDelay !== undefined ? { ["--d" as string]: `${growDelay}ms` } : {}) }} />
+      <span aria-hidden className="absolute -top-1 h-3.5 w-px bg-text/40" style={{ left: `${READY_LINE}%` }} />
+    </span>
+  );
+}

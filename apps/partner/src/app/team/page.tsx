@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import { Copy, Trash2 } from "lucide-react";
-import { Badge, Banner, Button, Card, Field, Input, NativeSelect, Skeleton, useToast } from "@repo/ui";
+import { Badge, Banner, Button, Card, Field, Input, NativeSelect, useToast, SkeletonList, PageHeader, TableFrame } from "@repo/ui";
 import { ApiError, partner, type Role } from "@/lib/api";
 import { day, name } from "@/lib/labels";
 
@@ -34,17 +34,13 @@ export default function TeamPage() {
     try { const r = await partner<{ data: { url: string } }>("team/invites", { method: "POST", body: { email, role } }); setLink(r.data.url); setEmail(""); await load(); }
     catch (x) { toast({ title: (x as ApiError).message }); } finally { setBusy(false); }
   };
-  if (!t) return <Skeleton className="h-80" />;
+  if (!t) return <SkeletonList rows={3} label="Loading team" />;
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Team</h1>
-        <p className="text-muted">Everyone signs in with their own email, password and authenticator app.</p>
-      </div>
-      <Card className="overflow-x-auto p-0">
-        <table className="w-full min-w-[560px] text-sm">
-          <thead className="text-left text-xs uppercase text-muted"><tr className="border-b border-border"><th className="p-3">Name</th><th>Role</th><th>Students</th><th>Last sign-in</th>{t.can_manage && <th className="pr-3" />}</tr></thead>
+      <PageHeader title="Team" lead={<>Everyone signs in with their own email, password and authenticator app.</>} />
+      <TableFrame><table className="w-full min-w-[560px] text-sm">
+          <thead className="text-left text-xs text-muted"><tr className="border-b border-border"><th className="p-3">Name</th><th>Role</th><th>Students</th><th>Last sign-in</th>{t.can_manage && <th className="pr-3" />}</tr></thead>
           <tbody>
             {t.members.map((m) => (
               <tr key={m.id} className="border-b border-border last:border-0">
@@ -66,13 +62,12 @@ export default function TeamPage() {
               </tr>
             ))}
           </tbody>
-        </table>
-      </Card>
+        </table></TableFrame>
 
       {t.can_manage && (
         <>
           <Card className="flex flex-col gap-4 p-5">
-            <h2 className="font-semibold">Invite a team member</h2>
+            <h2 className="text-xl font-semibold">Invite a team member</h2>
             <form onSubmit={invite} className="grid gap-3 sm:grid-cols-[1fr_200px_auto] sm:items-end">
               <Field id="email" label="Work email"><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></Field>
               <Field id="role" label="Role"><NativeSelect value={role} onChange={(e) => setRole(e.target.value as Role)}>{ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}</NativeSelect></Field>
@@ -87,7 +82,7 @@ export default function TeamPage() {
           </Card>
           {t.invites.length > 0 && (
             <Card className="p-5">
-              <h2 className="mb-2 font-semibold">Pending invites</h2>
+              <h2 className="mb-3 text-xl font-semibold">Pending invites</h2>
               <ul className="divide-y divide-border text-sm">
                 {t.invites.map((i) => (
                   <li key={i.id} className="flex items-center gap-3 py-2">

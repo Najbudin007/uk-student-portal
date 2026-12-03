@@ -3,7 +3,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ExternalLink, Plus, Trash2 } from "lucide-react";
-import { Badge, Banner, Button, Card, Field, Input, NativeSelect, Switch, Textarea, useToast } from "@repo/ui";
+import { Badge, Banner, Button, Card, Field, Input, NativeSelect, Switch, Textarea, useToast, SkeletonPage, PageHeader } from "@repo/ui";
 import { admin, ApiError } from "@/lib/api";
 import { useStaff } from "@/components/shell";
 
@@ -72,12 +72,12 @@ export default function PatternEditor() {
     ? admin("patterns", { method: "POST", body: { ...body(), university_id: sp.get("university"), interview_type: f.interview_type } })
     : admin(`patterns/${id}`, { method: "PUT", body: body() }), p && p.status !== "draft" ? "Saved as a new draft version" : "Saved");
 
-  if (!isNew && !p) return <p className="text-muted">Loading…</p>;
+  if (!isNew && !p) return <SkeletonPage />;
   const editable = isNew || p.status === "draft";
   return (
     <div className="grid max-w-7xl gap-6 xl:grid-cols-[1fr_340px]">
       <div className="flex flex-col gap-4">
-        <h1 className="text-2xl font-semibold">{isNew ? "New pattern" : `${p.university?.name} · v${p.version}`}</h1>
+        <PageHeader title={<>{isNew ? "New pattern" : `${p.university?.name} · v${p.version}`}</>} />
         {!editable && <Banner tone="info">This version is {p.status.replace("_", " ")}. Saving creates the next draft version; students keep using the published one until a new version is approved.</Banner>}
         <Card className="grid gap-3 p-5 sm:grid-cols-2">
           <Field id="name" label="Name shown to students" className="sm:col-span-2"><Input value={f.name} onChange={(e) => set("name", e.target.value)} /></Field>

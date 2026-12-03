@@ -9,7 +9,7 @@ export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttribute
     <input
       ref={ref}
       className={cn(
-        "h-11 w-full rounded-[8px] border border-border bg-bg px-3 text-base text-text placeholder:text-muted aria-[invalid=true]:border-danger disabled:opacity-60",
+        "h-11 w-full rounded-[10px] border border-border bg-bg px-3 text-base text-text shadow-[0_1px_2px_rgb(14_23_54/0.04)] transition-[border-color,box-shadow] duration-150 placeholder:text-muted hover:border-text/25 focus-visible:border-primary focus-visible:shadow-[0_0_0_3px_var(--primary-soft)] focus-visible:outline-none aria-[invalid=true]:border-danger disabled:opacity-60",
         className,
       )}
       {...props}
@@ -22,7 +22,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, React.TextareaHTML
   ({ className, ...props }, ref) => (
     <textarea
       ref={ref}
-      className={cn("min-h-24 w-full rounded-[8px] border border-border bg-bg p-3 text-base text-text placeholder:text-muted", className)}
+      className={cn("min-h-24 w-full rounded-[10px] border border-border bg-bg p-3 text-base text-text transition-[border-color,box-shadow] duration-150 placeholder:text-muted hover:border-text/25 focus-visible:border-primary focus-visible:shadow-[0_0_0_3px_var(--primary-soft)] focus-visible:outline-none", className)}
       {...props}
     />
   ),
@@ -33,7 +33,7 @@ export const NativeSelect = React.forwardRef<HTMLSelectElement, React.SelectHTML
   ({ className, ...props }, ref) => (
     <select
       ref={ref}
-      className={cn("h-11 w-full rounded-[8px] border border-border bg-bg px-3 text-base text-text", className)}
+      className={cn("h-11 w-full rounded-[10px] border border-border bg-bg px-3 text-base text-text transition-[border-color,box-shadow] duration-150 hover:border-text/25 focus-visible:border-primary focus-visible:shadow-[0_0_0_3px_var(--primary-soft)] focus-visible:outline-none", className)}
       {...props}
     />
   ),
