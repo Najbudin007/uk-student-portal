@@ -50,7 +50,8 @@ class InterviewController extends Controller
             ->whereExists(fn ($q) => $q->from('interview_templates as t')->whereColumn('t.university_id', 'u.id')->where('t.status', 'published')->whereNull('t.deleted_at'))
             ->orderBy('u.name')->get(['u.public_id as id', 'u.name', 'u.short_name', 'u.city', 'u.former_names']);
 
-        return response()->json(['data' => $rows->map(fn ($u) => (array) $u + ['former_names' => array_filter(str_getcsv(trim((string) $u->former_names, '{}')))])]);
+        // former_names is a Postgres TEXT[] ("{a,\"b c\"}"); always return a JSON list.
+        return response()->json(['data' => $rows->map(fn ($u) => ['former_names' => array_values(array_filter(str_getcsv(trim((string) $u->former_names, '{}'), ',', '"', '')))] + (array) $u)]);
     }
 
     /** "My university isn't listed": the request goes to staff, who verify and configure its pattern. */

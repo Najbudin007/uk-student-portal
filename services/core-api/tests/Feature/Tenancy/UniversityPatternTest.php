@@ -67,6 +67,13 @@ it('runs a pattern through review: verify needs a verified source, a second pers
     $student = makeStudent();
     app('auth')->forgetGuards();
     $this->withToken(tokenFor($student))->getJson('/api/v1/universities')->assertJsonPath('data.0.name', 'BPP University');
+    // Former names come back as a JSON list (the web app calls .join on it), for none, one or several.
+    foreach (['{}' => [], '{"BPP Law School"}' => ['BPP Law School'], '{"College of Law","BPP, London"}' => ['College of Law', 'BPP, London']] as $raw => $want) {
+        DB::table('universities')->where('id', $uni->id)->update(['former_names' => $raw]);
+        app('auth')->forgetGuards();
+        $got = $this->withToken(tokenFor($student))->getJson('/api/v1/universities')->json('data.0.former_names');
+        expect($got)->toBe($want);
+    }
     app('auth')->forgetGuards();
     $this->withToken(tokenFor($student))->getJson("/api/v1/interview-templates?university={$uni->public_id}")->assertJsonPath('data.0.public_id', $p['id']);
 
