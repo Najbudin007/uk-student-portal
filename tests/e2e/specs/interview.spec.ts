@@ -7,7 +7,7 @@ test("landing page leads with the mock interview and fits the screen", async ({ 
   const errors = trackErrors(page);
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Rehearse your UK university interview");
-  await expect(page.getByRole("link", { name: /Start a mock interview/ })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: /Start a mock interview/ })).toBeVisible();
   await expectNoHorizontalScroll(page);
   expect(errors).toEqual([]);
 });
