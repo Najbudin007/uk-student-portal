@@ -23,6 +23,7 @@ jobs:
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
+      - run: pnpm --filter @repo/ui test   # token contrast ≥ 4.5:1 (docs/spec/10 §2.1)
       - run: pnpm --filter @repo/web build
       - run: pnpm --filter @repo/admin build
       - run: pnpm --filter @repo/partner build

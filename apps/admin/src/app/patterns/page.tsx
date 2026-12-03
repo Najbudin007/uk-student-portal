@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import Link from "next/link";
-import { Badge, Button, Card, Field, Input, useToast } from "@repo/ui";
+import { Badge, Button, Card, Field, Input, useToast, SkeletonTable, PageHeader } from "@repo/ui";
 import { admin, ApiError } from "@/lib/api";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -18,13 +18,11 @@ export default function Patterns() {
     admin<{ data: any[] }>("patterns").then((r) => setPatterns(r.data));
   };
   React.useEffect(load, []);
-  if (!unis) return <p className="text-muted">Loading…</p>;
+  if (!unis) return <SkeletonTable />;
   return (
     <div className="flex max-w-6xl flex-col gap-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="text-2xl font-semibold">Interview patterns</h1><p className="text-sm text-muted">Students see a university's pattern only after its sources are verified and a second staff member approves it.</p></div>
-        <Button asChild variant="secondary"><Link href="/patterns/requests">Student requests</Link></Button>
-      </div>
+      <PageHeader title="Interview patterns" lead="Students see a university's pattern only after its sources are verified and a second staff member approves it."
+        actions={<><Button asChild variant="secondary"><Link href="/patterns/requests">Student requests</Link></Button></>} />
       {unis.map((u) => {
         const rows = patterns.filter((p) => p.university_id === u.public_id);
         return (

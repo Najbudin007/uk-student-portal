@@ -62,7 +62,7 @@ export function Finish() {
   return (
     <form onSubmit={create} className="flex flex-col gap-5" noValidate>
       <div>
-        <h1 className="text-2xl font-semibold">Finish setting up</h1>
+        <h1 className="text-3xl font-semibold">Finish setting up</h1>
         <p className="mt-1 text-muted">{viaGoogle ? "We've filled in what Google shared." : "Your number is verified. Just a few details."}</p>
       </div>
       {formErr && <Banner tone="danger">{formErr}</Banner>}

@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import { Building2, Upload } from "lucide-react";
-import { Banner, Button, Card, useToast } from "@repo/ui";
+import { Banner, Button, Card, useToast, PageHeader } from "@repo/ui";
 import { ApiError, partner } from "@/lib/api";
 import { isRole, useMe } from "@/components/shell";
 
@@ -29,10 +29,10 @@ export default function SettingsPage() {
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Settings</h1>
+      <PageHeader title="Settings" />
       <Card className="flex flex-col gap-4 p-5">
         <div>
-          <h2 className="font-semibold">Logo</h2>
+          <h2 className="text-xl font-semibold">Logo</h2>
           <p className="text-sm text-muted">Shown to your students as &ldquo;In partnership with {me.consultancy.name}&rdquo;. PNG, JPEG or WebP, up to 300 KB.</p>
         </div>
         <div className="flex items-center gap-4">
@@ -54,7 +54,7 @@ export default function SettingsPage() {
         </div>
       </Card>
       <Card className="p-5 text-sm">
-        <h2 className="font-semibold">Consultancy details</h2>
+        <h2 className="text-xl font-semibold">Consultancy details</h2>
         <p className="text-muted">Name, registration details, approval status and pricing are managed by InterviewReady. Contact support to change them.</p>
       </Card>
     </div>

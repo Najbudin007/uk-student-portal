@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import { Copy, Download, RefreshCw } from "lucide-react";
-import { Button, Card, Skeleton, Stat, useToast } from "@repo/ui";
+import { Button, Card, Stat, useToast, SkeletonPage, PageHeader } from "@repo/ui";
 import { ApiError, partner } from "@/lib/api";
 import { useMe } from "@/components/shell";
 import { Qr, qrDataUrl } from "@/components/qr";
@@ -26,14 +26,11 @@ export default function InvitePage() {
     try { setD((await partner<{ data: Invite }>("student-invite/rotate", { method: "POST" })).data); toast({ title: "New code ready" }); }
     catch (e) { toast({ title: (e as ApiError).message }); }
   };
-  if (!d) return <Skeleton className="h-80" />;
+  if (!d) return <SkeletonPage cards={2} label="Loading invite" />;
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Invite students</h1>
-        <p className="text-muted">Students join with your link or code, then choose what to share with you. You only see students who agree.</p>
-      </div>
+      <PageHeader title="Invite students" lead={<>Students join with your link or code, then choose what to share with you. You only see students who agree.</>} />
       <div className="grid gap-4 lg:grid-cols-[1fr_auto]">
         <Card className="flex flex-col gap-4 p-5">
           <div>
@@ -63,10 +60,10 @@ export default function InvitePage() {
         </Card>
       </div>
       <div className="grid gap-3 sm:grid-cols-4">
-        <Card className="p-4"><Stat label="Sharing now" value={d.active} /></Card>
-        <Card className="p-4"><Stat label="Joined (30 days)" value={d.joined_30d} /></Card>
-        <Card className="p-4"><Stat label="Joined (all time)" value={d.joined_total} /></Card>
-        <Card className="p-4"><Stat label="Stopped sharing" value={d.left_total} /></Card>
+        <Card className="p-5"><Stat label="Sharing now" value={d.active} /></Card>
+        <Card className="p-5"><Stat label="Joined (30 days)" value={d.joined_30d} /></Card>
+        <Card className="p-5"><Stat label="Joined (all time)" value={d.joined_total} /></Card>
+        <Card className="p-5"><Stat label="Stopped sharing" value={d.left_total} /></Card>
       </div>
     </div>
   );

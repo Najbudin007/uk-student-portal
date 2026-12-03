@@ -1,7 +1,6 @@
 "use client";
 import * as React from "react";
-import { Loader2 } from "lucide-react";
-import { Banner, Button, Dialog, DialogContent, OtpInput } from "@repo/ui";
+import { Banner, Button, Dialog, DialogContent, OtpInput, ShimmerText } from "@repo/ui";
 import { api, ApiError } from "@/lib/api";
 import type { ApiUser as StudentUser } from "@/lib/api";
 import { GoogleIdentityButton } from "@/components/google-identity";
@@ -59,7 +58,7 @@ function ReauthDialog({ user, action, onDone }: { user: StudentUser; action: str
               <>
                 <p className="text-sm">Enter the 6-digit code we sent to {user.phone_masked}.</p>
                 <OtpInput key={key} onComplete={verify} error={!!err} disabled={busy} label="6-digit code" />
-                {busy && <p className="inline-flex items-center gap-2 text-sm text-muted"><Loader2 className="size-4 animate-spin" />Checking…</p>}
+                {busy && <p className="text-sm"><ShimmerText>Checking…</ShimmerText></p>}
               </>
             )
           ) : (

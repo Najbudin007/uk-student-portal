@@ -1,8 +1,9 @@
 "use client";
+import { GOOGLE_CLIENT_ID } from "@/components/google-identity";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button, Field, Input, NativeSelect, Banner, IllustrationSignIn } from "@repo/ui";
+import { Button, Field, Input, NativeSelect, Banner } from "@repo/ui";
 import { DIAL_CODES } from "../countries";
 import { useStore } from "@/lib/store";
 import { api, ApiError } from "@/lib/api";
@@ -60,13 +61,12 @@ export function SignIn() {
   return (
     <div className="flex flex-col gap-6">
       {context && <Banner tone="info">Sign in to {context}.</Banner>}
-      <div className="flex flex-col items-center text-center">
-        <IllustrationSignIn className="mb-4 w-40" />
-        <h1 className="text-2xl font-semibold">Sign in or create your account</h1>
+      <div className="flex flex-col">
+        <h1 className="text-3xl font-semibold">Sign in or create your account</h1>
         <p className="mt-1 text-muted">No password needed.</p>
       </div>
       <GoogleButton returnTo={returnTo} onError={setFormErr} />
-      <div className="flex items-center gap-3 text-sm text-muted"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>
+      {GOOGLE_CLIENT_ID && <div className="flex items-center gap-3 text-sm text-muted"><span className="h-px flex-1 bg-border" />or<span className="h-px flex-1 bg-border" /></div>}
       {formErr && <Banner tone="danger">{formErr}</Banner>}
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <div className="flex flex-col gap-1.5">

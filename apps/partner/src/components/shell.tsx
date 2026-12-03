@@ -2,8 +2,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, LayoutDashboard, LogOut, Menu, Settings, UserPlus, Users, UsersRound } from "lucide-react";
-import { Banner, Button, Card, NativeSelect, cn } from "@repo/ui";
+import { LayoutDashboard, LogOut, Menu, Settings, UserPlus, Users, UsersRound } from "lucide-react";
+import { Banner, BrandMark, Button, Card, NativeSelect, Skeleton, SkeletonPage, cn } from "@repo/ui";
 import { api, getSession, type Me, type Role } from "@/lib/api";
 
 const Ctx = React.createContext<Me | null>(null);
@@ -33,7 +33,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     setOpen(false);
   }, [pathname, isPublic]);
   if (isPublic) return <>{children}<Footer /></>;
-  if (me === undefined) return <div className="p-10 text-muted">Loading…</div>;
+  if (me === undefined) return <ShellSkeleton />;
   if (!me && blocked) return <Blocked message={blocked} />;
   if (!me) { if (typeof window !== "undefined") location.assign("/login"); return null; }
 
@@ -43,8 +43,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
       {NAV.filter((n) => n.roles.includes(me.role)).map((n) => {
         const active = n.href === "/" ? pathname === "/" : pathname.startsWith(n.href);
         return (
-          <Link key={n.href} href={n.href} className={cn("flex items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-surface-2", active && "bg-surface-2 font-medium text-primary")}>
-            <n.icon className="size-4" />{n.label}
+          <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={cn("flex h-10 items-center gap-3 rounded-[10px] px-3 text-sm transition-colors duration-150", active ? "bg-bg font-medium text-text shadow-card" : "text-muted hover:bg-surface-2 hover:text-text")}>
+            <n.icon className={cn("size-4", active && "text-primary")} />{n.label}
           </Link>
         );
       })}
@@ -52,8 +52,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   );
   return (
     <Ctx.Provider value={me}>
-      <div className="grid min-h-dvh lg:grid-cols-[248px_1fr]">
-        <aside className={cn("flex-col gap-4 border-r border-border bg-surface p-4 lg:flex", open ? "flex" : "hidden")}>
+      <div className="grid min-h-dvh lg:grid-cols-[248px_1fr] lg:bg-[linear-gradient(to_right,var(--surface)_248px,var(--border)_248px,var(--border)_249px,transparent_249px)]">
+        <aside className={cn("flex-col gap-4 border-r border-border bg-surface p-4 lg:sticky lg:top-0 lg:flex lg:h-dvh", open ? "flex" : "hidden")}>
           <Brand me={me} />
           {me.memberships.length > 1 && (
             <NativeSelect aria-label="Consultancy" value={me.consultancy.id} onChange={(e) => switchTo(e.target.value)}>
@@ -61,8 +61,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </NativeSelect>
           )}
           {nav}
-          <div className="mt-auto border-t border-border pt-3 text-xs text-muted">
-            <p className="font-medium text-text">{me.first_name} {me.last_name}</p>
+          <div className="mt-auto rounded-[14px] border border-border bg-bg p-3 text-xs text-muted">
+            <p className="text-sm font-medium text-text">{me.first_name} {me.last_name}</p>
             <p className="capitalize">{me.role_label}</p>
             <Button size="sm" variant="ghost" className="mt-2 px-0" onClick={async () => { await api("/api/auth/logout", { method: "POST" }); location.assign("/login"); }}><LogOut /> Sign out</Button>
           </div>
@@ -72,7 +72,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <Button size="icon" variant="ghost" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}><Menu /></Button>
             <Brand me={me} />
           </header>
-          <main className="w-full max-w-6xl flex-1 p-4 md:p-6">{children}</main>
+          <main className="mx-auto w-full max-w-6xl flex-1 animate-fade-in p-4 md:p-6 lg:p-10">{children}</main>
           <Footer />
         </div>
       </div>
@@ -86,9 +86,9 @@ function Brand({ me }: { me: Me }) {
       {me.consultancy.logo_url
         // eslint-disable-next-line @next/next/no-img-element
         ? <img src={me.consultancy.logo_url} alt="" className="size-8 rounded object-contain" />
-        : <span className="grid size-8 place-items-center rounded bg-primary-soft text-primary"><Building2 className="size-4" /></span>}
+        : <BrandMark />}
       <div className="min-w-0 leading-tight">
-        <p className="truncate text-sm font-semibold">{me.consultancy.name}</p>
+        <p className="truncate font-display text-base font-semibold tracking-tight">{me.consultancy.name}</p>
         <p className="text-xs text-muted">InterviewReady partner</p>
       </div>
     </div>
@@ -108,4 +108,17 @@ function Blocked({ message }: { message: string }) {
 
 function Footer() {
   return <footer className="border-t border-border px-4 py-3 text-center text-xs text-muted md:px-6">{DISCLOSURE}</footer>;
+}
+
+/** While the session loads: the portal's own shape, shimmering. */
+function ShellSkeleton() {
+  return (
+    <div className="grid min-h-dvh lg:grid-cols-[248px_1fr]">
+      <aside className="hidden flex-col gap-2 border-r border-border bg-surface p-4 lg:flex" aria-hidden>
+        <Skeleton className="mb-6 h-9 w-44" />
+        {Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-9 w-full rounded-[10px]" />)}
+      </aside>
+      <main className="p-4 md:p-6 lg:p-10"><SkeletonPage label="Loading the portal" /></main>
+    </div>
+  );
 }

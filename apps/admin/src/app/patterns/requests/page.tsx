@@ -1,6 +1,7 @@
 "use client";
+import { Route } from "lucide-react";
 import * as React from "react";
-import { Badge, Button, useToast } from "@repo/ui";
+import { Badge, Button, useToast, SkeletonTable, EmptyState, PageHeader, TableFrame } from "@repo/ui";
 import { admin, ApiError } from "@/lib/api";
 import { date } from "@/lib/format";
 
@@ -14,13 +15,13 @@ export default function Requests() {
     try { setRows((await admin<{ data: any[] }>(`patterns/requests/${r.public_id}`, { method: "POST", body: { status, response_note: note || null } })).data); }
     catch (e) { toast({ title: (e as ApiError).message }); }
   };
-  if (!rows) return <p className="text-muted">Loading…</p>;
+  if (!rows) return <SkeletonTable />;
   return (
     <div className="flex max-w-5xl flex-col gap-4">
-      <div><h1 className="text-2xl font-semibold">Students' university requests</h1><p className="text-sm text-muted">Verify the university's guidance (or counsellor input), configure its pattern, then mark the request available.</p></div>
-      {!rows.length ? <p className="text-muted">No requests.</p> : (
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs uppercase text-muted"><tr><th className="p-2">University</th><th>Demand</th><th>Student says</th><th>Requested</th><th>Status</th><th /></tr></thead>
+      <PageHeader title="Students' university requests" lead="Verify the university's guidance (or counsellor input), configure its pattern, then mark the request available." />
+      {!rows.length ? <EmptyState icon={Route} title="No requests" body="When a student asks for a university's interview pattern, it appears here." /> : (
+        <TableFrame><table className="w-full text-sm">
+          <thead className="text-left text-xs text-muted"><tr><th className="p-2">University</th><th>Demand</th><th>Student says</th><th>Requested</th><th>Status</th><th /></tr></thead>
           <tbody className="divide-y divide-border">{rows.map((r) => (
             <tr key={r.public_id}>
               <td className="p-2">{r.matched_university ?? r.university_name}{r.notes && <span className="block text-xs text-muted">{r.notes}</span>}</td>
@@ -33,7 +34,7 @@ export default function Requests() {
               </td>
             </tr>
           ))}</tbody>
-        </table>
+        </table></TableFrame>
       )}
     </div>
   );

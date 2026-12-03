@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
-import { Banner, Button, Card, Field, Input } from "@repo/ui";
+import { Banner, Button, Field, Input, AuthFrame } from "@repo/ui";
 import { api, ApiError } from "@/lib/api";
 import { Qr } from "@/components/qr";
 
@@ -35,10 +35,9 @@ function LoginForm() {
   };
 
   return (
-    <div className="grid min-h-[calc(100dvh-49px)] place-items-center p-4">
-      <Card className="w-full max-w-sm p-6">
-        <p className="text-xs font-medium uppercase tracking-wide text-primary">InterviewReady for consultancies</p>
-        <h1 className="mb-4 mt-1 text-xl font-semibold">{step ? "Authenticator code" : "Sign in"}</h1>
+    <AuthFrame suffix="Partner" statement="See how your students are preparing" detail="Scores, reports and practice history, for the students who chose to share them with you.">
+        <p className="text-xs font-medium text-primary">InterviewReady for consultancies</p>
+        <h1 className="mb-6 mt-1 text-3xl font-semibold">{step ? "Authenticator code" : "Sign in"}</h1>
         <form onSubmit={submit} className="flex flex-col gap-4">
           {err && <Banner tone="danger">{err}</Banner>}
           {!step ? (
@@ -61,7 +60,6 @@ function LoginForm() {
           <Button type="submit" loading={busy} disabled={!!step && code.length !== 6}>{step ? "Verify" : "Continue"}</Button>
           {!step && <p className="text-xs text-muted">Access is by invitation from your consultancy&apos;s owner or from InterviewReady.</p>}
         </form>
-      </Card>
-    </div>
+    </AuthFrame>
   );
 }

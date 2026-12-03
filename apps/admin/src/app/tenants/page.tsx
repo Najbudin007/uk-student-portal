@@ -1,7 +1,8 @@
 "use client";
+import { Building2 } from "lucide-react";
 import * as React from "react";
 import Link from "next/link";
-import { Badge, Banner, Button, Card, Field, Input, cn, useToast } from "@repo/ui";
+import { Badge, Banner, Button, Card, Field, Input, cn, useToast, SkeletonTable, EmptyState, PageHeader, TableFrame } from "@repo/ui";
 import { admin, ApiError } from "@/lib/api";
 import { money } from "@/lib/format";
 
@@ -25,10 +26,8 @@ export default function Tenants() {
   };
   return (
     <div className="flex max-w-6xl flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div><h1 className="text-2xl font-semibold">Consultancies</h1><p className="text-sm text-muted">Each consultancy is a tenant with its own students. Students join with the consultancy's code and their consent.</p></div>
-        <Button onClick={() => setAdding((a) => !a)}>Add consultancy</Button>
-      </div>
+      <PageHeader title="Consultancies" lead="Each consultancy is a tenant with its own students. Students join with the consultancy's code and their consent."
+        actions={<><Button onClick={() => setAdding((a) => !a)}>Add consultancy</Button></>} />
       {err && <Banner tone="danger">{err}</Banner>}
       {adding && (
         <Card className="grid gap-3 p-5 sm:grid-cols-3">
@@ -41,12 +40,12 @@ export default function Tenants() {
       <div className="flex flex-wrap gap-2">
         <Input className="max-w-xs" placeholder="Search by name" value={q} onChange={(e) => setQ(e.target.value)} />
         {["", "under_review", "approved", "suspended", "rejected"].map((s) => (
-          <button key={s} onClick={() => setStatus(s)} className={cn("rounded-md px-3 py-1.5 text-sm", status === s ? "bg-primary-soft text-primary" : "hover:bg-surface")}>{s ? s.replace("_", " ") : "All"}</button>
+          <button key={s} onClick={() => setStatus(s)} className={cn("rounded-full px-3.5 py-1.5 font-medium transition-colors text-sm", status === s ? "bg-primary text-primary-fg" : "text-muted hover:text-text")}>{s ? s.replace("_", " ") : "All"}</button>
         ))}
       </div>
-      {!rows ? <p className="text-muted">Loading…</p> : !rows.length ? <p className="text-muted">No consultancies yet.</p> : (
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs uppercase text-muted"><tr><th className="p-2">Consultancy</th><th>Status</th><th>Code</th><th>Active students</th><th>Interviews</th><th>Revenue (all time)</th></tr></thead>
+      {!rows ? <SkeletonTable /> : !rows.length ? <EmptyState icon={Building2} title="No consultancies yet" body="Add a consultancy to give it a portal and an invite code for its students." /> : (
+        <TableFrame><table className="w-full text-sm">
+          <thead className="text-left text-xs text-muted"><tr><th className="p-2">Consultancy</th><th>Status</th><th>Code</th><th>Active students</th><th>Interviews</th><th>Revenue (all time)</th></tr></thead>
           <tbody className="divide-y divide-border">{rows.map((c) => (
             <tr key={c.id} className="hover:bg-surface">
               <td className="p-2"><Link href={`/tenants/${c.id}`} className="font-medium text-primary hover:underline">{c.name}</Link><span className="block text-xs text-muted">{c.city}</span></td>
@@ -55,7 +54,7 @@ export default function Tenants() {
               <td className="tabular-nums">{money(Number(c.revenue_minor))}</td>
             </tr>
           ))}</tbody>
-        </table>
+        </table></TableFrame>
       )}
     </div>
   );

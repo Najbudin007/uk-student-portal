@@ -2,8 +2,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, Camera, Check, CheckCircle2, Mic, RefreshCw, Volume2, AlertTriangle, Loader2, Wallet, ShieldCheck } from "lucide-react";
-import { Banner, Button, Card, Checkbox, Field, Input, NativeSelect, Segmented, Switch, Textarea, cn } from "@repo/ui";
+import { ArrowLeft, ArrowRight, Camera, Check, CheckCircle2, Mic, RefreshCw, Volume2, AlertTriangle, Wallet, ShieldCheck } from "lucide-react";
+import { Banner, Button, Card, Checkbox, Field, Input, NativeSelect, Segmented, Switch, Textarea, cn, Skeleton, SkeletonText, SkeletonList, LoadingRegion, PageHeader } from "@repo/ui";
 import { SignInGate } from "@/components/domain";
 import { CameraTile, LevelMeter, TypeIcon } from "@/components/interview/ui";
 import { createSession, getTemplates, getUniversities, requestUniversity } from "@/lib/interview/client";
@@ -131,28 +131,31 @@ function Wizard() {
   };
 
   if (loadErr) return <div className="container-page max-w-3xl py-10"><Banner tone="danger" title="We couldn't load interview options">{loadErr}</Banner></div>;
-  if (!universities) return <div className="container-page flex min-h-60 items-center justify-center text-muted"><Loader2 className="mr-2 size-5 animate-spin" />Loading…</div>;
+  if (!universities) return <div className="container-page flex max-w-3xl flex-col gap-6 py-6 sm:py-10"><LoadingRegion label="Loading the interview setup"><div className="flex flex-col gap-6"><Skeleton className="h-2 w-full rounded-full" /><Skeleton className="h-9 w-72 max-w-full" /><SkeletonText lines={2} /><div className="grid gap-3 sm:grid-cols-2"><Skeleton className="h-28 rounded-[16px]" /><Skeleton className="h-28 rounded-[16px]" /></div></div></LoadingRegion></div>;
 
   return (
-    <div ref={top} className="container-page max-w-4xl scroll-mt-20 py-6 sm:py-10">
-      <div className="mb-6">
-        <p className="text-sm font-medium text-primary">Step {step + 1} of {STEPS.length} · {STEPS[step]}</p>
-        <h1 className="text-2xl font-semibold sm:text-3xl">{["Which university, and which interview?", "Tell us what's in your application", "Check your camera and microphone", "Before you start"][step]}</h1>
-      </div>
-      <ol className="mb-8 grid grid-cols-4 gap-2" aria-label="Progress">
-        {STEPS.map((s, i) => (
-          <li key={s} className="flex flex-col gap-1.5">
-            <span className={cn("h-1.5 rounded-full", i < step ? "bg-primary" : i === step ? "bg-primary/60" : "bg-border")} />
-            <span className={cn("hidden text-xs font-medium sm:block", i === step ? "text-text" : "text-muted")} aria-current={i === step ? "step" : undefined}>{i + 1}. {s}</span>
-          </li>
-        ))}
-      </ol>
+    <div ref={top} className="container-page max-w-4xl scroll-mt-20 py-6 sm:py-8">
+      <PageHeader className="mb-8" meta={<>Step {step + 1} of {STEPS.length} · {STEPS[step]}</>}
+        title={["Which university, and which interview?", "Tell us what's in your application", "Check your camera and microphone", "Before you start"][step]}>
+        <ol className="flex items-center gap-2" aria-label="Progress">
+          {STEPS.map((s, i) => (
+            <li key={s} className="flex flex-1 items-center gap-2 last:flex-none" aria-current={i === step ? "step" : undefined}>
+              <span className={cn("grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold tabular-nums transition-colors duration-200",
+                i < step ? "bg-primary text-primary-fg" : i === step ? "bg-[#0e1736] text-highlight ring-4 ring-primary-soft" : "border border-border bg-bg text-muted")}>
+                {i < step ? <Check className="size-4" strokeWidth={3} /> : i + 1}
+              </span>
+              <span className={cn("hidden whitespace-nowrap text-sm md:block", i === step ? "font-medium text-text" : "text-muted")}>{s}</span>
+              {i < STEPS.length - 1 && <span className={cn("h-0.5 min-w-4 flex-1 rounded-full transition-colors duration-300", i < step ? "bg-primary" : "bg-border")} />}
+            </li>
+          ))}
+        </ol>
+      </PageHeader>
 
       {step === 0 && (
         <div className="flex flex-col gap-8">
           <StepUniversity universities={universities} value={uni} onChange={chooseUniversity} />
           {uni && (!templates || !meta
-            ? <p className="flex items-center gap-2 text-muted"><Loader2 className="size-4 animate-spin" />Loading interviews…</p>
+            ? <SkeletonList rows={3} label="Loading interviews" />
             : <StepTemplate templates={templates} meta={meta} value={templateId} onChange={setTemplateId} onNext={() => go(1)} />)}
         </div>
       )}
@@ -163,7 +166,7 @@ function Wizard() {
       {step === 2 && <StepDevices voiceOn={voiceOn} setVoiceOn={setVoiceOn} onBack={() => go(1)} onNext={() => go(3)} />}
       {step === 3 && t && meta && (
         <div className="flex flex-col gap-6">
-          <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+          <Card className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center">
             <span className="grid size-12 shrink-0 place-items-center rounded-[12px] bg-primary-soft text-primary"><TypeIcon format={t.format} type={t.interview_type} className="size-6" /></span>
             <div className="flex-1">
               <p className="font-semibold">{t.name}</p>
@@ -172,7 +175,7 @@ function Wizard() {
             <Button variant="ghost" size="sm" onClick={() => go(0)}>Change</Button>
           </Card>
           <section>
-            <h2 className="mb-3 font-semibold">The rules (the same as the real interview)</h2>
+            <h2 className="mb-4 text-xl font-semibold">The rules (the same as the real interview)</h2>
             <ul className="flex flex-col gap-3">
               {[
                 t.id_check ? "You'll show your passport (or any photo ID) to the camera first. That image is never recorded or uploaded." : "There's no ID check in this interview.",
@@ -184,12 +187,12 @@ function Wizard() {
             </ul>
           </section>
           <section>
-            <h2 className="mb-2 font-semibold">Mode</h2>
+            <h2 className="mb-3 text-xl font-semibold">Mode</h2>
             <Segmented label="Interview mode" value={mode} onChange={setMode}
               options={[{ value: "real_conditions", label: "Real conditions" }, { value: "practice", label: "Practice (re-record up to 2 times)" }]} />
             <p className="mt-2 text-sm text-muted">{mode === "real_conditions" ? "One attempt per question, no going back, like the real interview." : "Review each answer and record it again if you want. Your report says practice mode was used."}</p>
           </section>
-          <Card className="flex flex-col gap-3 p-5">
+          <Card className="flex flex-col gap-3 p-6">
             <p className="flex items-center gap-2 font-semibold"><ShieldCheck className="size-5 text-primary" />Your recordings</p>
             <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-muted">
               <li>Each answer is recorded (video and sound, or sound only without a camera) and stored privately for you to replay.</li>
@@ -231,19 +234,19 @@ function StepUniversity({ universities, value, onChange }: { universities: Unive
   const shown = universities.filter((u) => `${u.name} ${u.short_name ?? ""} ${u.former_names.join(" ")}`.toLowerCase().includes(q.trim().toLowerCase()));
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="font-semibold">Your university</h2>
+      <h2 className="text-xl font-semibold">Your university</h2>
       <p className="text-sm text-muted">Each university runs its interview differently. Choose yours to practise its format; we only show formats our team has checked against the university's guidance.</p>
       {universities.length > 6 && <Input placeholder="Search universities" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search universities" />}
       <div className="grid gap-2 sm:grid-cols-2">
         {shown.map((u) => (
           <button key={u.id} type="button" onClick={() => onChange(u.id)} aria-pressed={value === u.id}
-            className={cn("flex flex-col rounded-[12px] border p-3 text-left", value === u.id ? "border-primary bg-primary-soft/50 ring-1 ring-primary" : "border-border hover:bg-surface")}>
+            className={cn("flex flex-col rounded-[16px] border p-4 text-left transition-[border-color,transform,box-shadow] duration-200 ease-out", value === u.id ? "border-primary bg-primary-soft/60 shadow-card ring-2 ring-primary/30" : "border-border bg-bg shadow-card hover:-translate-y-0.5 hover:border-primary/40")}>
             <span className="font-medium">{u.name}</span>
             <span className="text-xs text-muted">{u.city}{u.former_names.length ? ` · formerly ${u.former_names[0]}` : ""}</span>
           </button>
         ))}
         <button type="button" onClick={() => onChange("other")} aria-pressed={value === "other"}
-          className={cn("flex flex-col rounded-[12px] border border-dashed p-3 text-left", value === "other" ? "border-primary bg-primary-soft/50 ring-1 ring-primary" : "border-border hover:bg-surface")}>
+          className={cn("flex flex-col rounded-[16px] border border-dashed p-4 text-left transition-[border-color,transform,box-shadow] duration-200 ease-out", value === "other" ? "border-primary bg-primary-soft/60 shadow-card ring-2 ring-primary/30" : "border-border bg-bg shadow-card hover:-translate-y-0.5 hover:border-primary/40")}>
           <span className="font-medium">My university isn't listed</span>
           <span className="text-xs text-muted">Practise a general interview, and ask us to add yours</span>
         </button>
@@ -301,11 +304,11 @@ function StepTemplate({ templates, meta, value, onChange, onNext }: {
       </Banner>
       {groups.filter(([, ts]) => ts.length).map(([title, ts]) => (
         <section key={title}>
-          <h2 className="mb-3 font-semibold">{title}</h2>
+          <h2 className="mb-3 text-xl font-semibold">{title}</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             {ts.map((t) => (
               <button key={t.public_id} type="button" onClick={() => onChange(t.public_id)} aria-pressed={value === t.public_id}
-                className={cn("flex flex-col gap-2 rounded-[14px] border p-5 text-left transition-colors", value === t.public_id ? "border-primary bg-primary-soft/50 ring-1 ring-primary" : "border-border hover:bg-surface")}>
+                className={cn("flex flex-col gap-2 rounded-[18px] border p-5 text-left transition-[border-color,transform,box-shadow] duration-200 ease-out", value === t.public_id ? "border-primary bg-primary-soft/60 shadow-card ring-2 ring-primary/30" : "border-border bg-bg shadow-card hover:-translate-y-0.5 hover:border-primary/40")}>
                 <span className="flex items-center gap-2">
                   <TypeIcon format={t.format} type={t.interview_type} className={cn("size-5", value === t.public_id ? "text-primary" : "text-muted")} />
                   <span className="font-semibold">{t.name}</span>
@@ -373,7 +376,7 @@ function StepApplication({ profiles, profile: p, setProfile, errors, onBack, onN
         <div className="grid gap-3 sm:grid-cols-2">
           {([["undergraduate", "Bachelor's degree", "BSc, BA, BEng, LLB…"], ["postgraduate", "Master's degree", "MSc, MA, MBA, LLM…"]] as const).map(([v, l, d]) => (
             <button key={v} type="button" onClick={() => set("level", v)} aria-pressed={p.level === v}
-              className={cn("flex flex-col rounded-[12px] border p-4 text-left", p.level === v ? "border-primary bg-primary-soft/50 ring-1 ring-primary" : "border-border hover:bg-surface")}>
+              className={cn("flex flex-col rounded-[16px] border p-4 text-left transition-[border-color,transform,box-shadow] duration-200 ease-out", p.level === v ? "border-primary bg-primary-soft/60 shadow-card ring-2 ring-primary/30" : "border-border bg-bg shadow-card hover:-translate-y-0.5 hover:border-primary/40")}>
               <span className="font-semibold">{l}</span><span className="text-sm text-muted">{d}</span>
             </button>
           ))}
@@ -457,7 +460,7 @@ function StepApplication({ profiles, profile: p, setProfile, errors, onBack, onN
 
 function FormSection({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <fieldset className="flex flex-col gap-4 rounded-[16px] border border-border p-4 sm:p-6">
+    <fieldset className="flex flex-col gap-4 rounded-[20px] border border-border bg-bg p-5 shadow-card sm:p-7">
       <legend className="px-1 text-base font-semibold">{title}</legend>
       {children}
     </fieldset>

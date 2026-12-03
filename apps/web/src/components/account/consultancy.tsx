@@ -32,7 +32,7 @@ export function ConsultancySection({ initialCode }: { initialCode?: string }) {
 
   if (link === undefined) return null;
   return (
-    <Card className="flex flex-col gap-4 p-5">
+    <Card className="flex flex-col gap-4 p-6 sm:p-7">
       <p className="flex items-center gap-2 font-semibold"><Building2 className="size-5 text-primary" />Your consultancy</p>
       {/* An invite for a different consultancy than the current one offers a switch (one active link, D-1). */}
       {link && !(found && found.id !== link.id) ? (

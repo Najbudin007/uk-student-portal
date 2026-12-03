@@ -30,7 +30,7 @@ export function IllustrationInterview(p: IllustrationProps) {
   return (
     <Svg viewBox="0 0 480 300" {...p}>
       <circle cx="250" cy="150" r="138" fill="var(--primary-soft)" />
-      <circle cx="404" cy="62" r="40" fill="var(--ai-soft)" />
+      <circle cx="404" cy="62" r="40" fill="var(--primary-soft)" />
       <ellipse cx="240" cy="282" rx="170" ry="9" fill="var(--surface-2)" />
       {/* laptop */}
       <rect x="110" y="70" width="260" height="172" rx="14" fill="var(--bg)" stroke="var(--border)" strokeWidth="2" />
@@ -47,10 +47,10 @@ export function IllustrationInterview(p: IllustrationProps) {
       <rect x="34" y="34" width="128" height="58" rx="14" fill="var(--bg)" stroke="var(--border)" strokeWidth="2" />
       <path d="M130,90 L142,106 L146,90" fill="var(--bg)" stroke="var(--border)" strokeWidth="2" strokeLinejoin="round" />
       <rect x="128" y="88" width="20" height="4" fill="var(--bg)" />
-      <circle cx="56" cy="63" r="11" fill="var(--ai)" />
+      <circle cx="56" cy="63" r="11" fill="var(--primary)" />
       <path d="M52.5,60 q0,-4 3.5,-4 q3.5,0 3.5,3.5 q0,2.5 -3.5,3.5 v2" stroke="var(--bg)" strokeWidth="2.4" strokeLinecap="round" fill="none" />
       <circle cx="56" cy="69.5" r="1.4" fill="var(--bg)" />
-      <rect x="74" y="54" width="72" height="7" rx="3.5" fill="var(--ai)" opacity=".45" />
+      <rect x="74" y="54" width="72" height="7" rx="3.5" fill="var(--primary)" opacity=".45" />
       <rect x="74" y="67" width="50" height="7" rx="3.5" fill="var(--border)" />
       {/* answer bubble */}
       <rect x="326" y="196" width="128" height="58" rx="14" fill="var(--primary)" />
@@ -62,9 +62,6 @@ export function IllustrationInterview(p: IllustrationProps) {
         return <rect key={i} x={374 + i * 10} y={225 - h / 2} width="5" height={h} rx="2.5" fill="var(--primary-fg)" opacity=".85" />;
       })}
       <Check cx={378} cy={74} r={20} />
-      <circle cx="74" cy="170" r="5" fill="var(--ai)" opacity=".35" />
-      <circle cx="420" cy="150" r="4" fill="var(--primary)" opacity=".35" />
-      <circle cx="96" cy="128" r="3" fill="var(--primary)" opacity=".35" />
     </Svg>
   );
 }
@@ -81,8 +78,6 @@ export function IllustrationSignIn(p: IllustrationProps) {
       <rect x="80" y="84" width="40" height="5" rx="2.5" fill="var(--border)" />
       <rect x="80" y="94" width="28" height="5" rx="2.5" fill="var(--border)" />
       <Check cx={62} cy={100} r={15} />
-      <circle cx="152" cy="30" r="4" fill="var(--ai)" opacity=".5" />
-      <circle cx="160" cy="104" r="3" fill="var(--primary)" opacity=".4" />
     </Svg>
   );
 }
@@ -97,9 +92,7 @@ export function IllustrationProgress(p: IllustrationProps) {
       <rect x="62" y="66" width="28" height="37" rx="4" fill="var(--primary)" opacity=".55" />
       <rect x="90" y="50" width="28" height="53" rx="4" fill="var(--primary)" />
       <rect x="102" y="16" width="3" height="34" rx="1.5" fill="var(--text)" opacity=".7" />
-      <path d="M105,18 L130,26 L105,34 Z" fill="var(--ai)" />
-      <circle cx="40" cy="40" r="4" fill="var(--ai)" opacity=".4" />
-      <circle cx="136" cy="62" r="3" fill="var(--primary)" opacity=".4" />
+      <path d="M105,18 L130,26 L105,34 Z" fill="var(--primary)" />
     </Svg>
   );
 }
@@ -117,7 +110,7 @@ export function SpotApplication(p: IllustrationProps) {
       <rect x="44" y="58" width="30" height="5" rx="2.5" fill="var(--border)" />
       <rect x="44" y="70" width="18" height="5" rx="2.5" fill="var(--border)" />
       <g transform="rotate(35 88 58)">
-        <rect x="84" y="36" width="8" height="32" rx="2" fill="var(--ai)" />
+        <rect x="84" y="36" width="8" height="32" rx="2" fill="var(--primary)" />
         <path d="M84,68 L88,77 L92,68 Z" fill="var(--text)" opacity=".7" />
       </g>
     </Svg>
@@ -127,14 +120,14 @@ export function SpotApplication(p: IllustrationProps) {
 export function SpotCamera(p: IllustrationProps) {
   return (
     <Svg viewBox="0 0 120 96" {...p}>
-      <circle cx="60" cy="50" r="40" fill="var(--ai-soft)" />
+      <circle cx="60" cy="50" r="40" fill="var(--primary-soft)" />
       <path d="M46,68 h28 l7,14 h-42 Z" fill="var(--border)" />
       <circle cx="60" cy="44" r="24" fill="var(--bg)" stroke="var(--border)" strokeWidth="2" />
       <circle cx="60" cy="44" r="12" fill="var(--primary)" />
       <circle cx="56" cy="40" r="3.5" fill="var(--bg)" opacity=".8" />
       <circle cx="60" cy="24" r="2" fill="var(--danger)" />
-      <path d="M92,36 q6,8 0,16 M99,30 q10,14 0,28" stroke="var(--ai)" strokeWidth="3" strokeLinecap="round" />
-      <path d="M28,36 q-6,8 0,16 M21,30 q-10,14 0,28" stroke="var(--ai)" strokeWidth="3" strokeLinecap="round" opacity=".5" />
+      <path d="M92,36 q6,8 0,16 M99,30 q10,14 0,28" stroke="var(--primary)" strokeWidth="3" strokeLinecap="round" />
+      <path d="M28,36 q-6,8 0,16 M21,30 q-10,14 0,28" stroke="var(--primary)" strokeWidth="3" strokeLinecap="round" opacity=".5" />
     </Svg>
   );
 }
@@ -148,9 +141,9 @@ export function SpotSpeak(p: IllustrationProps) {
       <rect x="64" y="14" width="44" height="30" rx="10" fill="var(--bg)" stroke="var(--border)" strokeWidth="2" />
       <path d="M72,43 L66,54 L80,43" fill="var(--bg)" stroke="var(--border)" strokeWidth="2" strokeLinejoin="round" />
       <rect x="70" y="41" width="12" height="4" fill="var(--bg)" />
-      <circle cx="77" cy="29" r="3.2" fill="var(--ai)" />
-      <circle cx="86" cy="29" r="3.2" fill="var(--ai)" opacity=".7" />
-      <circle cx="95" cy="29" r="3.2" fill="var(--ai)" opacity=".4" />
+      <circle cx="77" cy="29" r="3.2" fill="var(--primary)" />
+      <circle cx="86" cy="29" r="3.2" fill="var(--primary)" opacity=".7" />
+      <circle cx="95" cy="29" r="3.2" fill="var(--primary)" opacity=".4" />
     </Svg>
   );
 }
@@ -158,7 +151,7 @@ export function SpotSpeak(p: IllustrationProps) {
 export function SpotReport(p: IllustrationProps) {
   return (
     <Svg viewBox="0 0 120 96" {...p}>
-      <circle cx="60" cy="50" r="40" fill="var(--ai-soft)" />
+      <circle cx="60" cy="50" r="40" fill="var(--primary-soft)" />
       <rect x="32" y="18" width="56" height="66" rx="8" fill="var(--bg)" stroke="var(--border)" strokeWidth="2" />
       <rect x="41" y="28" width="28" height="5" rx="2.5" fill="var(--text)" opacity=".6" />
       <rect x="41" y="38" width="20" height="4" rx="2" fill="var(--border)" />

@@ -2,7 +2,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { AlertTriangle, UserPlus } from "lucide-react";
-import { Badge, Button, Card, EmptyState, IllustrationProgress, ScoreBar, Skeleton, Stat } from "@repo/ui";
+import { Badge, Button, Card, EmptyState, IllustrationProgress, ScoreBar, Skeleton, Stat, PageHeader } from "@repo/ui";
 import { partner } from "@/lib/api";
 import { isRole, useMe } from "@/components/shell";
 import { READINESS, day, name, type Readiness } from "@/lib/labels";
@@ -27,30 +27,27 @@ export default function Dashboard() {
   const total = d.readiness.ready + d.readiness.borderline + d.readiness.not_ready;
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Hello, {me.first_name}</h1>
-        <p className="text-muted">{d.scope === "assigned" ? "Students assigned to you" : `All ${me.consultancy.name} students`} who share their practice with you.</p>
-      </div>
+      <PageHeader title={<>Hello, {me.first_name}</>} lead={<>{d.scope === "assigned" ? "Students assigned to you" : `All ${me.consultancy.name} students`} who share their practice with you.</>} />
 
       {d.students.active === 0 ? (
         <Card className="flex flex-col items-center gap-3 p-8 text-center">
           <IllustrationProgress className="h-28 w-auto" />
-          <h2 className="text-lg font-semibold">{d.scope === "assigned" ? "No students assigned to you yet" : "No students yet"}</h2>
+          <h2 className="text-xl font-semibold">{d.scope === "assigned" ? "No students assigned to you yet" : "No students yet"}</h2>
           <p className="max-w-md text-sm text-muted">{d.scope === "assigned" ? "Your consultancy's owner assigns students to counsellors." : "Share your invite link or code. Students choose what to share with you when they join."}</p>
           {d.scope === "all" && <Button asChild><Link href="/invite"><UserPlus /> Invite students</Link></Button>}
         </Card>
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Card className="p-4"><Stat label="Active students" value={d.students.active} sub={`+${d.students.joined_30d} in 30 days${d.students.left_30d ? ` · ${d.students.left_30d} left` : ""}`} /></Card>
-            <Card className="p-4"><Stat label="Interviews taken" value={d.interviews.taken} sub={`${d.interviews.last_30d} in the last 30 days`} /></Card>
-            <Card className="p-4"><Stat label="Average latest score" value={d.average_score ?? "—"} sub={<span className="inline-flex items-center gap-1"><Badge tone="ai" icon={false}>AI estimate</Badge> of {d.students.evaluated} students</span>} /></Card>
-            <Card className="p-4"><Stat label="Interview-ready" value={total ? `${Math.round((d.readiness.ready / total) * 100)}%` : "—"} sub={`${d.readiness.ready} of ${total} evaluated`} /></Card>
+            <Card className="p-5"><Stat label="Active students" value={d.students.active} sub={`+${d.students.joined_30d} in 30 days${d.students.left_30d ? ` · ${d.students.left_30d} left` : ""}`} /></Card>
+            <Card className="p-5"><Stat label="Interviews taken" value={d.interviews.taken} sub={`${d.interviews.last_30d} in the last 30 days`} /></Card>
+            <Card className="p-5"><Stat label="Average latest score" value={d.average_score ?? "—"} sub={<span className="inline-flex items-center gap-1"><Badge tone="ai" icon={false}>AI estimate</Badge> of {d.students.evaluated} students</span>} /></Card>
+            <Card className="p-5"><Stat label="Interview-ready" value={total ? `${Math.round((d.readiness.ready / total) * 100)}%` : "—"} sub={`${d.readiness.ready} of ${total} evaluated`} /></Card>
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
             <Card className="flex flex-col gap-3 p-5">
-              <h2 className="font-semibold">Readiness (latest interview)</h2>
+              <h2 className="text-xl font-semibold">Readiness (latest interview)</h2>
               {total === 0 ? <p className="text-sm text-muted">No evaluated interviews yet.</p> : (Object.keys(READINESS) as Readiness[]).map((k) => (
                 <ScoreBar key={k} label={READINESS[k].label} value={d.readiness[k]} max={total} display={`${d.readiness[k]} students`} />
               ))}
@@ -66,7 +63,7 @@ export default function Dashboard() {
 
           {isRole(me, "consultancy_owner", "consultancy_counsellor") && (
             <Card className="p-5">
-              <h2 className="mb-3 font-semibold">Latest results</h2>
+              <h2 className="mb-3 text-xl font-semibold">Latest results</h2>
               {d.recent.length === 0 ? <EmptyState title="No evaluated interviews yet" body="Results appear here once a student's interview has been evaluated." /> : (
                 <ul className="divide-y divide-border">
                   {d.recent.map((r) => (

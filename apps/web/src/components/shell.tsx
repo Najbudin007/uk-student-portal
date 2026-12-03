@@ -6,15 +6,15 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { Home, BookOpenCheck, UserRound, ChevronDown, LogOut, Settings, Moon, Sun, Mic, FileText, Wallet } from "lucide-react";
 import {
-  Button, cn, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, Badge,
+  BrandMark, Button, cn, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, Badge,
 } from "@repo/ui";
 import { useStore } from "@/lib/store";
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" className={cn("flex items-center gap-2 font-semibold tracking-tight", className)} aria-label="InterviewReady home">
-      <span className="grid size-8 place-items-center rounded-full bg-primary text-primary-fg"><Mic className="size-4" strokeWidth={2.5} /></span>
-      <span className="hidden text-lg sm:inline">InterviewReady</span>
+    <Link href="/" className={cn("flex items-center gap-2.5 rounded-[10px]", className)} aria-label="InterviewReady home">
+      <BrandMark />
+      <span className="hidden font-display text-lg font-semibold tracking-tight sm:inline">InterviewReady</span>
     </Link>
   );
 }
@@ -39,18 +39,18 @@ export function Header() {
     );
   }
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-bg/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border/70 bg-bg/80 backdrop-blur-md">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-fg">Skip to content</a>
       <div className="container-page flex h-16 items-center gap-2">
         <Logo className="mr-4" />
         <nav aria-label="Main" className="hidden flex-1 items-center gap-1 lg:flex">
           {NAV.map((i) => (
             <Link key={i.href} href={i.href} aria-current={i.match(pathname) ? "page" : undefined}
-              className={cn("inline-flex h-10 items-center rounded-md px-3 text-sm font-medium hover:bg-surface", i.match(pathname) ? "text-primary" : "text-text")}>{i.label}</Link>
+              className={cn("inline-flex h-9 items-center rounded-full px-3.5 text-sm font-medium transition-colors duration-150", i.match(pathname) ? "bg-surface-2 text-text" : "text-muted hover:bg-surface hover:text-text")}>{i.label}</Link>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1">
-          {hydrated && <button className="hidden size-10 place-items-center rounded-md hover:bg-surface sm:grid" aria-label={resolvedTheme === "dark" ? "Switch to light theme" : "Switch to dark theme"} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
+          {hydrated && <button className="hidden size-10 place-items-center rounded-full text-muted transition-colors hover:bg-surface hover:text-text sm:grid" aria-label={resolvedTheme === "dark" ? "Switch to light theme" : "Switch to dark theme"} onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}>
             {resolvedTheme === "dark" ? <Sun className="size-5" /> : <Moon className="size-5" />}
           </button>}
           {hydrated && user ? (
@@ -102,8 +102,8 @@ export function BottomTabs() {
           const active = t.match(pathname);
           return (
             <li key={t.label}>
-              <Link href={t.href} aria-current={active ? "page" : undefined} className={cn("relative flex h-16 flex-col items-center justify-center gap-0.5 text-xs font-medium", active ? "text-primary" : "text-muted")}>
-                <t.icon className="size-6" strokeWidth={active ? 2.25 : 1.75} />
+              <Link href={t.href} aria-current={active ? "page" : undefined} className={cn("relative flex h-16 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors", active ? "text-text" : "text-muted")}>
+                <span className={cn("grid h-7 w-12 place-items-center rounded-full transition-colors duration-150", active && "bg-highlight text-highlight-fg")}><t.icon className="size-5" strokeWidth={active ? 2.25 : 1.75} /></span>
                 {t.label}
               </Link>
             </li>
@@ -116,31 +116,49 @@ export function BottomTabs() {
 
 export function Footer() {
   const pathname = usePathname();
+  const { user, hydrated } = useStore();
   if (/^\/interviews\/[^/]+\/room/.test(pathname)) return null;
-  const links = [
-    ["/interviews/new?type=uk_pre_cas_recorded", "Pre-CAS interview"],
-    ["/interviews/new?type=uk_credibility_live", "Credibility interview"],
-    ["/interviews/new?type=uk_ukvi_credibility", "UKVI interview"],
-    ["/interviews/guide", "Interview guide"],
-    ["/how-we-evaluate", "How we evaluate answers"],
-    ["/credits", "Credits"],
+  const columns = [
+    { title: "Practise", links: [
+      ["/interviews/new?type=uk_pre_cas_recorded", "Pre-CAS interview"],
+      ["/interviews/new?type=uk_credibility_live", "Credibility interview"],
+      ["/interviews/new?type=uk_ukvi_credibility", "UKVI interview"],
+    ] },
+    { title: "Learn", links: [["/interviews/guide", "Interview guide"], ["/how-we-evaluate", "How we evaluate answers"]] },
+    { title: "Account", links: [hydrated && user ? ["/dashboard", "Dashboard"] : ["/auth/sign-in", "Sign in"], ["/credits", "Credits"], ["/account", "Settings"]] },
   ] as const;
   return (
-    <footer className="mt-16 border-t border-border pb-24 lg:pb-0">
-      <div className="container-page flex flex-col gap-6 py-10 text-sm">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center gap-3">
-            <Logo />
-            <Badge tone="stale" icon={false}>Beta</Badge>
+    <footer className="dark relative isolate mt-24 overflow-hidden bg-[#0e1736] pb-24 text-text lg:pb-0">
+      {/* Background: the dotted notepad from the hero, fading up, and the wordmark set huge as a watermark. */}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(rgb(255_255_255/0.08)_1.2px,transparent_1.2px)] [background-size:24px_24px] [mask-image:linear-gradient(to_top,black,transparent_70%)]" />
+
+      <div className="container-page flex flex-col gap-14 pb-10 pt-16 sm:pt-20">
+        <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
+          <div className="flex flex-col items-start gap-5">
+            <div className="flex items-center gap-3"><span className="text-white"><Logo /></span><Badge tone="unknown" icon={false}>Beta</Badge></div>
+            <p className="max-w-sm text-lg text-white/70">Mock Pre-CAS, credibility and UKVI interviews, with a report that quotes your own words back to you.</p>
+            <Button asChild className="bg-highlight text-highlight-fg shadow-none hover:bg-highlight/90"><Link href="/interviews/new"><Mic /> Start a mock interview</Link></Button>
           </div>
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
-            {links.map(([href, label]) => <Link key={href} href={href} className="text-muted hover:text-text">{label}</Link>)}
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+            {columns.map((c) => (
+              <div key={c.title} className="flex flex-col gap-3">
+                <p className="text-sm font-medium text-white">{c.title}</p>
+                <ul className="flex flex-col gap-2.5 text-sm">
+                  {c.links.map(([href, label]) => <li key={href}><Link href={href} className="text-white/60 transition-colors hover:text-white">{label}</Link></li>)}
+                </ul>
+              </div>
+            ))}
           </nav>
         </div>
-        <p className="max-w-4xl text-xs leading-relaxed text-muted">
-          {INDEPENDENCE} InterviewReady is a practice tool. Scores and feedback are AI estimates to help you prepare. They do not predict or guarantee the outcome of any university, Pre-CAS or UKVI interview, admission or visa decision. Visa figures link to GOV.UK and show when we last checked them.
-        </p>
+        <div className="flex flex-col gap-4 border-t border-white/10 pt-8 text-xs leading-relaxed text-white/55 md:flex-row md:items-start md:justify-between md:gap-10">
+          <p className="max-w-3xl">
+            {INDEPENDENCE} InterviewReady is a practice tool. Scores and feedback are AI estimates to help you prepare. They do not predict or guarantee the outcome of any university, Pre-CAS or UKVI interview, admission or visa decision. Visa figures link to GOV.UK and show when we last checked them.
+          </p>
+          <p className="shrink-0">© {new Date().getFullYear()} InterviewReady</p>
+        </div>
       </div>
+      {/* The wordmark set edge to edge as a watermark, cropped by the bottom of the page. */}
+      <p aria-hidden className="pointer-events-none -mb-[0.2em] select-none whitespace-nowrap text-center font-display text-[12.4vw] font-semibold leading-[0.9] tracking-[-0.05em] text-white/[0.05] xl:text-[11rem]">InterviewReady</p>
     </footer>
   );
 }

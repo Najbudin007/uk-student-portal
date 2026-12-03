@@ -3,7 +3,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
-import { Badge, Card, EmptyState, NativeSelect, Skeleton, useToast } from "@repo/ui";
+import { Badge, Card, EmptyState, NativeSelect, useToast, SkeletonPage, PageHeader } from "@repo/ui";
 import { ApiError, partner } from "@/lib/api";
 import { Notes, type Note } from "@/components/notes";
 import { READINESS, day, name, type Readiness } from "@/lib/labels";
@@ -30,16 +30,13 @@ export default function StudentPage() {
     catch (e) { toast({ title: (e as ApiError).message }); }
   };
   if (err) return <EmptyState title="Student not available" body="They may have left your consultancy or stopped sharing, or they aren't assigned to you." />;
-  if (!s) return <Skeleton className="h-64" />;
+  if (!s) return <SkeletonPage label="Loading student" />;
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/students" className="inline-flex items-center gap-1 text-sm text-muted hover:text-text"><ArrowLeft className="size-4" /> Students</Link>
-      <div className="flex flex-wrap items-start gap-4">
-        <div className="flex-1">
-          <h1 className="text-2xl font-semibold">{name(s)}</h1>
-          <p className="text-sm text-muted">Joined {day(s.joined_at)}</p>
-        </div>
+      <PageHeader title={name(s)} lead={<>Joined {day(s.joined_at)}</>}
+        meta={<Link href="/students" className="inline-flex items-center gap-1 hover:text-text"><ArrowLeft className="size-4" /> Students</Link>}
+        actions={<>
         {s.can.assign && (
           <label className="flex flex-col gap-1 text-sm">Counsellor
             <NativeSelect value={s.assigned_member_id ?? ""} onChange={(e) => assign(e.target.value)}>
@@ -47,7 +44,7 @@ export default function StudentPage() {
             </NativeSelect>
           </label>
         )}
-      </div>
+        </>} />
       <Card className="flex flex-wrap gap-x-6 gap-y-2 p-4 text-sm">
         <span className="font-medium">What {s.first_name} shares with you:</span>
         <span>Scores, red flags, feedback and transcripts</span>
@@ -56,7 +53,7 @@ export default function StudentPage() {
       </Card>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">Interviews</h2>
+        <h2 className="text-xl font-semibold">Interviews</h2>
         {s.interviews.length === 0 ? <EmptyState title="No shared interviews yet" body="Interviews appear here once the student practises." /> : (
           <Card className="divide-y divide-border p-0">
             {s.interviews.map((i) => (
@@ -75,7 +72,7 @@ export default function StudentPage() {
       </section>
 
       <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">Notes</h2>
+        <h2 className="text-xl font-semibold">Notes</h2>
         <Notes studentId={id} notes={s.notes} canWrite={s.can.note} onChange={(notes) => setS({ ...s, notes })} />
       </section>
     </div>

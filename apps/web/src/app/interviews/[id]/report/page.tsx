@@ -3,11 +3,11 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
-  AlertTriangle, BadgeCheck, CheckCircle2, ChevronDown, FileText, Flag, Info, Loader2, Mic, Play, Quote, RotateCcw, ShieldAlert, Sparkles, Trash2, Wallet,
+  AlertTriangle, BadgeCheck, CheckCircle2, ChevronDown, FileText, Flag, Info, Mic, Play, Quote, RotateCcw, ShieldAlert, Sparkles, Trash2, Wallet,
 } from "lucide-react";
-import { Banner, Button, Card, DisclaimerNote, cn, useToast } from "@repo/ui";
+import { Banner, Button, Card, DisclaimerNote, cn, useToast, Skeleton, ShimmerText, LoadingRegion, AIBadge, Mark, PageHeader } from "@repo/ui";
 import { SignInGate } from "@/components/domain";
-import { ReadinessPill, daysLeft, formatDate, scoreTone } from "@/components/interview/ui";
+import { ReadinessPill, daysLeft, formatDate, scoreTone, ReadyBar, READY_LINE } from "@/components/interview/ui";
 import { ApiError } from "@/lib/api";
 import {
   deleteRecording, deleteRecordings, deleteSession, flagSession, flagTranscript, getReport, recordingUrl, retryEvaluation,
@@ -35,15 +35,12 @@ function ReportView() {
   }, [r, load]);
 
   if (err) return <div className="container-page max-w-3xl py-10"><Banner tone="danger">{err}</Banner></div>;
-  if (!r) return <div className="container-page flex min-h-60 items-center justify-center text-muted"><Loader2 className="mr-2 size-5 animate-spin" />Loading your report…</div>;
+  if (!r) return <div className="container-page max-w-4xl py-6 sm:py-10"><LoadingRegion label="Loading your report"><div className="flex flex-col gap-6"><Skeleton className="h-4 w-40" /><Skeleton className="h-10 w-80 max-w-full" /><Skeleton className="h-48 w-full rounded-[24px]" /><div className="flex flex-col gap-3 rounded-[16px] border border-border p-5">{[0, 1, 2, 3].map((i) => <div key={i} className="flex flex-col gap-2"><div className="flex justify-between"><Skeleton className="h-4 w-48" /><Skeleton className="h-4 w-8" /></div><Skeleton className="h-1.5 w-full rounded-full" /></div>)}</div></div></LoadingRegion></div>;
 
   return (
     <div className="container-page flex max-w-4xl flex-col gap-8 py-6 sm:py-10">
-      <header className="flex flex-col gap-1">
-        <p className="text-sm text-muted">{TYPE_NAME[r.interview.type]} · {r.interview.template}{r.interview.pattern_version ? ` (v${r.interview.pattern_version})` : ""} · {formatDate(r.ended_at)} · {r.interview.mode === "practice" ? "Practice mode" : "Real conditions"}</p>
-        <h1 className="text-2xl font-semibold sm:text-3xl">Interview report</h1>
-        <p className="text-muted">{r.application.course} · {r.application.university}</p>
-      </header>
+      <PageHeader title="Interview report" lead={`${r.application.course} · ${r.application.university}`}
+        meta={<>{TYPE_NAME[r.interview.type]} · {r.interview.template}{r.interview.pattern_version ? ` (v${r.interview.pattern_version})` : ""} · {formatDate(r.ended_at)} · {r.interview.mode === "practice" ? "Practice mode" : "Real conditions"}</>} />
       <Banner tone="info" title="Practice assessment — not an official university or UKVI result">
         This report shows how prepared you sound in practice. It does not predict or guarantee the result of a real interview, a CAS or a visa.
       </Banner>
@@ -72,7 +69,7 @@ function Pipeline({ r, reload }: { r: Report; reload: () => void }) {
   ];
   return (
     <Card className="flex flex-col gap-4 p-6" role="status">
-      <p className="flex items-center gap-2 text-lg font-semibold"><Loader2 className="size-5 animate-spin text-primary" />Preparing your report</p>
+      <p className="text-lg"><ShimmerText>Preparing your report</ShimmerText></p>
       <p className="text-sm text-muted">This usually takes about a minute. You can leave this page; the report will be in My interviews.</p>
       <ol className="flex flex-col gap-3">
         {steps.map((s) => (
@@ -92,16 +89,20 @@ function Results({ r, reload }: { r: Report; reload: () => void }) {
   const band = READINESS[e.readiness];
   return (
     <>
-      <section className="grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
-        <div className="flex flex-col gap-2">
-          <ReadinessPill readiness={e.readiness} className="self-start text-sm" />
+      <section className="grid gap-6 rounded-[24px] border border-border bg-surface p-6 sm:grid-cols-[auto_1fr] sm:gap-10 sm:p-8">
+        <div className="flex flex-col gap-3 sm:min-w-52">
+          <p className="flex items-baseline gap-2">
+            <span className={cn("font-display text-7xl font-semibold leading-none tracking-tight tabular-nums", scoreTone(e.overall_score))}>{e.overall_score}</span>
+            <span className="text-sm text-muted">/ 100</span>
+          </p>
+          <ReadyBar value={e.overall_score} />
+          <p className="text-xs text-muted">Practice score. The line marks {READY_LINE}, interview-ready</p>
+        </div>
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center gap-2"><ReadinessPill readiness={e.readiness} className="text-sm" /><AIBadge>AI estimate</AIBadge></div>
           <p className="text-lg">{band.body}</p>
           {e.summary && <p className="text-muted">{e.summary}</p>}
           {e.reviewed_by_team && <p className="flex items-center gap-1.5 text-sm font-medium text-success"><BadgeCheck className="size-4" />Reviewed by our team{e.review_comment ? `: ${e.review_comment}` : ""}</p>}
-        </div>
-        <div className="text-center">
-          <p className={cn("text-5xl font-semibold tabular-nums", scoreTone(e.overall_score))}>{e.overall_score}</p>
-          <p className="text-xs text-muted">practice score / 100</p>
         </div>
       </section>
 
@@ -158,7 +159,7 @@ function FullResults({ r, reload }: { r: Report; reload: () => void }) {
                 <span className="flex-1 font-medium">{c.label}{c.weight ? <span className="ml-2 text-xs text-muted">{Math.round(c.weight * 100)}% of score</span> : null}</span>
                 <span className={cn("w-10 text-right text-lg font-semibold tabular-nums", scoreTone(c.score))}>{c.score ?? "—"}</span>
               </div>
-              <div className="h-1.5 rounded-full bg-surface-2"><div className={cn("h-full rounded-full", (c.score ?? 0) >= 75 ? "bg-success" : (c.score ?? 0) >= 55 ? "bg-warning" : "bg-danger")} style={{ width: `${c.score ?? 0}%` }} /></div>
+              <ReadyBar value={c.score} />
               {c.reason && <p className="text-sm text-muted">{c.reason}</p>}
               {c.reviewed && <p className="text-xs text-success">Corrected by our team (AI score {c.ai_score})</p>}
             </div>
@@ -171,9 +172,9 @@ function FullResults({ r, reload }: { r: Report; reload: () => void }) {
           <h2 className="mb-3 flex items-center gap-2 text-xl font-semibold"><ShieldAlert className="size-5 text-danger" />Red flags to fix first</h2>
           <div className="flex flex-col gap-3">
             {e.red_flags.map((f, i) => (
-              <Card key={i} className={cn("flex flex-col gap-1 border-l-4 p-4", f.severity === "high" ? "border-l-danger" : "border-l-warning")}>
+              <Card key={i} className={cn("flex flex-col gap-2 border-l-4 p-5", f.severity === "high" ? "border-l-danger" : "border-l-warning")}>
                 <p className="font-medium">{f.text ?? f.explanation}</p>
-                <p className="flex items-start gap-1.5 text-sm text-muted"><Quote className="mt-0.5 size-3.5 shrink-0" />“{f.evidence}”</p>
+                <p className="flex items-start gap-2 text-muted"><Quote className="mt-1 size-3.5 shrink-0" /><span><Mark>“{f.evidence}”</Mark></span></p>
                 {f.position && <a href={`#q${f.position}`} className="text-sm font-medium text-primary hover:underline">Question {f.position}</a>}
               </Card>
             ))}
@@ -209,7 +210,7 @@ function QuestionCard({ q, sessionId, reload }: { q: ReportQuestion; sessionId: 
       <summary className="flex cursor-pointer list-none items-center gap-3 p-4">
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-2 text-sm font-semibold">{q.position}</span>
         <span className="flex-1">
-          <span className="block font-medium">{q.is_follow_up && <span className="mr-1 text-xs font-semibold uppercase text-ai">Follow-up</span>}{q.text}</span>
+          <span className="block font-medium">{q.is_follow_up && <span className="mr-1 text-xs font-semibold text-ai">Follow-up</span>}{q.text}</span>
           {q.provenance && <span className="text-xs text-muted">{q.provenance.label}</span>}
         </span>
         {f ? <span className={cn("text-lg font-semibold tabular-nums", scoreTone(f.score))}>{f.score}</span> : <span className="text-xs text-muted">{q.answer ? "Not graded" : "Not answered"}</span>}
@@ -219,7 +220,7 @@ function QuestionCard({ q, sessionId, reload }: { q: ReportQuestion; sessionId: 
         <div className="flex flex-col gap-4 border-t border-border p-4">
           {q.transcript ? (
             <div className="flex flex-col gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted">Your answer (transcript)</p>
+              <p className="text-xs font-semibold text-muted">Your answer (transcript)</p>
               <p className="whitespace-pre-wrap rounded-[10px] bg-surface p-3 text-sm">{q.transcript.text || "(no speech detected)"}</p>
               {q.transcript.note && <p className="flex items-start gap-1.5 text-sm text-warning"><Info className="mt-0.5 size-4 shrink-0" />{q.transcript.note}</p>}
               <p className="text-xs text-muted">{q.transcript.word_count} words{q.transcript.words_per_minute ? ` · ${Math.round(q.transcript.words_per_minute)} words per minute` : ""}{q.timed_out ? " · ran out of time" : ""}</p>

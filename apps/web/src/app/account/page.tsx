@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import { Smartphone, Check, Download, Trash2, Info, LogOut, Monitor } from "lucide-react";
-import { Badge, Banner, Button, Card, Checkbox, Dialog, DialogContent, Field, Input, NativeSelect, Tooltip, useToast } from "@repo/ui";
+import { Badge, Banner, Button, Card, Checkbox, Dialog, DialogContent, Field, Input, NativeSelect, Tooltip, useToast, SkeletonList } from "@repo/ui";
 import { PageTitle, SignInGate } from "@/components/domain";
 import { useStore } from "@/lib/store";
 import { ConsultancySection } from "@/components/account/consultancy";
@@ -80,13 +80,13 @@ function Account() {
   };
 
   return (
-    <div className="container-page max-w-3xl">
-      <PageTitle title="Account settings" />
-      <div className="flex flex-col gap-6 pb-10">
+    <div className="container-page max-w-4xl">
+      <PageTitle title="Account settings" sub="Your details, how you sign in, and your data." />
+      <div className="mt-8 flex flex-col gap-6 pb-12">
         {banner && <Banner tone="danger">{banner}</Banner>}
         <ConsultancySection />
-        <Card className="p-5">
-          <h2 className="mb-3 text-lg font-semibold">Sign-in methods</h2>
+        <Card className="p-6 sm:p-7">
+          <h2 className="mb-4 text-xl font-semibold">Sign-in methods</h2>
           <ul className="flex flex-col divide-y divide-border">
             <li className="flex flex-wrap items-center gap-3 py-3">
               <Smartphone className="size-5 text-muted" />
@@ -110,9 +110,9 @@ function Account() {
 
         <Details />
 
-        <Card className="p-5">
-          <h2 className="mb-3 text-lg font-semibold">Devices</h2>
-          {sessions === null ? <p className="text-sm text-muted">Loading…</p> : (
+        <Card className="p-6 sm:p-7">
+          <h2 className="mb-4 text-xl font-semibold">Devices</h2>
+          {sessions === null ? <SkeletonList rows={2} label="Loading your devices" /> : (
             <ul className="flex flex-col divide-y divide-border text-sm">
               {sessions.map((d) => (
                 <li key={d.id} className="flex items-center gap-3 py-3">
@@ -127,8 +127,8 @@ function Account() {
           <Button variant="secondary" size="sm" className="mt-2" onClick={async () => { await s.signOut({ allDevices: true }); window.location.assign("/"); }}><LogOut /> Sign out of all devices</Button>
         </Card>
 
-        <Card className="p-5">
-          <h2 className="mb-3 text-lg font-semibold">Your data</h2>
+        <Card className="p-6 sm:p-7">
+          <h2 className="mb-4 text-xl font-semibold">Your data</h2>
           <p className="mb-3 flex items-start gap-2 text-sm text-muted"><Info className="mt-0.5 size-4 shrink-0" />You own your data. Download a copy at any time, or delete your account.</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" onClick={download}><Download /> Download my data</Button>
@@ -184,8 +184,8 @@ function Details() {
   };
 
   return (
-    <Card className="p-5">
-      <h2 className="mb-3 text-lg font-semibold">Personal details</h2>
+    <Card className="p-6 sm:p-7">
+      <h2 className="mb-4 text-xl font-semibold">Personal details</h2>
       {formErr && <Banner tone="danger" className="mb-3">{formErr}</Banner>}
       <form className="grid gap-4 sm:grid-cols-2" onSubmit={save}>
         <Field id="f" label="First name" error={errors.first_name}><Input maxLength={100} value={first} onChange={(e) => setFirst(e.target.value)} /></Field>

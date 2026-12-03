@@ -2,7 +2,7 @@
 import * as React from "react";
 import { useParams } from "next/navigation";
 import { Play, Quote, RotateCcw } from "lucide-react";
-import { Badge, Banner, Button, Card, Field, Input, Switch, Textarea, cn, useToast } from "@repo/ui";
+import { Badge, Banner, Button, Card, Field, Input, Switch, Textarea, cn, useToast, SkeletonPage, PageHeader, TableFrame } from "@repo/ui";
 import { admin, ApiError } from "@/lib/api";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -41,14 +41,12 @@ export default function SessionReview() {
   };
 
   if (err) return <Banner tone="danger">{err}</Banner>;
-  if (!r) return <p className="text-muted">Loading…</p>;
+  if (!r) return <SkeletonPage />;
   const e = r.evaluation;
   return (
     <div className="flex max-w-5xl flex-col gap-6">
-      <header>
-        <h1 className="text-2xl font-semibold">{r.interview.type_name} · {r.student?.first_name} {r.student?.last_name}</h1>
-        <p className="text-sm text-muted">{r.application.course} · {r.application.university} · {r.interview.mode} · ended {r.ended_at && new Date(r.ended_at).toLocaleString("en-GB")}</p>
-      </header>
+      <PageHeader title={<>{r.interview.type_name} · {r.student?.first_name} {r.student?.last_name}</>}
+        lead={<>{r.application.course} · {r.application.university} · {r.interview.mode} · ended {r.ended_at && new Date(r.ended_at).toLocaleString("en-GB")}</>} />
       {r.flag_reason && <Banner tone="warning" title="The student asked for a review">{r.flag_reason}</Banner>}
       {r.pipeline.state === "failed" && (
         <Banner tone="danger" title="Evaluation failed" action={<Button size="sm" onClick={async () => { await admin(`sessions/${id}/retry-evaluation`, { method: "POST" }); toast({ title: "Re-queued" }); load(); }}><RotateCcw /> Re-run</Button>}>
@@ -64,11 +62,11 @@ export default function SessionReview() {
             <span className="ml-auto text-xs text-muted">{e.model} · {e.prompt_version} · rubric {e.rubric.code} v{e.rubric.version} · {e.transcription.provider} {e.transcription.model} · confidence {e.confidence ?? "—"}</span>
           </div>
           {!!e.review_reasons?.length && <div className="flex flex-wrap gap-1">{e.review_reasons.map((x: string) => <Badge key={x} tone="stale" icon={false}>{x.replace(/_/g, " ")}</Badge>)}</div>}
-          <table className="text-sm">
+          <TableFrame><table className="text-sm">
             <tbody>{(e.criteria ?? []).map((c: any) => (
               <tr key={c.key} className="border-t border-border"><td className="py-1.5 pr-3">{c.label}</td><td className="w-14 tabular-nums">{c.score ?? "—"}{c.reviewed && <span className="text-xs text-success"> (AI {c.ai_score})</span>}</td><td className="text-muted">{c.reason}</td></tr>
             ))}</tbody>
-          </table>
+          </table></TableFrame>
           {!!e.reviews?.length && (
             <div className="text-xs text-muted">{e.reviews.map((rv: any, i: number) => <p key={i}>{new Date(rv.created_at).toLocaleString("en-GB")} · {rv.first_name} {rv.last_name}: {rv.reason}</p>)}</div>
           )}
@@ -78,7 +76,7 @@ export default function SessionReview() {
       <section className="flex flex-col gap-3">
         {r.questions.map((q: any) => (
           <Card key={q.session_question_id} className="flex flex-col gap-3 p-5">
-            <p className="font-medium">{q.position}. {q.is_follow_up && <span className="text-xs uppercase text-ai">Follow-up </span>}{q.text}</p>
+            <p className="font-medium">{q.position}. {q.is_follow_up && <span className="text-xs text-ai">Follow-up </span>}{q.text}</p>
             {q.transcript ? (
               <div className="flex flex-col gap-1">
                 <p className={cn("rounded-md bg-surface p-3 text-sm", q.transcript.low_confidence && "border border-warning")}>{q.transcript.text}</p>

@@ -2,8 +2,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2 } from "lucide-react";
-import { Button, OtpInput, Banner } from "@repo/ui";
+import { Button, OtpInput, Banner, ShimmerText } from "@repo/ui";
 import { useStore } from "@/lib/store";
 import { api, ApiError, type ApiUser } from "@/lib/api";
 import { CHALLENGE_KEY, safeReturn, type Challenge } from "../sign-in/sign-in";
@@ -81,7 +80,7 @@ export function VerifyCode() {
 
   if (locked) return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Too many attempts</h1>
+      <h1 className="text-3xl font-semibold">Too many attempts</h1>
       <Banner tone="danger">For your security, sign-in with this number is paused for an hour. You can try again later.</Banner>
       <Button asChild><Link href="/auth/sign-in">Back to sign in</Link></Button>
     </div>
@@ -91,12 +90,12 @@ export function VerifyCode() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">Enter your code</h1>
+        <h1 className="text-3xl font-semibold">Enter your code</h1>
         <p className="mt-1 text-muted">Sent by text to <b className="text-text">{masked || "your phone"}</b> <Link href="/auth/sign-in" className="ml-1 font-medium text-primary hover:underline">Change number</Link></p>
       </div>
       <OtpInput key={errKey} onComplete={verify} error={!!err} disabled={verifying} label="6-digit code" />
       <div aria-live="polite" className="min-h-6 text-sm">
-        {verifying ? <span className="inline-flex items-center gap-2 text-muted"><Loader2 className="size-4 animate-spin" />Checking…</span> : err && <span className="text-danger">{err}</span>}
+        {verifying ? <ShimmerText>Checking…</ShimmerText> : err && <span className="text-danger">{err}</span>}
       </div>
       <div className="flex flex-col gap-2 text-sm">
         {resendIn > 0 ? <span className="text-muted">Resend code in {mm}</span> : (

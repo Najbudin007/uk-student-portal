@@ -14,3 +14,48 @@
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
 }
+
+/* Data tables (docs/spec/10 §2): quiet sentence-case headers on a mist band, hairline rows, a surface step on hover. */
+@layer base {
+  table thead th { font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+  table thead tr { background: var(--surface); }
+  table tbody tr { border-top: 1px solid var(--border); transition: background-color 150ms var(--ease-out); }
+  table tbody tr:hover { background: color-mix(in oklab, var(--surface) 70%, transparent); }
+}
+
+/* Home page motion (docs/spec/10 §2.1 motion). One curve; loops only on "live" things (recording, voice, timer).
+   Everything ends in its final state under prefers-reduced-motion (packages/ui base layer). */
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes wave { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes rec-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes countdown { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 113; } }
+@keyframes pop-in { 0% { opacity: 0; transform: scale(0.6); } 70% { transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+
+@layer components {
+  .enter { animation: rise 800ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+  .float { animation: float-y 7s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+  .wave-bar { transform-origin: center; animation: wave 1.1s ease-in-out infinite; animation-delay: var(--d, 0ms); }
+  .rec-dot { animation: rec-pulse 1.4s ease-in-out infinite; }
+  .countdown { animation: countdown 8s linear infinite; }
+  .grow-x { transform-origin: left; animation: grow-x 1100ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+
+  /* Scroll reveal: children wait until their <InView> container is on screen. */
+  [data-inview] .reveal { opacity: 0; }
+  [data-inview="true"] .reveal { animation: rise 700ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+  [data-inview] .reveal-grow { transform: scaleX(0); transform-origin: left; }
+  [data-inview="true"] .reveal-grow { animation: grow-x 900ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+  [data-inview] .reveal-grow-y { transform: scaleY(0); transform-origin: top; }
+  [data-inview="true"] .reveal-grow-y { animation: grow-y 1600ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+  [data-inview] .reveal-pop { opacity: 0; }
+  [data-inview="true"] .reveal-pop { animation: pop-in 450ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+  [data-inview] .reveal-mark { background-size: 0% 100%; }
+  [data-inview="true"] .reveal-mark { animation: mark-draw 700ms var(--ease-out) both; animation-delay: var(--d, 0ms); }
+  @media (prefers-reduced-motion: reduce) {
+    [data-inview] .reveal, [data-inview] .reveal-pop { opacity: 1; }
+    [data-inview] .reveal-grow, [data-inview] .reveal-grow-y { transform: none; }
+    [data-inview] .reveal-mark { background-size: 100% 100%; }
+  }
+}

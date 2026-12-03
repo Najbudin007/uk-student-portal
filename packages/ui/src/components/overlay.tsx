@@ -142,9 +142,9 @@ export function AccordionItem({ value, title, badge, children, className }: { va
   return (
     <A.Item value={value} className={cn("border-b border-border", className)}>
       <A.Header>
-        <A.Trigger className="group flex min-h-12 w-full items-center justify-between gap-2 py-2 text-left text-sm font-semibold">
+        <A.Trigger className="group flex min-h-14 w-full items-center justify-between gap-4 py-3 text-left text-base font-medium transition-colors hover:text-primary">
           <span className="flex items-center gap-2">{title}{badge}</span>
-          <ChevronDown className="size-4 text-muted transition-transform group-data-[state=open]:rotate-180" />
+          <ChevronDown className="size-5 shrink-0 text-muted transition-transform duration-200 ease-out group-data-[state=open]:rotate-180" />
         </A.Trigger>
       </A.Header>
       <A.Content className="pb-4">{children}</A.Content>

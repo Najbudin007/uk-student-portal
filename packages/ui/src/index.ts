@@ -7,3 +7,5 @@ export * from "./components/overlay";
 export * from "./components/feedback";
 export * from "./components/otp-input";
 export * from "./components/illustrations";
+export * from "./components/brand";
+export * from "./components/page-header";
