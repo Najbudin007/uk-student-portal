@@ -420,5 +420,5 @@ No software is bug-free, but the release gate is strict. Each phase must pass it
 | M-9 | Score display | Readiness band first, number underneath |
 | M-10 | Practice mode (review and re-record) | Available for all categories; real conditions is the default |
 | M-11 | Credit expiry | 12 months from purchase |
-| M-12 | Refunds | Credit refunded automatically for platform failures only; cash refunds for unused credits within 7 days |
+| M-12 | Refunds | Credit refunded automatically for platform failures only. **Payments are non-refundable for now** (changed 2026-12-03; this replaces "cash refunds for unused credits within 7 days") |
 | M-13 | Hosting region | UK or EU region (personal data of applicants to the UK; UK GDPR) |

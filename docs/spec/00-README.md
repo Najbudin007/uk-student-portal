@@ -34,6 +34,7 @@ Version: 1.0 · Date: 2026-11-03 · Status: Approved for Phase 1 build
 | `13-mvp-architecture-schema.md` | **For review.** MVP architecture, services, data ownership and the full database schema built in Phase 0 |
 | `14-evaluation-pipeline.md` | **Built 2026-12-02, for review.** Real interviews end to end: sessions, recordings, transcription, the evidence-based evaluation pipeline, staff review, calibration, eSewa. Decisions D-14.1…D-14.4 and deviations from `12` |
 | `15-tenancy-and-university-patterns.md` | **Built 2026-12-02/03, for review.** Super-admin tenancy (consultancies, students per tenant, revenue), versioned per-university interview patterns with source verification and four-eyes approval, and the consultancy portal (`apps/partner`, no billing yet) with row-level security. Decisions D-15.1…D-15.8 |
+| `16-production-readiness.md` | **For review.** What is missing before real students and real payments: launch blockers, payment readiness, quality gates, operations, and a suggested order |
 
 ## 3. Product summary (one paragraph)
 

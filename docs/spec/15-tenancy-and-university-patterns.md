@@ -14,6 +14,7 @@ Version: 1.1 · Date: 2026-12-03 · Status: **Built, for review.** Builds on `11
 | D-15.6 | Build the consultancy portal (`apps/partner`) **without billing**. Pack buying, credit allocation and invoices wait until pack prices (D-5) and VAT details are decided; students keep paying for themselves. | Product owner, 2026-12-03 |
 | D-15.7 | **Viewers** see dashboard numbers only, never individual students. `11 §3.1` says "read-only dashboards"; this is the narrowest reading. | Engineering |
 | D-15.8 | Counsellor notes are private to the consultancy but are included in the student's own data export, because they are personal data about the student. | Engineering, from rule 10 and GDPR access rights |
+| D-15.9 | **Consultancies are not charged.** There are no consultancy prices, packs or invoices; the portal is free for approved consultancies and only students pay. This replaces the "consultancies can pay" part of `11` D-6 and the billing wait in D-15.6. | Product owner, 2026-12-03 |
 
 ## 2. Tenancy for super admins
 
@@ -75,7 +76,7 @@ The 25 university-specific questions seeded with these patterns are **in_review*
 
 ## 5. Deviations and limits
 
-- There is no commission or payout calculation (D-15.2), and no consultancy billing yet (D-15.6).
+- There is no commission or payout calculation (D-15.2), and no consultancy billing: consultancies are not charged (D-15.9).
 - `human_simulation` uses the same AI interviewer engine with a human-style script and tone. It is always labelled as a simulation and never claims a person is present.
 - UEL, Sunderland and York St John wording was not read directly. An automated attempt to get past UEL's block was deliberately not made; a person must check these pages.
 
@@ -144,9 +145,9 @@ A consultancy always keeps at least one owner (409 `last_owner`).
 
 ### 6.6 Not built yet
 
-- Credits and billing (D-15.6)
 - Bulk SMS or CSV invites
-- Invoices
+
+Consultancy credits, billing and invoices are not planned: consultancies are not charged (D-15.9).
 - Self-serve consultancy applications (staff create consultancies)
 - Counsellor comments visible to students
 
