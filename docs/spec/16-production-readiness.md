@@ -35,7 +35,7 @@ Students sign in only with phone and OTP, or Google (CLAUDE.md). `app/Auth/Otp/`
 
 ### 2.2 AI keys and a real end-to-end run
 
-`services/ai/.env` has empty `AI_ANTHROPIC_API_KEY` and `AI_DEEPGRAM_API_KEY`. The pipeline has been tested end to end only up to the AI calls, including the failure path and the refund.
+Update 2026-12-03: the Deepgram key is set, and the evaluator can now use OpenAI (`AI_LLM_PROVIDER=openai`, D-14.5); a live OpenAI evaluation of a fixture answer passed the schema, evidence and guardrail checks first time. A full interview through Deepgram and the evaluator in the browser is still to be done, and so is a run on Anthropic once its key is added.
 
 1. Add both keys to the secret store (not to files on servers).
 2. Run the golden set through the calibration screen, then a full recorded interview through Deepgram and Claude.
@@ -68,12 +68,12 @@ The sign-up screen asks students to accept "Terms" and "Privacy Policy", but bot
 - **Pages to write:** Terms of use, Privacy notice, and Consultancy terms (for `apps/partner`). The Privacy notice must cover:
   - what is collected
   - 90-day recording retention (M-4)
-  - the processors (Anthropic, Deepgram, the SMS provider, eSewa, hosting)
+  - the processors (Anthropic and/or OpenAI, Deepgram, the SMS provider, eSewa, hosting)
   - consultancy sharing and how to withdraw
   - automated evaluation
   - data subject rights
 - **Applicable law:** UK GDPR (M-13), because the applicants target the UK, and Nepal's Individual Privacy Act 2075 (2018). A short legal review should confirm both apply and what each requires.
-- **Processor agreements** with Anthropic and Deepgram: student audio and transcripts leave the platform. Confirm their data-retention and training settings, and the international-transfer basis.
+- **Processor agreements** with Anthropic, OpenAI (if used) and Deepgram: student audio and transcripts leave the platform. Confirm their data-retention and training settings, and the international-transfer basis.
 - **Required records:**
   - a DPIA, because the platform makes automated assessments of individuals
   - a record of processing activities

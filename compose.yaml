@@ -128,7 +128,10 @@ services:
       AI_REDIS_URL: redis://redis:6379/1
       AI_INTERNAL_TOKEN: local-dev-token
       # Set these in the repo-root .env: evaluator (Claude) and transcription (Deepgram) keys.
+      AI_LLM_PROVIDER: ${AI_LLM_PROVIDER:-anthropic}
       AI_ANTHROPIC_API_KEY: ${AI_ANTHROPIC_API_KEY:-}
+      AI_OPENAI_API_KEY: ${AI_OPENAI_API_KEY:-}
+      AI_OPENAI_MODEL: ${AI_OPENAI_MODEL:-gpt-5.5}
       AI_DEEPGRAM_API_KEY: ${AI_DEEPGRAM_API_KEY:-}
     ports: ["127.0.0.1:8000:8000"]
     depends_on:

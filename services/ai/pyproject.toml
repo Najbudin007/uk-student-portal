@@ -11,6 +11,7 @@ dependencies = [
   "redis>=5.2",
   "anthropic>=2.16.0",
   "httpx>=0.29.0",
+  "openai>=2",
 ]
 
 [dependency-groups]

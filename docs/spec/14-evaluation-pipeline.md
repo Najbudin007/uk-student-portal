@@ -10,6 +10,7 @@ Status: **Built on `feat/interview-mvp`, for review.** Implements the product ow
 | D-14.2 | **Speech-to-text: Deepgram Nova-3** (closes M-5 for now). Word-level confidence decides "low confidence". It sits behind `services/ai/app/transcription.py`, so the M-5 accuracy test (30 answers, WER ≤ 12%) can still swap it. |
 | D-14.3 | **Evaluator: Claude Opus 5.5** (`AI_INTERVIEW_MODEL`), structured JSON output, server-side refusal fallback on. Model and prompt version are stored on every evaluation and every answer. |
 | D-14.4 | **Payments: eSewa only** for now, with eSewa's public UAT merchant (`EPAYTEST`). Khalti is not built. Test credentials are refused when `APP_ENV=production`. |
+| D-14.5 | **Evaluator provider is a setting** (2026-12-03): `AI_LLM_PROVIDER=anthropic` (Claude Opus 5.5, default) or `openai` (`AI_OPENAI_MODEL`, default `gpt-5.5`, Responses API, strict JSON schema, `store=false`). Both use the same prompts, schema, evidence checks, guardrails and code-computed scores; the model id actually used is stored on every evaluation. Before switching provider in production, rerun the calibration set (`14 §3`) on that provider. |
 
 ## 2. The pipeline
 
@@ -76,7 +77,7 @@ Only `destination_settings` facts with a source and verified date (the GOV.UK ma
 
 ## 5. What the product owner needs to do before a real demo
 
-1. **API keys:** `AI_ANTHROPIC_API_KEY` and `AI_DEEPGRAM_API_KEY` for the AI service (repo-root `.env` for Docker, or `services/ai/.env`). Without them, interviews record and upload, but evaluation fails and the credit is refunded.
+1. **API keys:** `AI_DEEPGRAM_API_KEY`, plus `AI_ANTHROPIC_API_KEY` or `AI_OPENAI_API_KEY` for the provider chosen by `AI_LLM_PROVIDER` (D-14.5), for the AI service (repo-root `.env` for Docker, or `services/ai/.env`). Without them, interviews record and upload, but evaluation fails and the credit is refunded.
 2. **Verify the question sources** in admin → Question bank → Sources (open each URL and confirm the publisher and wording), then approve questions and publish templates. Nothing is visible to students until this is done (rule 18).
 3. **Pre-CAS content gap:** with only the URL-backed sources verified, Pre-CAS has **no approved `career_plans` or `academic_background` questions**, so the Pre-CAS demo and full Pre-CAS template can't be published. Resolve 13 §8 question 1 (who published the practice guide) or add sourced questions for those topics.
 4. **Calibration:** run the golden set against the real model; have counsellors score at least 50 real answers (12 §8.5.3); add 24 more golden items.

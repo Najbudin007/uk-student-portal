@@ -133,7 +133,7 @@ async def evaluate_session(settings: Settings, session_id: int) -> dict[str, Any
             }
         rubric = await db.rubric(conn, (_json(s["template_snapshot"]) or {}).get("rubric_id"))
         rows = await db.session_rows(conn, session_id)
-        evaluation = await db.open_evaluation(conn, session_id, rubric, settings.interview_model, PROMPT_VERSION)
+        evaluation = await db.open_evaluation(conn, session_id, rubric, settings.evaluator_model, PROMPT_VERSION)
         existing = {f["session_question_id"] for f in await db.feedback_rows(conn, evaluation["id"])}
         await conn.commit()
 
@@ -161,7 +161,7 @@ async def evaluate_session(settings: Settings, session_id: int) -> dict[str, Any
                         user_id=s["user_id"],
                         session_id=session_id,
                         feature="answer_evaluation",
-                        model=settings.interview_model,
+                        model=settings.evaluator_model,
                         status="error",
                     )
                     await conn.commit()

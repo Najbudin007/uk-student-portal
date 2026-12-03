@@ -1,6 +1,7 @@
 """Service settings, read from the environment (see .env.example)."""
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -17,13 +18,28 @@ class Settings(BaseSettings):
     internal_token: SecretStr = Field(default=SecretStr(""))
     dependency_timeout_seconds: float = 2.0
 
-    # Evaluator (decision 2026-12-02: Claude Opus 5.5). Model + prompt version are stored with every evaluation.
+    # Evaluator. Decision 2026-12-02: Claude Opus 5.5; decision 2026-12-03: OpenAI selectable too (docs/spec/14 §1).
+    # The provider, model and prompt version are stored with every evaluation, so reports stay auditable (rule 9).
+    llm_provider: Literal["anthropic", "openai"] = "anthropic"
     anthropic_api_key: SecretStr | None = None
     interview_model: str = "claude-opus-5-5"
+    openai_api_key: SecretStr | None = None
+    openai_model: str = "gpt-5.5"
+    # Reasoning effort for both providers: low | medium | high.
     evaluation_effort: str = "high"
     follow_up_effort: str = "low"
     llm_timeout_seconds: float = 120.0
     answer_concurrency: int = 4
+
+    @property
+    def evaluator_model(self) -> str:
+        """The model id in use, as stored on evaluations and usage rows."""
+        return self.openai_model if self.llm_provider == "openai" else self.interview_model
+
+    @property
+    def llm_configured(self) -> bool:
+        key = self.openai_api_key if self.llm_provider == "openai" else self.anthropic_api_key
+        return bool(key and key.get_secret_value())
 
     # Transcription (decision 2026-12-02: Deepgram Nova-3). Word-level confidence drives "needs review".
     deepgram_api_key: SecretStr | None = None

@@ -56,7 +56,9 @@ async def ping() -> dict[str, str]:
 @internal.get("/status")
 async def status(settings: SettingsDep) -> dict[str, Any]:
     return {
-        "evaluator_model": settings.interview_model,
+        "evaluator_provider": settings.llm_provider,
+        "evaluator_model": settings.evaluator_model,
+        "evaluator_configured": settings.llm_configured,
         "prompt_version": PROMPT_VERSION,
         "transcription": f"deepgram/{settings.deepgram_model}",
         "transcription_configured": bool(settings.deepgram_api_key and settings.deepgram_api_key.get_secret_value()),
