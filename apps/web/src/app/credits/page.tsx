@@ -75,6 +75,10 @@ function Credits() {
               <li key={x} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" />{x}</li>
             ))}
           </ul>
+          <p className="rounded-md border border-border bg-surface-2 p-3 text-sm" data-testid="refund-policy">
+            <span className="font-medium">Payments are non-refundable.</span>{" "}
+            If an interview can't be completed or evaluated because of a problem on our side, your credit is returned to your account automatically so you can take it again.
+          </p>
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2" role="group" aria-label="Number of credits">
               <Button size="icon" variant="secondary" aria-label="Fewer" disabled={qty <= 1} onClick={() => setQty((q) => q - 1)}><Minus /></Button>
