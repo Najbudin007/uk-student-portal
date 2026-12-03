@@ -8,7 +8,8 @@ WORKDIR /app
 COPY composer.json composer.lock ./
 RUN composer install --no-interaction --no-scripts --no-autoloader --prefer-dist
 COPY . .
-RUN composer dump-autoload --optimize && useradd --create-home --uid 10001 app && chown -R app storage bootstrap/cache
+# package:discover boots the app; without an env Laravel assumes production and the OTP-driver guard refuses to start.
+RUN APP_ENV=build composer dump-autoload --optimize && useradd --create-home --uid 10001 app && chown -R app storage bootstrap/cache
 USER app
 EXPOSE 8080
 CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8080"]
